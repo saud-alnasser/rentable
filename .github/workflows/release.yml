@@ -52,7 +52,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: '� create version PR or publish tag'
-        uses: changesets/action@v2.1.1
+        uses: changesets/action@v2.2.0
         with:
           # v2 renamed every input to kebab-case and dropped the `GITHUB_TOKEN`
           # environment variable as a way to authenticate, so the token is passed
@@ -210,7 +210,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: '🚀 build and publish signed updater artifacts'
-        uses: tauri-apps/tauri-action@v1.0.0
+        uses: tauri-apps/tauri-action@v1.0.1
         with:
           tagName: ${{ needs.changesets.outputs.release_tag }}
           # The title names the package the release was cut from, so the releases page, the tag
