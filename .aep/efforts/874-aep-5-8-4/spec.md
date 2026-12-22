@@ -3,10 +3,10 @@ status: accepted
 title: AEP 5.8.4
 effort: low
 time: "15m (AEP's files as released, one gate run and one round of checks; not the wait for the human's answer)"
-merge: human
-bypass: never
-product: human
-allow: []
+merge: auto              # the human's answer on 2026-12-22, written by a hook
+bypass: allowed          # the human's answer on 2026-12-22, written by a hook
+product: effort          # the human's answer on 2026-12-22, written by a hook
+allow: []                # the human's answer on 2026-12-22, written by a hook
 ---
 
 # Outcome
@@ -22,9 +22,9 @@ with 5.8.3. Its changelog asks for nothing by hand.
 - No page of its own is rewritten: they had this release's shape already.
 
 # Checks
-- [ ] AEP's files are 5.8.4's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing new
-- [ ] The repository's own gate passes
+- [x] AEP's files are 5.8.4's, and `aep check` passes: 257 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing new: it says nothing is left from an older release
+- [x] The repository's own gate passes: on this machine, 2026-12-22, in 269 s: types, lint, 2,137 TypeScript tests with 0 failed, and `cargo fmt`. The Rust tests run in CI
 
 # Out of scope
 Anything outside `.aep/`.
