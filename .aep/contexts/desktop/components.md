@@ -6,7 +6,7 @@ paths:
 use-when: "choosing a component to show data, show status, take an action, choose a value, disclose detail, interrupt or guide in the app"
 ---
 
-# Context — which component shows what
+# Which component shows what
 
 What each primitive, block and cell in this repository is for, what it is not drawn for, what
 stands nearest to it, and one place it is drawn. [[rules/interface]] makes reading this binding
