@@ -8,9 +8,9 @@ tracker: github
 # The team's: run in every new worktree before work starts.
 setup: pnpm install --frozen-lockfile
 # The team's: what a finished change has to pass before it closes or lands, read
-# from main. CI's own steps but two: the release build of the shell, and the
-# look for the breakpoint in the built stylesheet, are left to CI.
-gate: pnpm check && pnpm exec eslint . && pnpm test && cargo fmt --check --manifest-path apps/desktop/tauri/Cargo.toml && pnpm test:rust && pnpm build:web
+# from main. The fast part of what CI runs: the Rust tests and the builds take
+# over nine minutes on Windows, so CI alone runs them, and main requires it.
+gate: pnpm check && pnpm exec eslint . && pnpm test && cargo fmt --check --manifest-path apps/desktop/tauri/Cargo.toml
 # The team's: true where changes are stacked: a new effort branches from the
 # current branch, where the effort's spec or vision grants allow: [stack].
 stack: true
@@ -22,7 +22,8 @@ long-paths: warn
 
 # Nothing here builds outside the checkout, so there is no outside: entry. The
 # rest fits a machine or a person and is on its default: cap, model,
-# runtime-setup, disk-floor, disk-warn, builder-worktrees, trim-after, output-warn.
+# runtime-setup, disk-floor, disk-warn, builder-worktrees, trim-after, output-warn,
+# pages.
 ---
 
 # Settings

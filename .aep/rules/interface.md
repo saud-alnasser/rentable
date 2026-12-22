@@ -1693,8 +1693,8 @@ Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], re
 ## The visual reference
 
 _Refactoring UI_ (Adam Wathan & Steve Schoger) is this repository's reference for visual
-design decisions. It sits at `.aep/position/design/refactoring-ui.pdf`, with a
-navigation file beside it at `.aep/position/design/refactoring-ui.md`.
+design decisions. It sits at `~/.aep/references/refactoring-ui.pdf`, with a
+navigation file beside it at `~/.aep/references/refactoring-ui.md`.
 
 **It is a reference, not a standard.** It informs a decision that is otherwise a matter of
 taste; it never overrides anything this repository has decided. Where it disagrees with
@@ -1746,9 +1746,9 @@ drifts at one of them.
 
 ### When it is absent
 
-The book and its navigation file are per-clone — `.aep/.gitignore` keeps the whole
-`position/` directory out of version control, and a 55 MB licensed book does not belong in
-a repository. So a fresh clone, another machine, and CI all have neither.
+The book and its navigation file are a person's own, in the AEP home and outside every
+repository: a 55 MB licensed book does not belong in one. So another person, another
+machine, and CI all have neither.
 
 **Where the file is not there, say so and proceed on this repository's own standards.**
 That is a working state, not a blocked one — this section adds a reference, and every
