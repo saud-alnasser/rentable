@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: The design book and the long specs
 effort: low
 time: 40m
