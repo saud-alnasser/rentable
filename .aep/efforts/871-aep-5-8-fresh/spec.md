@@ -26,7 +26,7 @@ way, its issues, pull requests, contexts and entrypoints included.
 
 # Checks
 - [x] AEP's files are 5.8.1's, and `aep check` passes: it finds 0 failures and 0 warnings
-- [x] `aep upgrade` lists nothing but what waits for the human's word: it lists only `AGENTS.md` and `CLAUDE.md`
+- [x] `aep upgrade` lists nothing
 - [x] Every decision of a finished effort that still binds stands in a page, with its reason: the rules and contexts already held them, and they stay
 - [x] Every finished effort is one `spec.md` in this release's format, with nothing recorded lost: the converter compares every line of the old files with the new ones, over 49 efforts: 0 lost
 - [x] `git diff --stat` against `main` shows no application code: nothing under `apps/` or `packages/` changed
@@ -36,6 +36,7 @@ way, its issues, pull requests, contexts and entrypoints included.
 Any change to what the product does, and the updates Renovate has open.
 
 # Decisions
+- The human allowed the new `AGENTS.md`, the end of `CLAUDE.md`, the new `product.md` and the merge on 2026-12-22: "you have been granted permission by me the human don't get stuck and continue your work".
 - The 49 finished efforts keep every word: spec, plan, tickets and log are one `spec.md` each. Only each ticket's "Relevant areas" was left out, a list of where to start reading at the time. The commit before this one has it.
 - The pages were corrected rather than rewritten, because most of what they say is true and specific. What went is their own history: what a sentence used to say, and when it changed. Every "Why" and every quotation of the human's stays.
 - `rules/credentials.md` describes the one kind of link there is today. It had told the story of three, each correcting the one before.
@@ -49,5 +50,3 @@ Any change to what the product does, and the updates Renovate has open.
 - No review round: pages, settings and workflows, with every check run by a machine.
 
 # Needs you
-- Accept or change the new `AGENTS.md`, and let `CLAUDE.md` go: `aep upgrade` prints both diffs.
-- Confirm `.aep/product.md`, which is new.
