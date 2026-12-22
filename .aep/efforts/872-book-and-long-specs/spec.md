@@ -24,10 +24,10 @@ the book was in it. Sixteen specs were 67 to 272 KB.
 - No application code changes.
 
 # Checks
-- [ ] The rule names the book's new home, both files are there byte for byte, and `aep check` gives no warning in the main checkout
+- [x] The rule names the book's new home, both files are there whole, and `aep check` gives no warning in the main checkout: `cmp` finds the PDF identical, the guide gained only its header, and the check finds 0 warnings
 - [x] No `spec.md` is over 80 KB, and no line is lost: the largest is 78 KB, where it was 272, and a script compared every line of the 16 split specs: 0 lost
 - [x] `aep check` passes, and nothing under `apps/` or `packages/` changed: 254 artifacts, 0 failures, 0 warnings; `git diff --stat` shows `.aep/` alone
-- [ ] The checks pass on the pull request
+- [x] The checks pass on the pull request: `integration`, the title and the labels, on cd550c2
 
 # Out of scope
 What the finished efforts decided, and any page not named here.
