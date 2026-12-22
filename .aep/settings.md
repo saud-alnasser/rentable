@@ -22,7 +22,8 @@ long-paths: warn
 
 # Nothing here builds outside the checkout, so there is no outside: entry. The
 # rest fits a machine or a person and is on its default: cap, model,
-# runtime-setup, disk-floor, disk-warn, builder-worktrees, trim-after, output-warn.
+# runtime-setup, disk-floor, disk-warn, builder-worktrees, trim-after, output-warn,
+# pages.
 ---
 
 # Settings
