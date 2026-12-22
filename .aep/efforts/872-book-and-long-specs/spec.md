@@ -35,6 +35,7 @@ What the finished efforts decided, and any page not named here.
 # Decisions
 - The book lives in `~/.aep/references/`, the human's own and shared by every project. `.aep/scratch/` is for throwaway files, and the repository must not hold a licensed book.
 - `notes/plan.md` and `notes/tickets.md` are AEP's own place for what a spec outgrows. The outcome, requirements, constraints, risks and open questions stay in `spec.md`.
+- `gate:` is the fast part of what CI runs: types, lint, TypeScript tests and the Rust format. With the Rust tests and the app's build it passed AEP's 540 s limit on Windows. Both stay in `integration`, which `main` requires.
 - No review round: pages only, with every check run by a machine.
 
 # Needs you
