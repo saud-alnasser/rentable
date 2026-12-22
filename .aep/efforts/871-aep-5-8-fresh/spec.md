@@ -30,7 +30,7 @@ way, its issues, pull requests, contexts and entrypoints included.
 - [x] Every decision of a finished effort that still binds stands in a page, with its reason: the rules and contexts already held them, and they stay
 - [x] Every finished effort is one `spec.md` in this release's format, with nothing recorded lost: the converter compares every line of the old files with the new ones, over 49 efforts: 0 lost
 - [x] `git diff --stat` against `main` shows no application code: nothing under `apps/` or `packages/` changed
-- [ ] The checks pass on the pull request
+- [x] The checks pass on the pull request
 
 # Out of scope
 Any change to what the product does, and the updates Renovate has open.
