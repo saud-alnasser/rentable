@@ -5,7 +5,7 @@ paths:
 use-when: "adding or changing a workspace migration or an organization's change of format"
 ---
 
-# Rule — migrations
+# Migrations
 
 *The human's call, 2026-09-27 (effort 838), from
 [[efforts/838-permissions-are-a-role-and-an-override/evidence/research/how-updates-migrate-and-fall-back]].*

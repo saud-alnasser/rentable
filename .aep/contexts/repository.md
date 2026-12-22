@@ -2,7 +2,7 @@
 use-when: "a term, boundary, or constraint about this repository is in question, before reaching for a narrower context"
 ---
 
-# Context — rentable
+# rentable
 
 An offline-first desktop tracker for rent payments: one bilingual application, one workspace,
 held locally as a replica of a database the service keeps. Every layer, including the one shaped

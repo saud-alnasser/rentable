@@ -4,9 +4,22 @@ version: turbo 2.10.11
 source: `turbo.json`, read on 2026-12-22
 ---
 
-# Reference — Turborepo
+# Turborepo
 
-## The tasks that exist here
+## How this repository runs it
+
+```sh
+turbo run test                   # every package, in dependency order
+turbo run test --filter=<pkg>    # one package
+turbo run test --filter=<pkg>... # a package and everything it depends on
+turbo run test --force           # ignore the cache
+turbo run test --dry=json        # what would run, and why
+```
+
+The root scripts are the entry points and each wraps exactly one of them: `pnpm test`,
+`pnpm test:rust`, `pnpm build:web`.
+
+### The tasks that exist here
 
 **`turbo.json` defines three, and `build` is not one of them.** Turbo refuses a task it
 has no definition for, so a command naming one runs nothing:
@@ -27,20 +40,7 @@ reachable from turbo at all.
 one application. The `integration` workflow runs `pnpm build:web`, and nothing anywhere runs
 `turbo run build`.
 
-## Commands
-
-```sh
-turbo run test                   # every package, in dependency order
-turbo run test --filter=<pkg>    # one package
-turbo run test --filter=<pkg>... # a package and everything it depends on
-turbo run test --force           # ignore the cache
-turbo run test --dry=json        # what would run, and why
-```
-
-The root scripts are the entry points and each wraps exactly one of them: `pnpm test`,
-`pnpm test:rust`, `pnpm build:web`.
-
-## The cache is the thing to understand
+## Traps
 
 A task reported as **cached** did not run. That is the point, and it is also the
 trap: a passing `turbo run test` may have executed nothing at all.
@@ -49,8 +49,6 @@ trap: a passing `turbo run test` may have executed nothing at all.
 with `--force` if it was (`[[protocol]]`). A task whose `inputs` are
 declared too narrowly caches across a change that should have invalidated it,
 which is a finding about `turbo.json`, not about the run.
-
-## Failure handling
 
 - A task that "does not exist" is usually undeclared in `turbo.json` for that
   package, even though the script is in its `package.json`.
