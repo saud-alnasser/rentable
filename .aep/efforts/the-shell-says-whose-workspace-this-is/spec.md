@@ -1,39 +1,9 @@
 ---
 status: implemented
+title: The shell says whose workspace this is
 ---
 
-# feat(shell): the account is in the sidebar, and settings only configures
-
-## Problem
-
-Since #571 this application is an account before it is anything else: signing in is what mints
-the token the workspace replicates with, and signing up is what brings the workspace into being.
-The chrome never says so. **The sidebar's header is a static mark and the product's name, its
-footer is one link called settings, and between them nothing names who is signed in or what
-workspace is open.** A person signed in on the wrong Google account, which is one mis-click on a
-consent screen, finds out by opening a settings page and reading the third row of the first
-group. The two rows of the shell that are on screen at every moment are spent on a logo and a
-link to a page.
-
-**Two of settings' five groups are not settings.** The account group answers *who am I* and
-offers the way out; the workspace group leads with a 12-unit avatar panel carrying the workspace
-name, a status badge, and the account's email address again. Neither configures anything. The
-email is on that page twice, once per group, which is the thing
-[[efforts/surfaces-the-overhaul-left-behind]] closed on: *no figure is stated twice on the page*.
-It came back because the account group was added after that criterion was checked.
-
-**The two groups also make settings the only door.** Signing out lives there, the workspace's
-name lives there, syncing now lives there, so the page has become the place identity is handled
-as well as the place preferences are set, and it reads as a drawer rather than a screen.
-
-**The sign-in card was rewired on 2026-08-20 and not designed.** #628 gave it the three
-situations, the notice box and the mark above the title, which is what it needed to stop lying
-about what had failed. What it presents is the shared surface's defaults: a 20-unit icon, a
-title, a callout, and a full-width button, at the same weight as a settings load failure. It is
-the first screen anybody sees and the only screen some people ever see, and it does not look
-like the front of a product.
-
-## Goal
+# Outcome
 
 The shell says whose workspace is open and who has it open, and each of those two facts offers
 what belongs to it from the control that states it. Settings holds what configures the
@@ -126,44 +96,46 @@ application got stuck in.
     right-to-left, and each menu opens on the side away from the rail, which is the left in
     Arabic.
 
-## Acceptance criteria
+# Context
 
-1. At 640 wide and up, expanded, collapsed and in the drawer, the sidebar's top row names the
-   open workspace and its bottom row names the signed-in person. Collapsed, each is a single
-   glyph that still opens its menu.
-2. Neither menu holds the other's contents: no sign-out and no settings entry in the workspace
-   menu, no workspace list and no create entry in the account menu.
-3. The workspace menu lists exactly the workspaces the account has, with the open one marked.
-   Selecting the marked row closes the menu, and the workspace, the route and the replica are
-   unchanged afterwards.
-4. The create row takes keyboard focus in menu order, reports itself as disabled to assistive
-   technology, carries the `+`, and shows its reason as text on screen with no pointer on it.
-   Activating it by pointer or by keyboard changes nothing.
-5. Signing out is reachable from the account control in two moves, and a search of the tree finds
-   no other surface offering it.
-6. `rentable` appears nowhere in the rendered sidebar, in either locale, and the mark does.
-7. With the machine offline from launch, both sidebar rows draw exactly as they do online,
-   including the picture, and no request leaves the application to draw them. An account whose
-   sign-in obtained no picture draws initials, in both states.
-8. `/settings` holds language, notices, updates and diagnostics and nothing else: no account
-   group, no sign-out control, no workspace group, and the account's email address does not
-   appear on it at all.
-   `/account` holds who this is, their picture and the way out. `/workspace` holds its name, its
-   icon, its members, its sync state and its transfer pair.
-9. The version, the account email, the locale and the sync status each appear exactly once
-   across the two sidebar controls and the three pages taken together.
-10. Sync status, the control that syncs now and the transfer pair are on `/workspace` and
-    nowhere else. `/settings` and `/account` are reachable from the account menu; `/workspace` is
-    reachable from the workspace menu. The icon slot and the invite control are both present,
-    both reachable by keyboard, both announce themselves as unavailable, and both state why in
-    visible text.
-11. On the sign-in card: no mark and no product name render anywhere on it; the title is one
-    word; the button carries Google's mark; and a first sign-in with nothing wrong shows no
-    notice at all. The other six screens that render through the shared surface are unchanged.
-12. Every surface in this effort holds from 640x480 upward with no horizontal scrollbar, in
-    English and in Arabic, with each menu opening away from the rail in both.
+*feat(shell): the account is in the sidebar, and settings only configures*
 
-## Constraints
+Since #571 this application is an account before it is anything else: signing in is what mints
+the token the workspace replicates with, and signing up is what brings the workspace into being.
+The chrome never says so. **The sidebar's header is a static mark and the product's name, its
+footer is one link called settings, and between them nothing names who is signed in or what
+workspace is open.** A person signed in on the wrong Google account, which is one mis-click on a
+consent screen, finds out by opening a settings page and reading the third row of the first
+group. The two rows of the shell that are on screen at every moment are spent on a logo and a
+link to a page.
+
+**Two of settings' five groups are not settings.** The account group answers *who am I* and
+offers the way out; the workspace group leads with a 12-unit avatar panel carrying the workspace
+name, a status badge, and the account's email address again. Neither configures anything. The
+email is on that page twice, once per group, which is the thing
+[[efforts/surfaces-the-overhaul-left-behind]] closed on: *no figure is stated twice on the page*.
+It came back because the account group was added after that criterion was checked.
+
+**The two groups also make settings the only door.** Signing out lives there, the workspace's
+name lives there, syncing now lives there, so the page has become the place identity is handled
+as well as the place preferences are set, and it reads as a drawer rather than a screen.
+
+**The sign-in card was rewired on 2026-08-20 and not designed.** #628 gave it the three
+situations, the notice box and the mark above the title, which is what it needed to stop lying
+about what had failed. What it presents is the shared surface's defaults: a 20-unit icon, a
+title, a callout, and a full-width button, at the same weight as a settings load failure. It is
+the first screen anybody sees and the only screen some people ever see, and it does not look
+like the front of a product.
+
+## Assumptions
+
+- The person asking for this named `sidebar-07` as the fit, and read its two halves as the split:
+  the workspace on top, the account underneath. That is taken as the decision it sounds like, so
+  signing out moves to the footer control rather than staying in settings.
+- One row for the workspace list is acceptable as a presentation. If it reads as a broken
+  switcher on screen, requirement 3 is what changes, not the code.
+
+# Constraints
 
 - **The sign-in card stays on the shared standalone surface**, which [[rules/interface]], under
   *Application surfaces*, requires and #628 confirmed. **The block ends up smaller rather than
@@ -214,27 +186,44 @@ application got stuck in.
   billing, no notifications, no keyboard shortcuts on the workspace rows, no email and password
   field, and no terms line.
 
-## Scope added during refinement
+# Checks
 
-**The picture is now this effort's, and it was not in the draft.** The draft assumed the shell
-would render `avatarUrl` straight from `RemoteSyncState`, which is a Google-hosted URL taken from
-the OIDC `picture` claim (`apps/desktop/tauri/src/sync/google/profile.rs`). On 2026-08-20 the
-human chose to fetch it once at sign-in and keep it locally instead, over drawing it from Google
-and over initials alone.
+1. At 640 wide and up, expanded, collapsed and in the drawer, the sidebar's top row names the
+   open workspace and its bottom row names the signed-in person. Collapsed, each is a single
+   glyph that still opens its menu.
+2. Neither menu holds the other's contents: no sign-out and no settings entry in the workspace
+   menu, no workspace list and no create entry in the account menu.
+3. The workspace menu lists exactly the workspaces the account has, with the open one marked.
+   Selecting the marked row closes the menu, and the workspace, the route and the replica are
+   unchanged afterwards.
+4. The create row takes keyboard focus in menu order, reports itself as disabled to assistive
+   technology, carries the `+`, and shows its reason as text on screen with no pointer on it.
+   Activating it by pointer or by keyboard changes nothing.
+5. Signing out is reachable from the account control in two moves, and a search of the tree finds
+   no other surface offering it.
+6. `rentable` appears nowhere in the rendered sidebar, in either locale, and the mark does.
+7. With the machine offline from launch, both sidebar rows draw exactly as they do online,
+   including the picture, and no request leaves the application to draw them. An account whose
+   sign-in obtained no picture draws initials, in both states.
+8. `/settings` holds language, notices, updates and diagnostics and nothing else: no account
+   group, no sign-out control, no workspace group, and the account's email address does not
+   appear on it at all.
+   `/account` holds who this is, their picture and the way out. `/workspace` holds its name, its
+   icon, its members, its sync state and its transfer pair.
+9. The version, the account email, the locale and the sync status each appear exactly once
+   across the two sidebar controls and the three pages taken together.
+10. Sync status, the control that syncs now and the transfer pair are on `/workspace` and
+    nowhere else. `/settings` and `/account` are reachable from the account menu; `/workspace` is
+    reachable from the workspace menu. The icon slot and the invite control are both present,
+    both reachable by keyboard, both announce themselves as unavailable, and both state why in
+    visible text.
+11. On the sign-in card: no mark and no product name render anywhere on it; the title is one
+    word; the button carries Google's mark; and a first sign-in with nothing wrong shows no
+    notice at all. The other six screens that render through the shared surface are unchanged.
+12. Every surface in this effort holds from 640x480 upward with no horizontal scrollbar, in
+    English and in Arabic, with each menu opening away from the rail in both.
 
-What that adds, stated plainly because it is what makes this effort bigger than three surfaces:
-
-- A fetch on the sign-in path in Rust, which must not fail a sign-in when it fails itself.
-- Bytes at rest beside the account, with a size bound and a content type not trusted from the
-  response alone.
-- A way for the webview to draw a local file, which is a decision `/plan` owns.
-- A sign-out, and a sign-in as somebody else, that remove it. It is personal data belonging to an
-  identity the machine no longer holds.
-
-None of that is designed here. It is named so the sizing is honest and so `/plan` cannot treat it
-as a detail of a Svelte component.
-
-## Out of scope
+# Out of scope
 
 - **Creating a second workspace, inviting anybody, removing anybody, and setting the workspace's
   icon.** Every one of those is offered and inert. The mechanisms behind them are the
@@ -262,6 +251,28 @@ as a detail of a Svelte component.
 - **Refreshing the picture when it changes at Google.** It is fetched at sign-in and that is all;
   a person who changes their photo sees it after signing in again.
 
+# Decisions
+
+## Scope added during refinement
+
+**The picture is now this effort's, and it was not in the draft.** The draft assumed the shell
+would render `avatarUrl` straight from `RemoteSyncState`, which is a Google-hosted URL taken from
+the OIDC `picture` claim (`apps/desktop/tauri/src/sync/google/profile.rs`). On 2026-08-20 the
+human chose to fetch it once at sign-in and keep it locally instead, over drawing it from Google
+and over initials alone.
+
+What that adds, stated plainly because it is what makes this effort bigger than three surfaces:
+
+- A fetch on the sign-in path in Rust, which must not fail a sign-in when it fails itself.
+- Bytes at rest beside the account, with a size bound and a content type not trusted from the
+  response alone.
+- A way for the webview to draw a local file, which is a decision `/plan` owns.
+- A sign-out, and a sign-in as somebody else, that remove it. It is personal data belonging to an
+  identity the machine no longer holds.
+
+None of that is designed here. It is named so the sizing is honest and so `/plan` cannot treat it
+as a detail of a Svelte component.
+
 ## Settled during refinement, 2026-08-20
 
 - **A one-row workspace list is a statement, not a switcher**, and acceptance criterion 2 of the
@@ -278,14 +289,6 @@ as a detail of a Svelte component.
 - **Selecting the open workspace closes the menu**, rather than the row being inert. Decided here
   rather than asked: a menu in which nothing at all can be activated looks broken, and closing on
   selection is what the block already does. Cheap to change if it reads wrongly.
-
-## Assumptions
-
-- The person asking for this named `sidebar-07` as the fit, and read its two halves as the split:
-  the workspace on top, the account underneath. That is taken as the decision it sounds like, so
-  signing out moves to the footer control rather than staying in settings.
-- One row for the workspace list is acceptable as a presentation. If it reads as a broken
-  switcher on screen, requirement 3 is what changes, not the code.
 
 ## Open questions
 

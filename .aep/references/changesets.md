@@ -1,5 +1,7 @@
 ---
 use-when: "a user-visible change needs a changelog entry before it lands"
+version: @changesets/cli 3.0.1
+source: the code and configuration, read on 2026-12-22
 ---
 
 # changesets
@@ -11,18 +13,9 @@ The repository is a pnpm workspace and **`@rentable/desktop` — the desktop app
 `apps/desktop/` — is the package a changeset is written against.** The root is named `rentable`,
 private, unversioned, and not something changesets versions.
 
-**`@rentable/control-plane` was the second package and never had a changeset written for it**
-*(added 2026-08-18 by #549, retired 2026-09-12 with
-[[efforts/819-an-organization-hosts-its-own-workspaces/spec]])*. Nothing about it reached a user:
-it shipped in no artifact, the updater never saw it, and it was deployed nowhere — so by *When one
-is not needed* below, its changes did not get one. `@rentable/turso-platform` was in the same
-position, imported by nothing and shipped nowhere, until effort 840 removed it on 2026-09-28. If
-a private package is ever released, `privatePackages` versions it under its own name,
-but nothing tags it yet — see the tag paragraph below — and `release.yml`'s tag glob is already
-written to keep the two apart once something does.
+A private package that ships in no artifact gets no changeset, by *When one is not needed* below.
 
-**`@rentable/design` never has one written for it either, and the reason is the opposite one**
-*(added 2026-08-27 by #773)*. Everything in that package reaches a user, because it is what the
+**`@rentable/design` never has one written for it, for the opposite reason.** Everything in that package reaches a user, because it is what the
 user is looking at. What a user cannot observe is the *package*: nobody installs
 `@rentable/design`, it ships in no artifact of its own, and a release note naming it would
 describe something nothing delivers. So **a design change a user can observe gets its changeset
@@ -73,7 +66,7 @@ leading `@`. The bump is `patch`, `minor`, or `major`, and it drives the version
 there is no separate release-notes step where it can be corrected later.
 
 `apps/desktop/CHANGELOG.md` keeps its `# rentable` heading rather than being retitled to the
-package name. The heading is the product's and the file is 488 lines of its history; changesets
+package name. The heading is the product's and the file holds its whole history; changesets
 prepends under whatever heading it finds, so leaving it is what keeps that history continuous.
 
 The summary lands in `CHANGELOG.md` verbatim, so write it for someone reading release notes,
@@ -81,10 +74,8 @@ not for a reviewer reading the diff.
 
 ## Where it lives
 
-**In the same branch and the same commit as the change it describes** — never on a branch of its
-own. A changeset is that change's changelog entry, so the entry and the diff it announces are one
-reviewable thing, which is what [[rules/version-control]]'s *one ticket, one branch, one commit*
-already makes the default.
+**In the same branch and the same commit as the change it describes**, never on a branch of its
+own. The entry and the diff it announces are one reviewable thing.
 
 Separated, they can land apart: the entry merges, the change it announces does not, and the
 changelog describes a release that does not contain it.
@@ -99,9 +90,7 @@ is due and the version is right where it is.
 
 Dependency bumps and internal refactors that no user can observe do not get a changeset.
 A package that ships in no artifact gets none either, for the same reason and not as an exception
-to it: a user cannot observe it. *`apps/control-plane/` was the package this paragraph named until
-it retired on 2026-09-12, and `packages/turso-platform/` after it until effort 840 removed it on
-2026-09-28.*
+to it: a user cannot observe it.
 
 `packages/design/` is the case that looks like this one and is not. A change there often *is*
 user-visible, and it still gets no changeset naming the package — the entry goes against the
@@ -130,7 +119,7 @@ discovered by users on the release after it, not by CI.
 ## The tag, and what the updater actually reads
 
 The release tag is **`@rentable/desktop@<version>`** — changesets' own convention for a package
-in a workspace. It replaced `v<version>` on 2026-08-17.
+in a workspace.
 
 **No installed application noticed, because none of them reads the tag.** The updater polls a
 fixed endpoint, `releases/latest/download/latest.json`, which GitHub resolves through its

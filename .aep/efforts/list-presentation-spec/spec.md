@@ -1,15 +1,15 @@
 ---
 status: implemented
+title: List presentation spec
 ---
 
-# feat: give each list the presentation its data is shaped like
+# Outcome
 
-Supersedes the earlier `ui-overhaul-spec` for the work that remains. Its data
-layer (#243–#245) and its shell (#246–#248) are built and are not revisited; what changes is
-the presentation half, on [[rules/interface]], under *List presentation*
-and decision 07 of [[efforts/ui-overhaul/spec]].
+Each list is the shape its data already has, and the machinery underneath all of them is one
+thing: the same query model, search, virtualization, empty state and result count, whatever
+is rendered on top.
 
-## Problem
+# Context
 
 Five lists render as one card grid, and the replacement built for them renders as one table.
 Neither fits what the lists are for. A contract list is the day's work — what has defaulted,
@@ -20,13 +20,7 @@ are directories, and a directory is the one case a table nearly fits — nearly,
 narrow end of the supported range then needs a column-collapse machinery that exists for no
 other reason.
 
-## Goal
-
-Each list is the shape its data already has, and the machinery underneath all of them is one
-thing: the same query model, search, virtualization, empty state and result count, whatever
-is rendered on top.
-
-## Constraints
+# Constraints
 
 - **[[rules/data]], under *List reads*, holds unchanged.** One
   bounded query per (search, sort) state; nothing re-filtered, re-sorted or re-paginated on
@@ -38,6 +32,37 @@ is rendered on top.
   narrow end is being deleted — each shape has to hold at 640px on its own.
 - **The generated primitives stay a permanent fork** (ADR 0007),
   with the transcription's deviations applied by whichever ticket touches a family.
+
+# Checks
+
+- Every list issues one bounded query per (search, sort) state, and nothing re-filters,
+  re-sorts or re-paginates the loaded set on the client.
+- Contracts open grouped by attention rank; payments read as a statement with a running
+  balance; units read as an occupancy board; tenants and complexes read as directories with a
+  working sort control.
+- The shell is the only home of search, result count, empty state, loading and virtualization
+  — no presentation carries its own copy.
+- Every shape holds from 640×480 upward without a horizontal scrollbar.
+- Every touched surface renders correctly in English and Arabic, LTR and RTL.
+- The card grid block and its last importer are gone when #254 lands.
+
+# Out of scope
+
+- The write surfaces. Create and edit stay as they are — a side sheet for tenants, dialogs for
+  the rest — and move on their own tickets as before.
+- The dashboard and the contract form's internal layout, both still on the map's *Not yet
+  specified*.
+- The `data-table` primitive and `@tanstack/table-core`, left unimported deliberately
+  (ADR 0013).
+
+# Decisions
+
+## feat: give each list the presentation its data is shaped like
+
+Supersedes the earlier `ui-overhaul-spec` for the work that remains. Its data
+layer (#243–#245) and its shell (#246–#248) are built and are not revisited; what changes is
+the presentation half, on [[rules/interface]], under *List presentation*
+and decision 07 of [[efforts/ui-overhaul/spec]].
 
 ## Architecture
 
@@ -76,19 +101,6 @@ Rejected shapes are in ADR 0013 and are not re-proposed here.
 | #253 | feat: move payments to the ledger | #249 | date grouping and the running balance against the contract's expected total |
 | #254 | refactor: delete the card grid block | #250, #251, #252, #253 | the contract step, unchanged |
 
-## Acceptance criteria
-
-- Every list issues one bounded query per (search, sort) state, and nothing re-filters,
-  re-sorts or re-paginates the loaded set on the client.
-- Contracts open grouped by attention rank; payments read as a statement with a running
-  balance; units read as an occupancy board; tenants and complexes read as directories with a
-  working sort control.
-- The shell is the only home of search, result count, empty state, loading and virtualization
-  — no presentation carries its own copy.
-- Every shape holds from 640×480 upward without a horizontal scrollbar.
-- Every touched surface renders correctly in English and Arabic, LTR and RTL.
-- The card grid block and its last importer are gone when #254 lands.
-
 ## Risks
 
 - **A shape fails by eye, again.** The same failure this spec exists because of. Detected the
@@ -100,12 +112,3 @@ Rejected shapes are in ADR 0013 and are not re-proposed here.
   design rather than into a flag.
 - **Four layouts, one Arabic pass.** Three shapes are new DOM, so RTL is not inherited from
   anything — it is checked per ticket, not once at the end.
-
-## Out of scope
-
-- The write surfaces. Create and edit stay as they are — a side sheet for tenants, dialogs for
-  the rest — and move on their own tickets as before.
-- The dashboard and the contract form's internal layout, both still on the map's *Not yet
-  specified*.
-- The `data-table` primitive and `@tanstack/table-core`, left unimported deliberately
-  (ADR 0013).

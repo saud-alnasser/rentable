@@ -1,11 +1,13 @@
 ---
 use-when: "adding or regenerating a design primitive"
+version: shadcn-svelte 1.7.0
+source: the CLI's own help and the runs described here, read again on 2026-12-22
 ---
 
 # shadcn-svelte
 
 Generates the design primitives into `packages/design/src/lib/primitive/`. Thirty-three of the
-34 families there came from it and are hand-maintained since. `callout` is the one written here,
+35 families there came from it and are hand-maintained since. `callout` is the one written here,
 and the registry has no such component, so there is nothing to regenerate it from.
 
 **There is no dependency and no `package.json` script** — unlike every other tool here, it is run
@@ -13,9 +15,7 @@ through `pnpm dlx`, so the version is whatever `@latest` resolves to on the day 
 below was 1.5.0.
 
 Configured in `packages/design/components.json`; what its alias keys mean in this layout is in
-[[rules/frontend]]. *It was `apps/desktop/components.json` until #783. The CLI resolves
-`components.json` from its working directory, which is why moving the file is the whole of
-pointing the tool somewhere else.*
+[[rules/frontend]]. The CLI resolves `components.json` from its working directory.
 
 Docs: <https://shadcn-svelte.com/docs/cli>. Fetch before any command or flag not listed
 below.
@@ -79,8 +79,7 @@ in `#lib/strings.js` — `contract.strings` for a word, `contract.direction` for
 rendered element. **Not this application's i18n store**: a packaged primitive that imports
 `$lib/i18n` does not compile, because `$lib` has no meaning inside the package.
 [[rules/frontend]] has why, and the shortest worked examples are `spinner` for a string and
-`card` for a direction. *This said "the i18n store" until #783, and it was true while the
-primitives lived in `apps/desktop/`.*
+`card` for a direction.
 
 ### What the first run into the package cost, so the next one does not pay it
 

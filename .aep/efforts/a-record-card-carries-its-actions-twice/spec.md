@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: A record card carries its actions twice
 ---
 
-# feat(design): a record card carries its actions twice
+# Outcome
 
-## Problem
+Every record card in the application offers the same actions the same two ways — a quiet
+control on the card, and the platform's context gesture — so what a reader can do to a record
+they can see does not depend on which list they found it in.
+
+# Context
+
+*feat(design): a record card carries its actions twice*
 
 Three different things happen when a reader wants to act on a record they can see in a list,
 and which one depends on which list they are looking at.
@@ -34,13 +41,7 @@ Two further faults were found while reading, both of them live:
   anything on the record's page, which is the condition ADR 0033 permitted the hidden gesture
   under.
 
-## Goal
-
-Every record card in the application offers the same actions the same two ways — a quiet
-control on the card, and the platform's context gesture — so what a reader can do to a record
-they can see does not depend on which list they found it in.
-
-## Constraints
+# Constraints
 
 - **Arabic and English, RTL and LTR.** A control at the card's inline end and a menu that
   opens at the pointer both have a mirrored case, and a card that only works in one direction
@@ -55,6 +56,38 @@ they can see does not depend on which list they found it in.
 - **Every action a card offers is one the record's own surfaces already offer** on the same
   terms, decided by the same domain predicates — a card and a page cannot come to disagree
   about what may be done to a record.
+
+# Checks
+
+- Every record card in the application — tenants, complexes, contracts, a complex's units, a
+  contract's payments, a unit's contracts, a tenant's contracts — offers the same actions from
+  a visible control on the card and from a right-click on the card.
+- Tabbing through any list of record cards reaches each card in turn, and reaching a card puts
+  the keyboard within reach of its actions without a pointer.
+- A contract met on a unit's page or a tenant's page offers what a contract met in the
+  directory offers, refuses what the directory refuses, and asks the same confirmation with the
+  same wording.
+- A payment in a terminated contract's statement offers no actions by either route.
+- No card changes height, and every card behaves the same way in Arabic as in English.
+- Acting on a card acts on that card's record — the card acted on is the one under the pointer,
+  or the one the keyboard is on.
+
+# Out of scope
+
+- **The landing screen's queue rows**, for the reason under Approach.
+- **What the record's own pages offer.** A unit page with no edit and no delete is a gap this
+  design notices and does not close; the card is where a unit is edited today, and moving that
+  is its own question.
+- **The waiting finding against ADR 0008**
+  — [[efforts/ui-overhaul/evidence/research/interface-performance-baseline]] records that the table
+  component ADR 0008 argues against renders nothing in the shipped application, and that the
+  blur criterion #211 states as structural is not supported by any frame measurement. Both
+  contradict premises #211 and ADR 0008 are written on, both are still waiting, and neither is
+  healed here — this effort touches the cards inside the list block and not the decision about
+  the block itself. Raised again rather than consumed.
+- **Search and reconcile cost**, from the same finding.
+
+# Decisions
 
 ## Architecture
 
@@ -135,21 +168,6 @@ action set is extracted before the two surfaces that have never had one are give
   record cards, they have never carried actions, and the briefing's job is to be read and
   clicked through — the rule is scoped to the record card, and the queue row is not one.
 
-## Acceptance criteria
-
-- Every record card in the application — tenants, complexes, contracts, a complex's units, a
-  contract's payments, a unit's contracts, a tenant's contracts — offers the same actions from
-  a visible control on the card and from a right-click on the card.
-- Tabbing through any list of record cards reaches each card in turn, and reaching a card puts
-  the keyboard within reach of its actions without a pointer.
-- A contract met on a unit's page or a tenant's page offers what a contract met in the
-  directory offers, refuses what the directory refuses, and asks the same confirmation with the
-  same wording.
-- A payment in a terminated contract's statement offers no actions by either route.
-- No card changes height, and every card behaves the same way in Arabic as in English.
-- Acting on a card acts on that card's record — the card acted on is the one under the pointer,
-  or the one the keyboard is on.
-
 ## Risks
 
 - **The visible control crowds the contract card**, which already carries a name, a government
@@ -166,21 +184,6 @@ action set is extracted before the two surfaces that have never had one are give
 - **The contract extraction touches work that merged yesterday.** The directory's behaviour is
   covered by the criteria above rather than by tests, so the check is that the directory still
   does what it did — every entry, every confirmation, every refusal.
-
-## Out of scope
-
-- **The landing screen's queue rows**, for the reason under Approach.
-- **What the record's own pages offer.** A unit page with no edit and no delete is a gap this
-  design notices and does not close; the card is where a unit is edited today, and moving that
-  is its own question.
-- **The waiting finding against ADR 0008**
-  — [[efforts/ui-overhaul/evidence/research/interface-performance-baseline]] records that the table
-  component ADR 0008 argues against renders nothing in the shipped application, and that the
-  blur criterion #211 states as structural is not supported by any frame measurement. Both
-  contradict premises #211 and ADR 0008 are written on, both are still waiting, and neither is
-  healed here — this effort touches the cards inside the list block and not the decision about
-  the block itself. Raised again rather than consumed.
-- **Search and reconcile cost**, from the same finding.
 
 ## Ticket set
 

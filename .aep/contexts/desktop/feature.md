@@ -89,21 +89,21 @@ from the webview as `plugin:<name>|<command>`.
 | the list of features and the order of invalidation | `src/lib/app/features.ts` |
 | the list of surfaces, the order of hosts, places, the palette | `src/lib/app/surfaces.ts` |
 | the root router | `src/lib/app/router.ts` |
-| the caller every procedure is called through | `src/lib/app/caller.ts`, `src/lib/api/caller.ts` |
+| the caller every procedure is called through | `src/lib/app/caller.ts`, `apps/desktop/src/lib/api/caller.ts` |
 | what a router reads of other features | `src/lib/app/contributions.ts`, `src/lib/api/contribution.ts` |
 | the host the API runs over | `src/lib/app/host.ts` |
 | the query-cache policy | `src/lib/app/cache.ts`, `src/lib/mutation/cache.ts` |
 | the workspace file's sheets | `src/lib/app/transfer.ts`, `src/lib/transfer/feature.ts` |
-| the order the root layout wires these in | `src/routes/+layout.svelte` |
+| the order the root layout wires these in | `apps/desktop/src/routes/+layout.svelte` |
 | where the frame mounts hosts and the fixed capabilities | `src/lib/shell/component/frame.svelte` |
 | the layer rule, as a test | `src/lib/tests/layers.test.ts`, `src/lib/tests/layers.baseline.txt` |
-| the plugins and their order | `tauri/src/lib.rs` |
-| how a command list reaches the ACL | `tauri/build.rs`, `tauri/capabilities/default.json`, `tauri/src/guard/acl.rs` |
+| the plugins and their order | `apps/desktop/tauri/src/lib.rs` |
+| how a command list reaches the ACL | `apps/desktop/tauri/build.rs`, `apps/desktop/tauri/capabilities/default.json`, `tauri/src/guard/acl.rs` |
 | the crate's module graph and names | `tauri/src/guard/cycle.rs`, `tauri/src/guard/naming.rs` |
 
 ## How the TypeScript side composes
 
-**The root layout wires the composition root before anything renders.** `src/routes/+layout.svelte`
+**The root layout wires the composition root before anything renders.** `apps/desktop/src/routes/+layout.svelte`
 imports `app/caller`, `app/cache`, `app/transfer` and `app/surfaces` first, each of which binds or
 provides once as it is evaluated:
 
@@ -123,7 +123,7 @@ provides once as it is evaluated:
 **The shell draws what the surfaces declare and names no feature.** The frame mounts each
 surface's `host` in the order of `app/surfaces.ts`, which is load-bearing (the workspace's
 permissions first, then the command menu's host, where the frame drew the menu before effort 840). The rail and the command menu read `places`. A route such as
-`src/routes/tenants/[id]/+page.svelte` asks `sectionsOn('tenant')` and hands the sections to the
+`apps/desktop/src/routes/tenants/[id]/+page.svelte` asks `sectionsOn('tenant')` and hands the sections to the
 tenant's own component.
 
 **The Node half and the window half stay apart.** `feature.ts` and `index.ts` load under Node, so
@@ -188,7 +188,7 @@ keep no baseline.
 
 ## How the Rust side composes
 
-**`tauri/src/lib.rs` composes and does nothing else.** It manages the two ports every plugin's
+**`apps/desktop/tauri/src/lib.rs` composes and does nothing else.** It manages the two ports every plugin's
 setup may read, the credential store (`tauri/src/credential/`) and the clock
 (`tauri/src/clock/`), then registers single-instance, then each feature's plugin in the order their
 setups build state (`diagnostics` first, `organization` after `settings`, `database`, `sync`,
@@ -204,9 +204,9 @@ usually the module's (the window module's is `frame`), and never one of Tauri's 
 one `lib.rs` registers from a crate (deep-link, opener, dialog, fs, updater, single-instance): the
 plugin store keeps only the later of two plugins sharing a name, and `guard/acl.rs` refuses both.
 
-**The ACL list is derived.** `tauri/build.rs` reads every `src/<module>/plugin.rs`, registers it as
+**The ACL list is derived.** `apps/desktop/tauri/build.rs` reads every `src/<module>/plugin.rs`, registers it as
 an inline plugin whose `default` permission allows exactly the handler's commands, and writes the
-list for `guard/acl.rs` to hold against the handler. `tauri/capabilities/default.json` grants
+list for `guard/acl.rs` to hold against the handler. `apps/desktop/tauri/capabilities/default.json` grants
 `"<name>:default"`.
 
 **A port keeps a module from naming another.** Besides the clock and the credential store, the
@@ -254,12 +254,12 @@ Each of these is the whole list of kinds of edit; the file-by-file tables are
 5. Its refusals, where it raises any: its `refusal.ts`, with the codes and the field of its form
    each belongs under, exported from its `index.ts`, and a member of `RefusalCode` and a spread in
    `refusalFields` in `app/refusal.ts`, which `app/router.ts` binds into `error/refusal.ts`.
-6. Its strings composed in `src/lib/i18n/en/index.ts` and `src/lib/i18n/ar/index.ts`, then `pnpm i18n`.
+6. Its strings composed in `apps/desktop/src/lib/i18n/en/index.ts` and `apps/desktop/src/lib/i18n/ar/index.ts`, then `pnpm i18n`.
 7. Its routes under `src/routes/`, importing only components, `ui.ts` and `app/`.
 
 **A kind of record** is all of the above plus the permission package
 (`packages/workspace-permission/index.ts`) and its mirror
-(`tauri/src/organization/role/permission.rs`), the table in `src/lib/platform/database/schema.ts`
+(`tauri/src/organization/role/permission.rs`), the table in `apps/desktop/src/lib/platform/database/schema.ts`
 with the desktop's `pnpm db:generate`, and the refusal and role-editor strings. Its glyph, its refusal of a write
 without viewing, its layer and the root router's test follow from the declaration. A kind's flags
 sit in stored role masks, and its table in the workspace's schema, so both are data at rest.
@@ -267,9 +267,9 @@ sit in stored role masks, and its table in the workspace's schema, so both are d
 **A feature, Rust side.**
 
 1. `tauri/src/<feature>/mod.rs` and `tauri/src/<feature>/plugin.rs`.
-2. `pub mod <feature>;` and `.plugin(<feature>::plugin())` in `tauri/src/lib.rs`, placed by what
+2. `pub mod <feature>;` and `.plugin(<feature>::plugin())` in `apps/desktop/tauri/src/lib.rs`, placed by what
    its setup reads.
-3. `"<plugin>:default"` in `tauri/capabilities/default.json`, where `<plugin>` is the name in its
+3. `"<plugin>:default"` in `apps/desktop/tauri/capabilities/default.json`, where `<plugin>` is the name in its
    `Builder::new(..)`: no core plugin's and none `lib.rs` registers from a crate.
 
 No command is listed anywhere else.
@@ -286,16 +286,16 @@ fails on a plugin `lib.rs` or the capability no longer names.
 
 | What | Where |
 | --- | --- |
-| the kind, the rules, and what it needs of the contracts | `src/lib/tenant/tenant.ts` (`TENANT_KIND`, `TenantContributions`, `TenantSurfaceContributions`) |
+| the kind, the rules, and what it needs of the contracts | `apps/desktop/src/lib/tenant/tenant.ts` (`TENANT_KIND`, `TenantContributions`, `TenantSurfaceContributions`) |
 | the declaration: router, kind, prefix `['tenants']`, sheet, pages | `src/lib/tenant/feature.ts` |
 | the surface: glyph, rail place, create entry, search, acts, host | `src/lib/tenant/surface.ts` |
 | the entries | `src/lib/tenant/index.ts`, `src/lib/tenant/ui.ts` |
-| procedures, reading `ctx.contributions.tenant` | `src/lib/tenant/router.ts` |
-| queries and mutations, through the caller and `declareMutation` | `src/lib/tenant/query.ts` |
+| procedures, reading `ctx.contributions.tenant` | `apps/desktop/src/lib/tenant/router.ts` |
+| queries and mutations, through the caller and `declareMutation` | `apps/desktop/src/lib/tenant/query.ts` |
 | the acts, host state, sheet, refusals, strings, components | `acts.ts`, `host.svelte.ts`, `transfer.ts`, `refusal.ts`, `i18n/`, `component/` in `src/lib/tenant/` |
 | what the contract gives it | `contributes.tenant` in `src/lib/contract/feature.ts` and `src/lib/contract/surface.ts` |
 | the contract's section on a tenant's page | `sections` in `src/lib/contract/surface.ts` |
-| its pages | `src/routes/tenants/+page.svelte`, `src/routes/tenants/[id]/+page.svelte` |
+| its pages | `apps/desktop/src/routes/tenants/+page.svelte`, `apps/desktop/src/routes/tenants/[id]/+page.svelte` |
 | its lines in the root | `src/lib/app/features.ts`, `src/lib/app/surfaces.ts`, `src/lib/app/contributions.ts` |
 
 It has no plugin: its reads and writes reach Rust through the database plugin.
@@ -310,7 +310,7 @@ rune state (`undo.svelte.ts`) and the shortcut's registration (`component/shortc
 
 It has no `feature.ts` and no `surface.ts`, and `app/` names it nowhere. Its one writer is
 `src/lib/mutation/mutation.ts`, which calls `recordInverse` when a declaration carries an `inverse`
-(`src/lib/tenant/query.ts` declares four); `src/lib/mutation/announcement.ts` carries the offer;
+(`apps/desktop/src/lib/tenant/query.ts` declares four); `src/lib/mutation/announcement.ts` carries the offer;
 `src/lib/shell/component/frame.svelte` mounts `UndoShortcut` once. Nothing else knows how undo
 works, and it imports nothing of `mutation/`, which keeps the two out of a cycle. Its layer is its
 line in `PLACED`.

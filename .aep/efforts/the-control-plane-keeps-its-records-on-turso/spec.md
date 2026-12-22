@@ -1,8 +1,62 @@
 ---
 status: implemented
+title: The control plane keeps records on Turso
 ---
 
-# Problem
+# Outcome
+
+The control plane's own database is a Turso database, reached over libSQL by the client already
+in the tree. A configuration that cannot work is refused at startup instead of at the first
+query. A local file stays available for development and says so when it is what is in use. And
+the hosted path has been run rather than reasoned about.
+
+## Scope
+
+- `apps/control-plane/src/database/database.ts` — the connection and the guard around it.
+- The four entrypoints that connect: `main.ts`, `sweep.ts`, `decline.ts`, `prune.ts`.
+- `apps/control-plane/.env.example` and `apps/control-plane/README.md`.
+- [[references/turso]] and [[references/drizzle-kit]], which describe what the control plane
+  does to Turso and who applies its migrations.
+- One live provisioning of the control plane's own database on the human's Turso account, one
+  `db:migrate:control-plane` against it, and one run of the process serving from it.
+
+**This moves where the control plane's state lives. It does not move where the control plane
+runs**, which stays whatever machine somebody starts it on. The deployment exclusion in
+[[efforts/a-workspace-follows-its-user/spec]] is unchanged by this effort and is restated under
+*Out of Scope* so that nobody has to infer it.
+
+## Requirements
+
+1. **An unset database URL refuses the process at startup**, naming the variable and pointing at
+   `.env.example`, in the shape `required()` already uses for the three Turso platform
+   variables. The silent `file:./control-plane.db` default goes.
+2. **A hosted URL with no token refuses the process at startup**, for the same reason and in the
+   same shape. A hosted database rejects an unauthenticated connection, and finding that out at
+   the first query is finding it out too late.
+3. **A `file:` URL stays legal and is announced as local.** Development, the test suite, and an
+   offline day all need it; what they do not need is it arriving by accident, which requirement
+   1 is what ends.
+4. **The database token never reaches a log line, a response body, or a caller.** The startup
+   line already prints the URL, which carries no credential; nothing added here may change that
+   property.
+5. **Every entrypoint that connects gets the same refusal.** A command run by a person against
+   the wrong database is the same defect as a server serving from it, and `sweep`, `decline` and
+   `prune-sessions` each connect through the same function.
+6. **A Turso database exists for the control plane's own records, carrying every migration in
+   `apps/control-plane/migrations/`**, applied by the documented command rather than by hand or
+   by a runner written for the occasion.
+7. **The control plane serves from that database**: `/health` answers ok, a sign-in creates an
+   account, a session and a workspace, and a mint returns a token — the transaction in
+   `workspace.ts` included, since it is the one operation whose behaviour over a remote
+   connection is inferred rather than observed.
+8. **What was run, and against what, is written into [[references/turso]]** — including the
+   distinction that the control plane's own database is not a `ws-` workspace database and is
+   deleted by no code path in this repository.
+9. **The setup is documented where somebody configuring this would look**: `.env.example` and
+   the control plane's README, both of which currently describe the local file as the ordinary
+   case.
+
+# Context
 
 **The control plane's own database is a file on whoever ran it.** `database/database.ts`
 falls back to `file:./control-plane.db` when `CONTROL_PLANE_DATABASE_URL` is unset, and there
@@ -37,60 +91,46 @@ Three things cost something today:
   question — simply that two processes, or one process moved, cannot share state that lives in
   one person's working directory.
 
-# Goal
+## Assumptions
 
-The control plane's own database is a Turso database, reached over libSQL by the client already
-in the tree. A configuration that cannot work is refused at startup instead of at the first
-query. A local file stays available for development and says so when it is what is in use. And
-the hosted path has been run rather than reasoned about.
+- **drizzle-kit's `turso` dialect applies migrations to a remote database over the wire.** It is
+  configured for exactly that and [[references/drizzle-kit]] documents the command, and no run
+  against a remote has ever been recorded. Requirement 6 is what converts this into a fact.
+- **A token minted for a database that is not a `ws-` workspace behaves as the workspace tokens
+  do** — same endpoint, same expiration spelling, same scoping to one database.
+  [[references/turso]]'s live findings all come from workspace databases.
+- **An interactive transaction survives a remote connection.** Drizzle's libSQL driver
+  implements `db.transaction()` by calling the client's own `transaction()` rather than by
+  emitting `begin` and `commit` as loose statements (read in `drizzle-orm` 0.45.2,
+  `libsql/session.js`), so the remote leg is the protocol's rather than a sequence of unrelated
+  requests. That is inference from the driver's source until acceptance criterion 7 runs it.
+- **One person operates this.** Inherited from [[efforts/a-workspace-follows-its-user/spec]], and
+  nothing here adds an operator identity or an audit trail.
+- **The existing local `control-plane.db` holds nothing anybody needs.** It is a development
+  file, gitignored, and no data is carried out of it.
 
-# Scope
+# Constraints
 
-- `apps/control-plane/src/database/database.ts` — the connection and the guard around it.
-- The four entrypoints that connect: `main.ts`, `sweep.ts`, `decline.ts`, `prune.ts`.
-- `apps/control-plane/.env.example` and `apps/control-plane/README.md`.
-- [[references/turso]] and [[references/drizzle-kit]], which describe what the control plane
-  does to Turso and who applies its migrations.
-- One live provisioning of the control plane's own database on the human's Turso account, one
-  `db:migrate:control-plane` against it, and one run of the process serving from it.
+- **One database client.** `@libsql/client` covers both the file and the hosted database, which
+  is the property that made a test over a file worth running in the first place. A second driver
+  would end it.
+- **Remote-only, no embedded replica.** libSQL will keep a local file synced from a hosted
+  database, and this service must not use it: a session or a membership row read from a stale
+  replica is a credential decision made on old state, and this process is in the credential path
+  continuously.
+- **The test suite keeps building its own file-backed databases.** Tests must not need a network,
+  an account, or the human's token. `src/tests/testing.ts` is unchanged by this effort.
+- **Migrations stay applied by a person running the command.** Nothing here makes the process
+  migrate itself at startup; who applies them is [[references/drizzle-kit]]'s answer and it does
+  not change.
+- **A live create is billed, counted against the free tier's hundred, and irreversible from
+  here.** The group on this account is delete-protected and refuses to delete the databases
+  inside it ([[references/turso]], measured 2026-08-18), so a database created for this cannot be
+  removed by this repository. One database, created once, and the count is worth watching.
+- **The token is the human's.** Not printed, not committed, not assumed to be the one anything
+  else uses. `.env` and `*.db*` are gitignored and stay that way.
 
-**This moves where the control plane's state lives. It does not move where the control plane
-runs**, which stays whatever machine somebody starts it on. The deployment exclusion in
-[[efforts/a-workspace-follows-its-user/spec]] is unchanged by this effort and is restated under
-*Out of Scope* so that nobody has to infer it.
-
-# Requirements
-
-1. **An unset database URL refuses the process at startup**, naming the variable and pointing at
-   `.env.example`, in the shape `required()` already uses for the three Turso platform
-   variables. The silent `file:./control-plane.db` default goes.
-2. **A hosted URL with no token refuses the process at startup**, for the same reason and in the
-   same shape. A hosted database rejects an unauthenticated connection, and finding that out at
-   the first query is finding it out too late.
-3. **A `file:` URL stays legal and is announced as local.** Development, the test suite, and an
-   offline day all need it; what they do not need is it arriving by accident, which requirement
-   1 is what ends.
-4. **The database token never reaches a log line, a response body, or a caller.** The startup
-   line already prints the URL, which carries no credential; nothing added here may change that
-   property.
-5. **Every entrypoint that connects gets the same refusal.** A command run by a person against
-   the wrong database is the same defect as a server serving from it, and `sweep`, `decline` and
-   `prune-sessions` each connect through the same function.
-6. **A Turso database exists for the control plane's own records, carrying every migration in
-   `apps/control-plane/migrations/`**, applied by the documented command rather than by hand or
-   by a runner written for the occasion.
-7. **The control plane serves from that database**: `/health` answers ok, a sign-in creates an
-   account, a session and a workspace, and a mint returns a token — the transaction in
-   `workspace.ts` included, since it is the one operation whose behaviour over a remote
-   connection is inferred rather than observed.
-8. **What was run, and against what, is written into [[references/turso]]** — including the
-   distinction that the control plane's own database is not a `ws-` workspace database and is
-   deleted by no code path in this repository.
-9. **The setup is documented where somebody configuring this would look**: `.env.example` and
-   the control plane's README, both of which currently describe the local file as the ordinary
-   case.
-
-# Acceptance Criteria
+# Checks
 
 1. A test proves that connecting with `CONTROL_PLANE_DATABASE_URL` unset refuses rather than
    opening a file, and the message names the variable.
@@ -122,28 +162,7 @@ runs**, which stays whatever machine somebody starts it on. The deployment exclu
 9. `.env.example` and the README describe the hosted database as the ordinary configuration and
    the file as the development one, and neither reproduces a token.
 
-# Constraints
-
-- **One database client.** `@libsql/client` covers both the file and the hosted database, which
-  is the property that made a test over a file worth running in the first place. A second driver
-  would end it.
-- **Remote-only, no embedded replica.** libSQL will keep a local file synced from a hosted
-  database, and this service must not use it: a session or a membership row read from a stale
-  replica is a credential decision made on old state, and this process is in the credential path
-  continuously.
-- **The test suite keeps building its own file-backed databases.** Tests must not need a network,
-  an account, or the human's token. `src/tests/testing.ts` is unchanged by this effort.
-- **Migrations stay applied by a person running the command.** Nothing here makes the process
-  migrate itself at startup; who applies them is [[references/drizzle-kit]]'s answer and it does
-  not change.
-- **A live create is billed, counted against the free tier's hundred, and irreversible from
-  here.** The group on this account is delete-protected and refuses to delete the databases
-  inside it ([[references/turso]], measured 2026-08-18), so a database created for this cannot be
-  removed by this repository. One database, created once, and the count is worth watching.
-- **The token is the human's.** Not printed, not committed, not assumed to be the one anything
-  else uses. `.env` and `*.db*` are gitignored and stay that way.
-
-# Out of Scope
+# Out of scope
 
 - **Deploying the control plane.** No host, no domain, no process manager, no operational
   surface. The exclusion in [[efforts/a-workspace-follows-its-user/spec]] stands; this effort
@@ -164,25 +183,9 @@ runs**, which stays whatever machine somebody starts it on. The deployment exclu
 - **The desktop client.** It reaches a control plane by URL and knows nothing about where that
   plane keeps its records. Nothing in `apps/desktop/` changes.
 
-# Assumptions
+# Decisions
 
-- **drizzle-kit's `turso` dialect applies migrations to a remote database over the wire.** It is
-  configured for exactly that and [[references/drizzle-kit]] documents the command, and no run
-  against a remote has ever been recorded. Requirement 6 is what converts this into a fact.
-- **A token minted for a database that is not a `ws-` workspace behaves as the workspace tokens
-  do** — same endpoint, same expiration spelling, same scoping to one database.
-  [[references/turso]]'s live findings all come from workspace databases.
-- **An interactive transaction survives a remote connection.** Drizzle's libSQL driver
-  implements `db.transaction()` by calling the client's own `transaction()` rather than by
-  emitting `begin` and `commit` as loose statements (read in `drizzle-orm` 0.45.2,
-  `libsql/session.js`), so the remote leg is the protocol's rather than a sequence of unrelated
-  requests. That is inference from the driver's source until acceptance criterion 7 runs it.
-- **One person operates this.** Inherited from [[efforts/a-workspace-follows-its-user/spec]], and
-  nothing here adds an operator identity or an audit trail.
-- **The existing local `control-plane.db` holds nothing anybody needs.** It is a development
-  file, gitignored, and no data is carried out of it.
-
-# Open Questions
+## Open Questions
 
 - **What the database is named, and which group it goes in.** `ws-<workspace id>` is the
   workspace convention and this is not a workspace, so it needs a name that cannot be mistaken
@@ -192,7 +195,7 @@ runs**, which stays whatever machine somebody starts it on. The deployment exclu
   an explicit development flag, say. Requirement 1 removes the accident; whether that is enough
   is a question for [[skills/plan]].
 
-# Risks
+## Risks
 
 - **The free tier's hundred databases, and a group that will not delete.** [[references/turso]]
   already records that live test runs leave databases behind and that the count is not stable
@@ -205,7 +208,7 @@ runs**, which stays whatever machine somebody starts it on. The deployment exclu
   and it cannot be undone from here. Requirements 6 and 7 are the only live steps, and both are
   written as one run rather than as something a test loop repeats.
 
-# Architecture
+## Architecture
 
 **Where the database is gets resolved once, from the environment, by a function that returns a
 value.** Everything else about how the control plane reaches its records is unchanged: the same
@@ -252,7 +255,7 @@ live test touches, named by `CONTROL_PLANE_LIVE_TEST_DATABASE_URL` and its token
 - **Not considered acceptable: pointing the live test at the real hosted database.** It would need
   no second database and it writes test rows into the records the control plane serves from.
 
-# Components
+## Components
 
 | File | What changes |
 | --- | --- |
@@ -265,7 +268,7 @@ live test touches, named by `CONTROL_PLANE_LIVE_TEST_DATABASE_URL` and its token
 | `.env.example`, `README.md` | the hosted database becomes the ordinary configuration |
 | `[[references/turso]]`, `[[references/drizzle-kit]]` | what was run, against what, and what must never be deleted |
 
-# Interfaces
+## Interfaces
 
 ```ts
 export type DatabaseConfiguration =
@@ -299,9 +302,9 @@ the refusal instead of exiting — see *drizzle-kit* below. *Corrected during im
 said the single place, full stop, which the same document's drizzle-kit section below had already
 made false.*
 
-# Technical Approach
+## Technical Approach
 
-## The resolution
+### The resolution
 
 | Environment | Result |
 | --- | --- |
@@ -315,7 +318,7 @@ made false.*
 Both values are trimmed before they are judged, which is what makes a whitespace-only token a
 refusal rather than a token. `required()` in `main.ts` already trims for the same reason.
 
-## What the process announces
+### What the process announces
 
 `describe` builds its answer from the parsed URL rather than passing the raw string through:
 `hosted libsql://cp-....turso.io` from the protocol and the host, and `local file
@@ -328,14 +331,14 @@ announcement carries the URL and not the token, and what is built here carries t
 host. That identifies the database for the person reading it and carries nothing that could be a
 secret, which is what the criterion is for.*
 
-## The entrypoints
+### The entrypoints
 
 Each replaces `const client = connect()` with `const { client, describedAs } = connectOrExit(...)`
 and prints `describedAs` where it printed `databaseUrl()`. `main.ts` reports through
 `console.error`, for the reason its own comment already gives: the refusal happens before a server
 exists to log through. The three commands report through the pino logger each already builds.
 
-## drizzle-kit
+### drizzle-kit
 
 `drizzle.config.ts` imports `resolveDatabase` and throws its refusal message rather than carrying
 a second copy of the rule, so `pnpm db:migrate:control-plane` and the running process cannot
@@ -345,7 +348,7 @@ disagree about which database is configured.
 checks in the config with a comment pointing at the resolver, and that is the only thing about
 this file that is allowed to be decided at implementation time.
 
-## The live test
+### The live test
 
 `src/database/tests/hosted.test.ts`, in the shape [[rules/testing]] fixes under *Tests that reach a
 live remote*: opted into with `RENTABLE_LIVE_TURSO=1`, skipped with `node:test`'s
@@ -374,7 +377,7 @@ Four parts, in order:
 4. **Clean up what it wrote**, in reverse dependency order, keyed on the account it created, in a
    `finally`. A cleanup that fails says which rows it left.
 
-# Testing Strategy
+## Testing Strategy
 
 | Criterion | Checked by |
 | --- | --- |
@@ -391,7 +394,7 @@ Four parts, in order:
 **A blanked variable beats a `.env` file**, which is what makes criterion 5's spawn honest:
 `dotenv` does not override a key already present in `process.env`, and an empty string is present.
 
-# Operational Considerations
+## Operational Considerations
 
 - **Two hosted databases exist after this, and both are permanent.** The group refuses deletes.
   Nothing in this repository may delete either, and `[[references/turso]]`'s *Never run* section is
@@ -409,7 +412,7 @@ Four parts, in order:
 - `apps/control-plane/control-plane.db` stops being written by anything and can be deleted by hand.
   It is gitignored, so nothing else notices.
 
-# Technical Risks
+## Technical Risks
 
 - **drizzle-kit may not bundle a config that imports from `src/`.** It bundles the config before
   running it, and the resolver pulls in `@libsql/client` and the schema. The fallback is named

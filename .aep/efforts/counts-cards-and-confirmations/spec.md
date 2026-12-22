@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: Counts cards and confirmations
 ---
 
-# fix(design): the directory row, the counts it carries, and the confirmations beside it
+# Outcome
 
-## Problem
+A directory row is a card that reads as an object and lines up with its neighbours; the figures
+on it say what they are counting; a confirmation looks the same wherever it appears and claims
+only what is true; and a record's collections get the height they were given.
+
+# Context
+
+*fix(design): the directory row, the counts it carries, and the confirmations beside it*
 
 Eight complaints, raised together after using the record surfaces the interface overhaul
 landed. They are not one defect, but they fall into four groups and each group has one cause.
@@ -30,13 +37,7 @@ and the panes have no bottom. And when a contract's units are locked, the surfac
 the whole available list — a column of units next to a control that has been removed, answering
 a question the reader is not allowed to ask.
 
-## Goal
-
-A directory row is a card that reads as an object and lines up with its neighbours; the figures
-on it say what they are counting; a confirmation looks the same wherever it appears and claims
-only what is true; and a record's collections get the height they were given.
-
-## Constraints
+# Constraints
 
 - **Arabic and English, RTL and LTR**, both first-class. Three prototypes over these rows have
   now left RTL unexercised; this effort does not get to add a fourth without saying so.
@@ -55,6 +56,45 @@ only what is true; and a record's collections get the height they were given.
   operation; regenerating it is the one there is no way back from.
 - **The tenant list is the largest**, and its query already carries a count computed on the list
   query itself rather than per row. Whatever replaces it must stay one query.
+
+# Checks
+
+- Every directory record renders as a card with space around it, and lifts under the pointer.
+- The trailing figures on the complexes, tenants and contracts rows form straight columns down
+  the list at any window width the shell supports.
+- The contract row's payment count is visually distinct from the status glyph beside it, and its
+  colour comes from a named token rather than a palette value.
+- A tenant row shows a figure for each of the six contract statuses, using the same glyphs the
+  rest of the application uses for those statuses, and each names itself on hover and to a
+  screen reader.
+- Sorting the tenant list by contracts still works and still orders by contracts in force.
+- The unlink confirmation is indistinguishable in background, radius and shadow from the
+  confirmation shown when deleting a record.
+- No confirmation states that the action cannot be undone where an inverse is registered for it.
+- On a contract, the assigned and available unit lists scroll within the panel, and the page
+  behind them does not.
+- A contract whose units are locked shows only the units it holds, and does not show the
+  available list.
+- The sidebar shows no glyph twice, and the dashboard's destination is distinguishable from the
+  application's own mark above it.
+- A page taller than the window scrolls to a bottom that has the same space beneath its last
+  element as the page has above its first.
+- No settings title or description names a migration, a snapshot, a workspace unlink, or any
+  other mechanism the reader cannot act on.
+- Both locales, in both directions, at the smallest window the shell supports.
+
+# Out of scope
+
+- The complexes CSV export, which still writes the columns it wrote before the row gained an
+  occupied figure. Its own ticket, not this effort's work.
+- The two untokenised greens already in the tree. Naming the money colour does not license
+  rewriting the callout's success variant or the contract form's manually-edited marker; that is
+  its own ticket.
+- Renaming the shared confirmation block, which the unlink decision deliberately avoided.
+- Any change to what undo covers. The copy is corrected to match the behaviour, not the reverse.
+- Virtualizing the payments ledger, which shares the height defect but not the reshaping.
+
+# Decisions
 
 ## Architecture
 
@@ -128,32 +168,6 @@ that two confirmation surfaces remain and must be kept in agreement.
 Out of scope and already decided against — ADR 0026 rejected both, and this is a copy defect, not
 a capability gap.
 
-## Acceptance criteria
-
-- Every directory record renders as a card with space around it, and lifts under the pointer.
-- The trailing figures on the complexes, tenants and contracts rows form straight columns down
-  the list at any window width the shell supports.
-- The contract row's payment count is visually distinct from the status glyph beside it, and its
-  colour comes from a named token rather than a palette value.
-- A tenant row shows a figure for each of the six contract statuses, using the same glyphs the
-  rest of the application uses for those statuses, and each names itself on hover and to a
-  screen reader.
-- Sorting the tenant list by contracts still works and still orders by contracts in force.
-- The unlink confirmation is indistinguishable in background, radius and shadow from the
-  confirmation shown when deleting a record.
-- No confirmation states that the action cannot be undone where an inverse is registered for it.
-- On a contract, the assigned and available unit lists scroll within the panel, and the page
-  behind them does not.
-- A contract whose units are locked shows only the units it holds, and does not show the
-  available list.
-- The sidebar shows no glyph twice, and the dashboard's destination is distinguishable from the
-  application's own mark above it.
-- A page taller than the window scrolls to a bottom that has the same space beneath its last
-  element as the page has above its first.
-- No settings title or description names a migration, a snapshot, a workspace unlink, or any
-  other mechanism the reader cannot act on.
-- Both locales, in both directions, at the smallest window the shell supports.
-
 ## Risks
 
 - **The tenant row runs out of width.** Six glyph-and-figure pairs plus a name is the widest row
@@ -174,17 +188,6 @@ a capability gap.
 - **Scroll cost is no longer described by the recorded baseline.** Every visible row gained a
   shadow and a ring and lost a clip. Nothing here measures that, and the earlier figures should
   not be quoted against the new list.
-
-## Out of scope
-
-- The complexes CSV export, which still writes the columns it wrote before the row gained an
-  occupied figure. Its own ticket, not this effort's work.
-- The two untokenised greens already in the tree. Naming the money colour does not license
-  rewriting the callout's success variant or the contract form's manually-edited marker; that is
-  its own ticket.
-- Renaming the shared confirmation block, which the unlink decision deliberately avoided.
-- Any change to what undo covers. The copy is corrected to match the behaviour, not the reverse.
-- Virtualizing the payments ledger, which shares the height defect but not the reshaping.
 
 ## Tickets
 

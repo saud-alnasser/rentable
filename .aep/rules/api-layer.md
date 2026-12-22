@@ -56,8 +56,7 @@ use-when: "adding or changing a router, a domain module, a database client or tr
   (`ctx.host.sync`, `ctx.host.startup`), and `app/caller.ts` binds it into the caller with the
   root router. A concept's own code imports its adapter; another concept reaches a capability's
   through its entry (`transferHost` from `$lib/transfer`), and the shell is handed a feature's
-  port by the root layout. *It read "belongs in the Tauri facade" until ticket 23 of effort 840
-  gave the organization its own port, and ticket 24 gave every other crossing concept its own.*
+  port by the root layout.
 - **Every `invoke` names a command of one of the application's own feature plugins, as
   `plugin:<name>|<command>`.** Each Rust feature that answers the frontend registers an inline
   plugin in its own `tauri/src/<feature>/plugin.rs`, whose `Builder::new("<name>")` gives the
@@ -162,24 +161,8 @@ use-when: "adding or changing a router, a domain module, a database client or tr
   **Counted 2026-10-02 the way the walk counts:** every entry of `appRouter._def.procedures`,
   sorted by its `meta`. There are 115: 81 `permitted`, 2 `permittedIn` naming flags, 1
   `permittedAny`, 3 `permittedBy`, 14 `member` (one of them `permittedIn()`, `transfer.held`) and
-  14 `public`, so 101 need somebody signed in and 87 of those name a flag. *Ticket 09 of effort 846
-  added `organization.session.machines` and `organization.session.endMachine`, both `member`, to
-  the 113 counted before it. Ticket 12 of effort 846
-  moved `transfer.get` and `transfer.importWhole` from `permitted` and `transfer.held` from
-  `member` onto `permittedIn`; the 2026-09-28 count read 83 `permitted` and 12 `member`. It was 75,
-  1, 2, 20 and 14, and a third kind of `member` stood above, an act whose check was Rust's alone:
-  the owner's acts and setting and clearing the mark. Ticket 17 of
-  [[efforts/838-permissions-are-a-role-and-an-override/spec]] gave each the flag its Rust command
-  checks. Ticket 54 added `organization.member.setWorkspaceOverride`, `permitted`, to the 112
-  counted on 2026-09-25.*
+  14 `public`, so 101 need somebody signed in and 87 of those name a flag.
 
-  *This read "**Two procedure kinds, and `member` is the default.** `procedure.member` refuses a
-  machine nobody is signed in on; `procedure.public` does not", and nothing counted the member
-  procedures here; `api/trpc.ts` and `api/context.ts` said forty-six of fifty-one. `permitted`
-  had been a third way of writing `member` since 2026-08-21 and `permittedAny` a fourth since
-  effort 828, and the rule named neither; effort 838 made every record procedure name its flag,
-  added `permittedBy` and the meta, and the walk that holds the router to them. Corrected by ticket 16 of
-  [[efforts/838-permissions-are-a-role-and-an-override/spec]], requirements 1 and 10.*
 - **Host-only is the test for `public`, not harmless-looking.** A public procedure reaches
   `ctx.host` and never `ctx.db`. A read of the workspace is not public however read-only it
   looks, because the workspace belongs to somebody. Today there are fourteen: this machine's
@@ -263,9 +246,7 @@ who reached a procedure the interface would not have drawn. Each reads as a sent
 `error/refusal.ts`. Any other code reads as the declaration's unexpected sentence or the generic
 `common.messages.unexpectedError`. The message stays a developer's: `mutation/announcement.ts`
 records it in diagnostics, and a screen that already offers a details disclosure may show it there,
-never in visible text. *Revised 2026-09-25 by ticket 35 of the same effort: this read "they keep surfacing as
-a generic failure", and the mutation handler, `toErrorMessage` and `toRefusalText` showed their
-English message instead.*
+never in visible text.
 
 **A rejection from `ctx.host` reaches the caller wrapped.** tRPC turns anything thrown in a procedure
 that is not its own error into an `INTERNAL_SERVER_ERROR`, with the Tauri payload as its `cause`.
@@ -273,15 +254,13 @@ that is not its own error into an `INTERNAL_SERVER_ERROR`, with the Tauri payloa
 
 **The shell refuses the same way, with a reason.** Every refusal a person can cause under the
 Rust shell's `organization/` and `sync/` is `Error::Refused { reason }`, the reason one word from
-`RefusalReason` in `tauri/src/error.rs`, mirrored by `TAURI_REFUSAL_REASONS` and read as the code
+`RefusalReason` in `apps/desktop/tauri/src/error.rs`, mirrored by `TAURI_REFUSAL_REASONS` and read as the code
 `host.<reason>`, whose sentence is `common.refusals.host.<reason>`. Its message is a developer's
 description; where it carries Turso's words a screen shows them behind a details disclosure and
 never inside a sentence. A failure nobody can act on keeps its own variant and its generic
 sentence, and its message is kept the same way: behind a disclosure where the surface has room,
 in diagnostics where it has none, and never beside the sentence (`toErrorText` returns the title
-alone). *Revised 2026-09-25 by ticket 37 of the same effort: a toast showed the message as its
-description, and `toErrorText` joined it onto the sentence.* *Added 2026-09-24 by the same requirement: the shell's refusals crossed as English prose
-the interface showed raw or matched by phrase.*
+alone). 
 
 **A router raises a `host.*` code only for an act it foresees on the shell's behalf.** A
 procedure's refusals are its concept's codes, with one exception: where a router refuses first
@@ -299,7 +278,7 @@ or the other depending on which side refused first. Added 2026-09-27 by ticket 4
 
 **Every database client is the same type, and reaches the engine through the same row mapping.**
 
-`createDatabase(single, batch)` in `src/lib/platform/database/client.ts` is the only place a
+`createDatabase(single, batch)` in `apps/desktop/src/lib/platform/database/client.ts` is the only place a
 client is built. Production passes Tauri's `invoke`; tests pass the in-memory engine in
 `memory.ts`, which calls that same factory. Both are `SqliteRemoteDatabase<typeof schema>`, and
 `Context.db` is typed structurally as that rather than as the app singleton, so a test client
@@ -337,7 +316,7 @@ organization port's `query` and `batch` (`plugin:organization|workspace_query` a
 `workspace_batch`, run on Turso). **All three return the same `SqliteRemoteDatabase<typeof
 schema>`**, which is the property this rule protects: a transport is a caller at this factory,
 never a second kind of client. What the move into Rust costs is a second row mapping, in
-`tauri/src/database/proxy.rs`, held to the first by a Rust test rather than by this rule; the
+`apps/desktop/tauri/src/database/proxy.rs`, held to the first by a Rust test rather than by this rule; the
 Turso transport in `tauri/src/organization/workspace/remote.rs` decodes each cell through the
 proxy's own mapping rather than adding a third.
 *The third caller was added by ticket 12 of
@@ -356,8 +335,5 @@ they are not required to adopt the application's client type.
 
 *Why: naming the exclusion is what stops it being read as a violation and "fixed" into one.*
 
-Recorded originally as ADR 0001, *One database client type, shared by tests and production* —
-the one decision of the thirty-four that the AEP 2.x transition (63a8811) left without a rule.
-Restored 2026-08-17 from `.claude/decisions/0001-one-database-client-type.md` in history, at the
-request of [[efforts/a-workspace-follows-its-user/spec]], which leans on it harder than anything
-else in the tree.
+Recorded originally as ADR 0001, *One database client type, shared by tests and production*.
+[[efforts/a-workspace-follows-its-user/spec]] leans on it harder than anything else in the tree.

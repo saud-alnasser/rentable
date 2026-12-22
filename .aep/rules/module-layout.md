@@ -23,23 +23,11 @@ use-when: "adding a module, a file, or a directory under src/ or tauri/src/, inc
 One concept per file. Prefer a directory over a verbose filename. Prefer concise,
 descriptive names over abbreviations.
 
-**`apps/control-plane/src/` was on the paths above from 2026-08-18 (#549) until it retired on
-2026-09-12** with [[efforts/819-an-organization-hosts-its-own-workspaces/spec]]; what it knew about
-Turso became `packages/turso-platform/`, which was on them in turn until effort 840 removed it,
-imported by nothing, on 2026-09-28.
-
-**`packages/design/src/` joined on 2026-08-23 with #777**, with the same carve-out: it is a
-Svelte library, so the Rust sections have no subject there either. It is `src/lib/` plus
-`src/tests/`, and which of the two a file goes in is [[rules/testing]]'s answer rather than
-this rule's.
-
-**`apps/desktop/src/tests/` arrived on 2026-08-27 with #811**, and it is that same second
-directory rather than a new idea: the application got a component runner of its own, and a runner
-needs a setup file that is scaffolding rather than a test. It holds what belongs to the runner,
-and the scaffolding more than one module's tests share.
-**A test still goes in a `tests/` directory under the thing it covers** — `src/lib/design/cell/
-tests/` for a cell, `src/lib/shell/tests/` for a shell component — and that is unchanged.
-[[rules/testing]] is the answer for which of the two, here as in the package.
+**`packages/design/src/` follows this rule too**, less the Rust sections. It is `src/lib/` plus
+`src/tests/`, and `apps/desktop/src/tests/` is the same second directory: it holds the component
+runner's set-up and the scaffolding more than one module's tests share.
+**A test still goes in a `tests/` directory under the thing it covers**, `src/lib/shell/tests/` for
+a shell component. Which of the two a file goes in is [[rules/testing]]'s answer.
 
 A module name states a concept, so these names are not available:
 
@@ -80,7 +68,7 @@ the list with ticket 58, which left both naming baselines empty.
 ## A concept has one shape, and is entered through `index.ts`
 
 The tree under `apps/desktop/src/lib/` is
-[[efforts/840-a-feature-plugs-in-and-lives-in-one-place/plan]]'s, under *Components*, and it
+[[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]]'s, under *Components*, and it
 holds four layers. Imports point down, or sideways through an entry, never up and never in a
 cycle:
 
@@ -175,7 +163,7 @@ same `ui.ts`.
 | `sync/tauri.ts` | invokes two of the `organization` plugin's commands, `session_replicate` and `workspace_rename`, beside the `sync` plugin's own | in Rust both act on the organization (the member's session, the sealed workspace row), and the crate's `sync` names nothing of `organization`, so the commands are the organization plugin's. In TypeScript both are sync's: the replication its workspace sync runs (`sync/workspace.ts`) and the rename its router serves as `sync.rename`, each over sync's port, so moving the two calls to the organization's port would have sync reach another feature's host. Recorded by ticket 69 of effort 840 |
 | `workspace/tauri.ts` | invokes the `upgrade` plugin's `earlier_find` and `earlier_read` | in Rust the read of what 0.12.0 and 0.13.0 left in `app.db` is `upgrade/record.rs`, with everything else that brings an earlier install forward, so a release that no longer carries those installs removes it in one step (requirement 15 of effort 840). Offering those records and bringing them in through the import is the workspace's (`workspace/app-database.ts`), and the calls moved to its port from the platform facade earlier in effort 840. Recorded by ticket 70 of effort 840 |
 | `platform/tauri.ts` | invokes the `settings` plugin's `get` for the diagnostics folder, beside the `frame` and `diagnostics` plugins' own | in Rust the folder is one of the settings (`diagnostics_dir` in `settings/mod.rs`), so `get` is what reports it. The screens that open the folder are no feature's, and the platform is a foundation, which cannot reach the settings feature's port a layer above it, so its diagnostics port asks the same command for that one field. Recorded by ticket 70 of effort 840 |
-| `startup/ui.ts` | re-exports `useStartup` and `THE_WAY_IN`, which `index.ts` exports as well | a route may import a feature's `ui.ts` but not its `index.ts`, and the first run's and the join screen's routes hand both to the organization's screens, which cannot reach startup back. They sat in `app/wall.ts` until ticket 69 of effort 840, which made the composition root a pass-through for them |
+| `startup/ui.ts` | re-exports `useStartup` and `THE_WAY_IN`, which `index.ts` exports as well | a route may import a feature's `ui.ts` but not its `index.ts`, and the first run's and the join screen's routes hand both to the organization's screens, which cannot reach startup back. |
 | the organization's session, invitation, member and setup tests in the crate, and `organization/workspace/open.rs`'s (effort 851) | construct `crate::upgrade::Upgrader`, where nothing else names `upgrade` | they drive the real sign-in, resume and connect over an organization of an earlier format, which is the upgrade's to bring forward, so they need its implementation behind the session's `Upgrade` port rather than a stand-in; test code is outside `guard/cycle.rs`'s graph. The modules are `organization/session/{command,forget,heartbeat,replica,unsent}.rs`, `organization/invitation/join.rs`, `organization/member/removal.rs` and `organization/setup/connect.rs`. When `upgrade` is removed, each hands the port a no-op. Recorded by ticket 69 of effort 840 |
 
 ## What adding a feature touches
@@ -198,9 +186,9 @@ each of the four read the kind's declaration or the one list instead of naming t
 | `src/lib/app/features.ts`, `src/lib/app/surfaces.ts` | the feature and the surface in their lists, and the surface in `places` where it has a row on the rail. `app/contributions.ts` as well, where it contributes to a kind or is contributed to, and `app/refusal.ts`, its refusal codes in `RefusalCode` and the fields they belong under in `refusalFields` |
 | `packages/workspace-permission/index.ts` | its four flags on free bits, its family in `FAMILIES`, its writes in `WRITE_FLAGS`, and what the member role holds of it. `RECORD_KINDS`, `RecordKind`, `HistoryConcept` and the history `concept` values follow from `FAMILIES` |
 | `tauri/src/organization/role/permission.rs` | the same, mirrored: `Flag`, `Family` and their `ALL`, names and bit ranges, `WRITE_FLAGS`, `RECORD_FLAGS`, `MEMBER_ROLE` |
-| `src/lib/platform/database/schema.ts` | its table; `pnpm db:generate` in `apps/desktop` (`pnpm db:generate:desktop` from the root) writes the migration into `packages/workspace-migrations/` |
+| `apps/desktop/src/lib/platform/database/schema.ts` | its table; `pnpm db:generate` in `apps/desktop` (`pnpm db:generate:desktop` from the root) writes the migration into `packages/workspace-migrations/` |
 | `src/routes/<kinds>/` | its pages, each delegating to its components |
-| `src/lib/i18n/en/index.ts`, `ar/index.ts` | its strings composed at their key, its create label spread into `common.actions` from its own piece, and `common.refusals.host.<kind>NeedsViewing`; `pnpm i18n` regenerates `i18n-types.ts` |
+| `apps/desktop/src/lib/i18n/en/index.ts`, `ar/index.ts` | its strings composed at their key, its create label spread into `common.actions` from its own piece, and `common.refusals.host.<kind>NeedsViewing`; `pnpm i18n` regenerates `i18n-types.ts` |
 | `src/lib/permission/i18n/en.ts`, `ar.ts` | the sentence refusing each of its four flags |
 | `src/lib/organization/i18n/en.ts`, `ar.ts` | its family's name in the role editor, and its word on a role's card |
 
@@ -252,8 +240,8 @@ second word instead of a directory, and the tree stops describing itself.
 
 ## The tree conforms; keep it that way
 
-Every row above now holds throughout `src/lib/` and `tauri/src/` (#126). The standing
-counter-example used to be `src/lib/api/mod.ts`; there is no `mod.ts`, no `utils/`, no
+Every row above now holds throughout `src/lib/` and `tauri/src/` (#126). There is
+no `mod.ts`, no `utils/`, no
 `common/`, and no plural module directory left. `src/routes/` is the acknowledged
 exception, and its segments are URL path names rather than module names.
 

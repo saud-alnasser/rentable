@@ -1,54 +1,9 @@
 ---
 status: implemented
+title: Capabilities only one surface got
 ---
 
-# feat(app): three capabilities stop belonging to the one surface that got them
-
-# Problem
-
-Three things this application knows how to do exist on exactly one surface each, and in every
-case the surface that has it is the one it was built for rather than the only one it fits.
-
-**Acting on several records at once is a mechanism with one customer.**
-`design/block/list.svelte` carries the whole thing generically: a selection mode the reader
-turns on, shift-extended runs read off the order on screen, an id-keyed selection that survives
-virtualization, and a bar that renders whatever `selectionActions` snippet the caller passes.
-Passing that snippet is what turns selection on, and one caller passes it —
-`contract/component/directory.svelte` — with one action on it, terminate. Every other list in
-the application can be searched, sorted, filtered, exported and imported, and can act on
-exactly one record at a time. A workspace that has just taken a file of two hundred units in
-has no way to take two hundred units back out.
-
-**And the one action that exists asks the question the wrong way round.** `terminateMany` acts
-first and reports its refusals in a toast afterwards, naming the government ids of the contracts
-that could not be terminated. Twenty steps away, the import dialog does the opposite and says so
-in its own documentation: nothing is written until the reader has seen what would go in, what
-would be turned away, and why. One application, two answers to *what happens when part of what
-you asked for cannot be done*, and the destructive one has the weaker answer.
-
-**The shell exists only once the application is ready.** `routes/+layout.svelte` renders
-`LayoutFrame` with `showNavigation={startupState === 'ready'}`, so for the whole of loading,
-signing in, recovering and failing to start, the reader gets a titlebar carrying window controls
-and a card in the middle of an empty window. Those four states are the application, and they do
-not look like it. The route file is 523 lines and almost all of it is startup: a five-value
-state machine, the admission ladder, sign-in, session retry, recovery, the day-crossing
-reconcile, the window-close sync, and the sign-out listener.
-
-**Nothing catches an error that is not routed.** There is no `<svelte:boundary>` anywhere in the
-tree, and `routes/+error.svelte` sees only what SvelteKit hands it. A component that throws
-while rendering takes the window with it and leaves no way back except quitting the application,
-in a desktop application whose window the user is expected to leave open.
-
-**Range creation exists on the complex form only.** `complex/component/form.svelte` reads a run
-off the end of what was typed — `A1-18` names `A1` through `A18`, `A 1-18` names `A 1` through
-`A 18` — expands it into named units under a limit of 500, folds the names to catch a collision
-with the list or with the batch, and holds every expanded name as a field the reader can still
-edit or remove. `complex/component/unit-form.svelte`, which is what an existing complex opens,
-is one name field and one unit per submission. The two files sit in the same directory and share
-none of it. So a building of eighteen units is one line of typing on the day it is created and
-eighteen rounds of typing, opening and closing a form on any day after that.
-
-# Goal
+# Outcome
 
 What a surface can do is decided by what its records are, not by which surface happened to be
 built first.
@@ -59,7 +14,7 @@ anything happens. The shell is on screen from launch to close and changes with t
 application is in, rather than arriving once the application is ready. A unit is created in runs
 wherever a unit is created.
 
-# Scope
+## Scope
 
 Three scopes under one goal. They share no code; they are one effort because they are one
 decision, which is that a capability belongs to its kind rather than to its first surface.
@@ -84,9 +39,9 @@ that has to be looked at before it can be built.
   the shell's, because it is what these screens say and the shell scope is what is drawn around
   them. It read "the failure screens" until the loading screen was added to it the same day.*
 
-# Requirements
+## Requirements
 
-## Multi-record actions
+### Multi-record actions
 
 1. **Every list whose records have an action that means something on several of them offers that
    action on a selection.** Named per list, from what each concept's domain already allows
@@ -195,7 +150,7 @@ that has to be looked at before it can be built.
    putting it back is a plain insert carrying its original identity. The argument that excused an
    import does not reach a selection.
 
-## The shell
+### The shell
 
 6. **The shell is drawn once the application is running, and an application waiting for a person
    is running.** *Settled 2026-08-20 on screen; see
@@ -362,7 +317,7 @@ that has to be looked at before it can be built.
     generated `i18n-types.ts` carry work this effort needs whichever way the rest goes, and they
     are not on the list of files to revert when the prototype comes out.
 
-## Unit runs
+### Unit runs
 
 10. **A unit created on an existing complex is created the way it is at complex creation.** A run
     expands into named units, every expanded name stays an editable and removable field before
@@ -390,7 +345,7 @@ that has to be looked at before it can be built.
     way, so `A 1-18` cannot come to mean two different things depending on which form the reader
     opened.
 
-## The failure screens
+### The failure screens
 
 *These three hold whichever presentation wins, which is why they are written as obligations
 rather than as a design. Which presentation it is, is the open question at the foot of this spec,
@@ -560,7 +515,7 @@ and it is being answered by looking.*
     that succeeds is not an action, it is the result of one.
 
 
-## What a list costs
+### What a list costs
 
 18. **A list stays fast as the workspace fills, and the three things making it slow were measured
     rather than guessed.** *Added 2026-08-20 at the human's request, after the application was
@@ -620,8 +575,107 @@ and it is being answered by looking.*
     weakened: where the term cannot fold, folded and unfolded are the same term, which is the same
     argument `storedSideCanFold` already makes for the column.*
 
+# Context
 
-# Acceptance Criteria
+*feat(app): three capabilities stop belonging to the one surface that got them*
+
+Three things this application knows how to do exist on exactly one surface each, and in every
+case the surface that has it is the one it was built for rather than the only one it fits.
+
+**Acting on several records at once is a mechanism with one customer.**
+`design/block/list.svelte` carries the whole thing generically: a selection mode the reader
+turns on, shift-extended runs read off the order on screen, an id-keyed selection that survives
+virtualization, and a bar that renders whatever `selectionActions` snippet the caller passes.
+Passing that snippet is what turns selection on, and one caller passes it —
+`contract/component/directory.svelte` — with one action on it, terminate. Every other list in
+the application can be searched, sorted, filtered, exported and imported, and can act on
+exactly one record at a time. A workspace that has just taken a file of two hundred units in
+has no way to take two hundred units back out.
+
+**And the one action that exists asks the question the wrong way round.** `terminateMany` acts
+first and reports its refusals in a toast afterwards, naming the government ids of the contracts
+that could not be terminated. Twenty steps away, the import dialog does the opposite and says so
+in its own documentation: nothing is written until the reader has seen what would go in, what
+would be turned away, and why. One application, two answers to *what happens when part of what
+you asked for cannot be done*, and the destructive one has the weaker answer.
+
+**The shell exists only once the application is ready.** `routes/+layout.svelte` renders
+`LayoutFrame` with `showNavigation={startupState === 'ready'}`, so for the whole of loading,
+signing in, recovering and failing to start, the reader gets a titlebar carrying window controls
+and a card in the middle of an empty window. Those four states are the application, and they do
+not look like it. The route file is 523 lines and almost all of it is startup: a five-value
+state machine, the admission ladder, sign-in, session retry, recovery, the day-crossing
+reconcile, the window-close sync, and the sign-out listener.
+
+**Nothing catches an error that is not routed.** There is no `<svelte:boundary>` anywhere in the
+tree, and `routes/+error.svelte` sees only what SvelteKit hands it. A component that throws
+while rendering takes the window with it and leaves no way back except quitting the application,
+in a desktop application whose window the user is expected to leave open.
+
+**Range creation exists on the complex form only.** `complex/component/form.svelte` reads a run
+off the end of what was typed — `A1-18` names `A1` through `A18`, `A 1-18` names `A 1` through
+`A 18` — expands it into named units under a limit of 500, folds the names to catch a collision
+with the list or with the batch, and holds every expanded name as a field the reader can still
+edit or remove. `complex/component/unit-form.svelte`, which is what an existing complex opens,
+is one name field and one unit per submission. The two files sit in the same directory and share
+none of it. So a building of eighteen units is one line of typing on the day it is created and
+eighteen rounds of typing, opening and closing a form on any day after that.
+
+## Assumptions
+
+- **[[efforts/the-shell-says-whose-workspace-this-is]] is finished.** Its status reads `accepted`
+  rather than `implemented`, and five commits carrying its work landed as #636 through #640 with
+  no issue left open on the tracker. Taken as done. If work remains, the shell scope here waits
+  on it rather than building over it.
+- **Every list named in requirement 1 renders through the shared list block**, so the selection
+  mechanism reaches all seven without a second implementation. Checked in the tree for all seven.
+- **A payment deletion is refused for nothing.** `payment/router.ts` returns the missing row
+  rather than throwing and enforces no blocking rule, so the payment confirmation is a count.
+  Checked in the tree.
+- **The reader who asked for this wants the import dialog's presentation rather than its
+  machinery.** What is being taken is *show the outcome, then ask*, not the planning and
+  resolution an import performs.
+
+# Constraints
+
+- **The application's own surfaces stay on the shared standalone surface.**
+  [[rules/interface]], under *Application surfaces*, binds starting, failing, recovering and
+  reporting an unanticipated error to it, and the caught-error surface this effort adds is one
+  more of exactly that kind. What changes is what is around those surfaces, not what they are.
+- **A mutation is declared once, on the caller side, carrying its inverse.** [[rules/data]],
+  under *Mutation declaration* and under *Undo*. A multi-record action that declares no inverse
+  is outside undo, and requirement 5 says it is not.
+- **An inverse naming a row that no longer exists fails visibly and does not recreate it.**
+  [[rules/data]], under *Undo*. Undoing a multi-record deletion restores each record as itself by
+  its own identity; a record another device deleted meanwhile is the measured exception, and it
+  now applies to a set rather than to one row.
+- **A write spanning tables is one batch, and the batch is the transaction.** [[rules/data]],
+  under *Multi-table writes*.
+- **Reconcile is scoped by trigger.** [[rules/data]], under *Reconcile scope*. A multi-record
+  mutation reconciles the union of what it touched, once.
+- **A row opens its record and does nothing else.** [[rules/interface]], under *Row activation*.
+  Selection is a control on the row, which the shared list already honours.
+- **Nothing writes unit status directly.** [[contexts/desktop/property]]. Deleting units in a set
+  changes occupancy only through reconciliation.
+- **`design/primitive/` is a permanent fork.** An existing primitive is changed by hand; the
+  flags that regenerate in place discard the i18n and `dir` wiring in more than thirty files.
+- **The sidebar primitive family is owned rather than generated**, which
+  [[efforts/shell-presentation-spec]] set and the shell effort held.
+- **Both locales, and Arabic is not accommodated after the fact.** Every surface here is checked
+  right-to-left as it is built.
+- **What signing in does is not reopened.** The admission ladder, the session window, the three
+  situations and the retry path landed in #628 and #635. This effort changes where they live and
+  what is drawn around them, and changes none of their behaviour.
+- **The application's mark is beside the sign-in card again, and that is a reversal.**
+  [[efforts/the-shell-says-whose-workspace-this-is/spec]], requirement 10, settled that the card
+  carries no mark and no product name, and settled it by building two versions that carried the
+  mark and removing both on sight. **The card is untouched here**, so that requirement holds
+  literally: the mark is in the rail beside it, arriving because requirement 6 puts the shell in
+  this state rather than because anybody put it back on the card. Recorded rather than absorbed,
+  because it was reached the same way the original was, by looking, and a reader who finds the
+  mark on that screen should be able to see that somebody meant it.
+
+# Checks
 
 1. On each of the seven lists in requirement 1, turning selection on and choosing several records
    offers exactly the actions named for that list, and no others. *(R1)*
@@ -723,47 +777,7 @@ and it is being answered by looking.*
      Both are asserted by tests, and a search for an Arabic name typed with a different alef still
      finds it. *(R18)*
 
-
-# Constraints
-
-- **The application's own surfaces stay on the shared standalone surface.**
-  [[rules/interface]], under *Application surfaces*, binds starting, failing, recovering and
-  reporting an unanticipated error to it, and the caught-error surface this effort adds is one
-  more of exactly that kind. What changes is what is around those surfaces, not what they are.
-- **A mutation is declared once, on the caller side, carrying its inverse.** [[rules/data]],
-  under *Mutation declaration* and under *Undo*. A multi-record action that declares no inverse
-  is outside undo, and requirement 5 says it is not.
-- **An inverse naming a row that no longer exists fails visibly and does not recreate it.**
-  [[rules/data]], under *Undo*. Undoing a multi-record deletion restores each record as itself by
-  its own identity; a record another device deleted meanwhile is the measured exception, and it
-  now applies to a set rather than to one row.
-- **A write spanning tables is one batch, and the batch is the transaction.** [[rules/data]],
-  under *Multi-table writes*.
-- **Reconcile is scoped by trigger.** [[rules/data]], under *Reconcile scope*. A multi-record
-  mutation reconciles the union of what it touched, once.
-- **A row opens its record and does nothing else.** [[rules/interface]], under *Row activation*.
-  Selection is a control on the row, which the shared list already honours.
-- **Nothing writes unit status directly.** [[contexts/desktop/property]]. Deleting units in a set
-  changes occupancy only through reconciliation.
-- **`design/primitive/` is a permanent fork.** An existing primitive is changed by hand; the
-  flags that regenerate in place discard the i18n and `dir` wiring in more than thirty files.
-- **The sidebar primitive family is owned rather than generated**, which
-  [[efforts/shell-presentation-spec]] set and the shell effort held.
-- **Both locales, and Arabic is not accommodated after the fact.** Every surface here is checked
-  right-to-left as it is built.
-- **What signing in does is not reopened.** The admission ladder, the session window, the three
-  situations and the retry path landed in #628 and #635. This effort changes where they live and
-  what is drawn around them, and changes none of their behaviour.
-- **The application's mark is beside the sign-in card again, and that is a reversal.**
-  [[efforts/the-shell-says-whose-workspace-this-is/spec]], requirement 10, settled that the card
-  carries no mark and no product name, and settled it by building two versions that carried the
-  mark and removing both on sight. **The card is untouched here**, so that requirement holds
-  literally: the mark is in the rail beside it, arriving because requirement 6 puts the shell in
-  this state rather than because anybody put it back on the card. Recorded rather than absorbed,
-  because it was reached the same way the original was, by looking, and a reader who finds the
-  mark on that screen should be able to see that somebody meant it.
-
-# Out of Scope
+# Out of scope
 
 - **The contract's units transfer pane.** It already acts on many units at once, through a
   mechanism [[rules/interface]] fixes under *Contract unit transfer*: the tab holds both panes and
@@ -786,22 +800,9 @@ and it is being answered by looking.*
 - **The four primary destinations.** They do not move, change icon, or gain a fifth, whatever the
   shell does around them.
 
-# Assumptions
+# Decisions
 
-- **[[efforts/the-shell-says-whose-workspace-this-is]] is finished.** Its status reads `accepted`
-  rather than `implemented`, and five commits carrying its work landed as #636 through #640 with
-  no issue left open on the tracker. Taken as done. If work remains, the shell scope here waits
-  on it rather than building over it.
-- **Every list named in requirement 1 renders through the shared list block**, so the selection
-  mechanism reaches all seven without a second implementation. Checked in the tree for all seven.
-- **A payment deletion is refused for nothing.** `payment/router.ts` returns the missing row
-  rather than throwing and enforces no blocking rule, so the payment confirmation is a count.
-  Checked in the tree.
-- **The reader who asked for this wants the import dialog's presentation rather than its
-  machinery.** What is being taken is *show the outcome, then ask*, not the planning and
-  resolution an import performs.
-
-# Open Questions
+## Open Questions
 
 ~~**What the shell shows in each pre-ready state.**~~ **Answered 2026-08-20 by building it**, and
 the answer is requirements 6 and 7 above.
@@ -834,7 +835,7 @@ Still open:
   decision makes it cheaper rather than moot, because the rail is now on screen before the
   sign-in, and criterion 7a is where it gets checked.
 
-# Risks
+## Risks
 
 - **The shell's signed-out state reads as a broken application rather than as its front door.**
   The window shows navigation to places the reader cannot go, next to a card telling them to sign

@@ -1,10 +1,16 @@
 ---
 status: implemented
+title: Integration gate cost
 ---
 
-# ci: cut the cost of the pull-request gate
+# Outcome
 
-## Problem
+A pull request that changes no Rust finishes in a small number of minutes, and
+runs once per commit rather than once per event.
+
+# Context
+
+*ci: cut the cost of the pull-request gate*
 
 A documentation-only pull request takes about thirteen minutes to go green, and
 frequently takes that twice.
@@ -46,12 +52,7 @@ were forty-six distinct commits, so fourteen runs — one hundred and eight minu
 — were computing an answer that was already obsolete, every one of them superseded
 within five minutes of starting.
 
-## Goal
-
-A pull request that changes no Rust finishes in a small number of minutes, and
-runs once per commit rather than once per event.
-
-## Constraints
+# Constraints
 
 - **The status check named `integration` is required by the default-branch
   ruleset.** Renaming that job, or moving it to a workflow that does not run on
@@ -69,6 +70,42 @@ runs once per commit rather than once per event.
   entries at their present size re-creates the eviction thrash it was meant to end.
 - Signing keys are repository secrets. Whether they are exposed to a given run is
   a property of that workflow's environment.
+
+# Checks
+
+- A pull request that changes only markdown reports its integration check
+  without compiling the Rust crate from cold — evidenced by a cache restore step
+  taking materially longer than one second.
+- Editing a pull request's title or body starts no run of the integration
+  workflow, and still reports a conventional-commit verdict on the title.
+- Pushing a second commit to a branch while the first is still running leaves
+  exactly one run in progress for that branch.
+- A pull request whose title is not a valid conventional commit is still
+  identifiable as such from its checks.
+- The default branch's ruleset still finds the status check it requires, and a
+  pull request that passes is still mergeable.
+- No workflow that runs on a pull request has the updater signing keys in its
+  environment.
+- Total repository cache usage sits below the documented ceiling with several
+  pull requests open at once.
+
+# Out of scope
+
+- **ESLint's one minute fifty-five.** Real, and the next candidate, but its fix is
+  a content-addressed lint cache whose viability across runners is unestablished.
+  Bundling an unmeasured change into a change whose whole purpose is measurement
+  would make both unreadable.
+- **The labeler workflow's two runner jobs per push.** Roughly twelve seconds each
+  and unaffected by anything here.
+- **The full-history fetch depth in the integration checkout.** Needed only by the
+  release workflow's changeset tooling; on a repository this size it costs about
+  two seconds, which does not justify the risk of discovering a consumer of it.
+- **The compilation profile.** Tuning optimisation or codegen settings changes what
+  the release build produces, and belongs with whoever owns release performance.
+- **Adding the new title check to the branch ruleset.** A repository setting, not a
+  file, and therefore the user's action rather than this change's.
+
+# Decisions
 
 ## Architecture
 
@@ -151,24 +188,6 @@ nothing about a job skipped by a condition. Since the check is required, being
 wrong means unmergeable pull requests, and the alternative costs one extra
 workflow file. A design resting on undocumented behaviour was not worth that.
 
-## Acceptance criteria
-
-- A pull request that changes only markdown reports its integration check
-  without compiling the Rust crate from cold — evidenced by a cache restore step
-  taking materially longer than one second.
-- Editing a pull request's title or body starts no run of the integration
-  workflow, and still reports a conventional-commit verdict on the title.
-- Pushing a second commit to a branch while the first is still running leaves
-  exactly one run in progress for that branch.
-- A pull request whose title is not a valid conventional commit is still
-  identifiable as such from its checks.
-- The default branch's ruleset still finds the status check it requires, and a
-  pull request that passes is still mergeable.
-- No workflow that runs on a pull request has the updater signing keys in its
-  environment.
-- Total repository cache usage sits below the documented ceiling with several
-  pull requests open at once.
-
 ## Risks
 
 **The required check stops being satisfiable.** The highest-consequence risk: a
@@ -200,19 +219,3 @@ that is a separate change.
 on the measured run and fell back to a forty-eight-second install. The warming job
 will populate a default-branch entry for it as a side effect of running the same
 steps, but that is a hoped-for consequence rather than a designed one.
-
-## Out of scope
-
-- **ESLint's one minute fifty-five.** Real, and the next candidate, but its fix is
-  a content-addressed lint cache whose viability across runners is unestablished.
-  Bundling an unmeasured change into a change whose whole purpose is measurement
-  would make both unreadable.
-- **The labeler workflow's two runner jobs per push.** Roughly twelve seconds each
-  and unaffected by anything here.
-- **The full-history fetch depth in the integration checkout.** Needed only by the
-  release workflow's changeset tooling; on a repository this size it costs about
-  two seconds, which does not justify the risk of discovering a consumer of it.
-- **The compilation profile.** Tuning optimisation or codegen settings changes what
-  the release build produces, and belongs with whoever owns release performance.
-- **Adding the new title check to the branch ruleset.** A repository setting, not a
-  file, and therefore the user's action rather than this change's.

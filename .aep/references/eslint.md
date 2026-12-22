@@ -1,5 +1,7 @@
 ---
 use-when: "linting, or a CI lint failure has to be reproduced locally"
+version: eslint 10.9.0
+source: the code and configuration, read on 2026-12-22
 ---
 
 # eslint
@@ -8,7 +10,7 @@ The linter, and the other half of the CI gate. **CI runs `pnpm exec eslint .` di
 not `pnpm lint` — `pnpm check` has already run the prettier half, and `pnpm lint` would run
 it a second time.
 
-ESLint 9 with **flat config** in `eslint.config.js`: the recommended sets for JS,
+ESLint 10 with **flat config** in `eslint.config.js`: the recommended sets for JS,
 typescript-eslint, and Svelte, with `eslint-config-prettier` last so formatting rules never
 fight prettier.
 
@@ -27,12 +29,12 @@ pnpm lint                    # prettier --check + eslint, for local use
 ## Lint one path
 
 ```bash
-pnpm exec eslint src/lib/contract/router.ts
+pnpm exec eslint apps/desktop/src/lib/contract/router.ts
 ```
 
 ## `.eslintignore` is dead — ignores come from `.gitignore`
 
-There is **no `.eslintignore`**, and adding one back would do nothing: ESLint 9 does not read
+There is **no `.eslintignore`**, and adding one back would do nothing: ESLint does not read
 it, warning `The ".eslintignore" file is no longer supported` and carrying on. One was here
 until it was removed for exactly that reason — it had gone silently dead, and the Rust build
 output was being walked as a result.
@@ -64,7 +66,7 @@ otherwise extend the `ignores` entry. Never `.eslintignore`.
 ### A worktree is walked, and only in the main checkout
 
 `includeIgnoreFile` reads **the root `.gitignore` and no other**. `.aep/worktrees/` is ignored
-by a *nested* file — `.aep/.gitignore:7` — so git ignores it and ESLint does not. A lint run in
+by a *nested* file — `.aep/.gitignore` — so git ignores it and ESLint does not. A lint run in
 the main checkout while a worktree exists therefore reports on files belonging to another
 branch, and a **half-deleted** worktree fails the run outright:
 
@@ -88,13 +90,8 @@ directory clears it; adding `'**/.aep/worktrees/**'` to the `ignores` entry woul
 `packages/design/src/lib/primitive/`, carrying a live `goto('/somewhere')` and a bare
 `<a href="/elsewhere">`: `svelte/no-navigation-without-resolve` reported both.
 
-*This corrects the reading taken at #778, which put a probe in the same place and saw nothing.
-What changed between them is `packages/design/package.json`, which now declares
-`@sveltejs/kit` under `devDependencies` — the plugin gates its SvelteKit rules on
-`meta.conditions.svelteKitVersions`, and the version it compares is resolved by walking up from
-the file for a `node_modules/@sveltejs/kit` or a manifest that names one. The dependency arrived
-when the package started importing `$app/*`, and the rule started applying the same day without
-anybody asking it to.*
+The plugin gates its SvelteKit rules on the version of `@sveltejs/kit` it finds by walking up from
+the file, and `packages/design/package.json` declares one.
 
 **The half that reads types is blind.** `no-navigation-without-resolve` accepts any value whose
 type is structurally equal to `ResolvedPathname` from `$app/types`. `@sveltejs/kit` ships that
@@ -121,11 +118,6 @@ to `string` — which is every path a packaged component is handed as a prop.
 work around: narrowing `ResolvedPathname` there would mean naming a consumer's routes in a library
 that exists not to know them. `[[rules/frontend]]` carries what a packaged component owes because
 of it.
-
-*The four `eslint-disable svelte/no-navigation-without-resolve` directives in the package were
-removed on 2026-08-27, having been measured to suppress nothing: with each one deleted, eslint
-reported nothing at its site. Their prose stayed, because why the path arrives resolved is still
-worth knowing.*
 
 ## Markdown is not linted
 

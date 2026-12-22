@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: Surfaces the overhaul left behind
 ---
 
-# feat: rebuild the surfaces the overhaul left behind
+# Outcome
 
-## Problem
+Every surface the application shows about itself reads as one thing: settings as a column of
+plain rows, and everything the application shows when it cannot yet show the application as a
+single shared surface — including the one error boundary that currently shows nothing at all.
+
+# Context
+
+*feat: rebuild the surfaces the overhaul left behind*
 
 The interface overhaul cut twelve tickets for the five lists, the shell and the data layer,
 and one more for the dashboard. Four surfaces carry no ticket at all, and they are not
@@ -34,13 +41,7 @@ it that owns it. Inside the sync card the Drive usage figures appear in an inset
 again in the column beside it, sixty lines apart. Nothing is telling the user anything the
 second or third time.
 
-## Goal
-
-Every surface the application shows about itself reads as one thing: settings as a column of
-plain rows, and everything the application shows when it cannot yet show the application as a
-single shared surface — including the one error boundary that currently shows nothing at all.
-
-## Constraints
+# Constraints
 
 - **[[rules/interface]], under *List presentation*, does not reach here.**
   It says a list takes the shape its data has. These surfaces have no data of their own, so
@@ -56,6 +57,27 @@ single shared surface — including the one error boundary that currently shows 
 - **The pending conflict keeps its single owner.** Three sources raise it and every screen
   that can present one presents the same one — a boundary in the remote-sync Context, and
   nothing here moves it.
+
+# Checks
+
+- Startup loading, startup error, startup recovery, the workspace choice, a settings load
+  failure and an unhandled route error all present as the same surface, at the same width.
+- An unhandled route error is readable in the user's language and offers a way back.
+- No card and no tile strip remains in settings, and no figure is stated twice on the page.
+- Every conflict kind shows the same title, description and actions whichever screen raises
+  it.
+- Every surface holds from 640×480 upward with no horizontal scrollbar, in English and in
+  Arabic.
+- The version, the workspace name, the latest snapshot and the locale each appear once.
+
+# Out of scope
+
+- **The Drive flows themselves.** Linking, unlinking, resolving and the queue behind them are
+  untouched; only how they are presented moves. This is the overhaul's own boundary, unchanged.
+- **The forms.** The contract form's internal layout stays on the map's *Not yet specified*.
+- **The domain model**, and the three open triage issues about the shell.
+
+# Decisions
 
 ## Architecture
 
@@ -117,18 +139,6 @@ Rejected, so they are not proposed again:
 | 02 | feat: rebuild settings as one column of rows | 01 | the tile strip deleted; general, updates and diagnostics; settings' own load failure onto the block |
 | 03 | feat: reshape the workspace and sync section | 02 | the workspace as an item; the duplicated figures removed; the conflict inline |
 
-## Acceptance criteria
-
-- Startup loading, startup error, startup recovery, the workspace choice, a settings load
-  failure and an unhandled route error all present as the same surface, at the same width.
-- An unhandled route error is readable in the user's language and offers a way back.
-- No card and no tile strip remains in settings, and no figure is stated twice on the page.
-- Every conflict kind shows the same title, description and actions whichever screen raises
-  it.
-- Every surface holds from 640×480 upward with no horizontal scrollbar, in English and in
-  Arabic.
-- The version, the workspace name, the latest snapshot and the locale each appear once.
-
 ## Risks
 
 - **The single column fails by eye once the workspace section is in it.** The same failure the
@@ -141,10 +151,3 @@ Rejected, so they are not proposed again:
 - **The workspace choice may not fit behind a body snippet.** It is the largest of the six and
   the only one that is interactive rather than informational. It is built first, inside ticket
   01, so this is found out while the block can still change shape.
-
-## Out of scope
-
-- **The Drive flows themselves.** Linking, unlinking, resolving and the queue behind them are
-  untouched; only how they are presented moves. This is the overhaul's own boundary, unchanged.
-- **The forms.** The contract form's internal layout stays on the map's *Not yet specified*.
-- **The domain model**, and the three open triage issues about the shell.

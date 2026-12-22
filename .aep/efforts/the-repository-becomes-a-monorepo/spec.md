@@ -1,8 +1,44 @@
 ---
 status: implemented
+title: The repository becomes a monorepo
 ---
 
-# Problem
+# Outcome
+
+The repository holds more than one package. A change to any of them is versioned, changelogged
+and released without disturbing the others, and the desktop application builds, releases and
+updates exactly as it does today.
+
+## Scope
+
+- The workspace tool, and the package layout it declares.
+- Where the shared schema lives, so more than one consumer reads one description of it rather
+  than a copy.
+- How the Tauri build finds its frontend once that frontend is a package rather than the root.
+- Changesets with more than one versionable package: what gets a version, what gets a tag, and
+  what the changelog is per.
+- The release workflow's tag detection and artifact job.
+- The remaining CI workflows, and the root tooling configuration that assumes a root package —
+  `tsconfig.json`, `eslint.config.js`, `vite.config.js`, `drizzle.config.ts`, `components.json`,
+  and the scripts under `scripts/`.
+
+## Requirements
+
+1. The repository declares a workspace of packages, and the desktop application is one of them.
+2. One description of the database schema is consumed by every package that needs it, with no
+   second copy.
+3. The desktop application builds, in development and for release, without a step that reaches
+   outside its own package by hand-written relative path.
+4. Adding a package requires no change to the release workflow's structure.
+5. Versioning and changelogs are per package, and a change to one does not version another.
+6. The desktop release — its tag, its four-platform artifacts, and the updater feed they
+   publish — behaves as it does today. **Amended 2026-08-17:** the tag itself moves to
+   `@rentable/desktop@<version>`; what must not move is the *behaviour*, which is that an
+   application installed from any earlier release still finds and applies the next one.
+7. Every existing script, check, lint, format and test invocation still runs from the repository
+   root, and each also runs scoped to a single package.
+
+# Context
 
 This repository can hold exactly one publishable thing, and it holds it by assumption
 rather than by decision.
@@ -22,62 +58,21 @@ rather than here: [[efforts/a-workspace-follows-its-user/spec]] is a repository 
 identity model, and a persistence relocation, and all three of them land inside whatever this
 decides. Planning them against a layout that has not been chosen means planning twice.
 
-# Goal
+## Assumptions
 
-The repository holds more than one package. A change to any of them is versioned, changelogged
-and released without disturbing the others, and the desktop application builds, releases and
-updates exactly as it does today.
-
-# Scope
-
-- The workspace tool, and the package layout it declares.
-- Where the shared schema lives, so more than one consumer reads one description of it rather
-  than a copy.
-- How the Tauri build finds its frontend once that frontend is a package rather than the root.
-- Changesets with more than one versionable package: what gets a version, what gets a tag, and
-  what the changelog is per.
-- The release workflow's tag detection and artifact job.
-- The remaining CI workflows, and the root tooling configuration that assumes a root package —
-  `tsconfig.json`, `eslint.config.js`, `vite.config.js`, `drizzle.config.ts`, `components.json`,
-  and the scripts under `scripts/`.
-
-# Requirements
-
-1. The repository declares a workspace of packages, and the desktop application is one of them.
-2. One description of the database schema is consumed by every package that needs it, with no
-   second copy.
-3. The desktop application builds, in development and for release, without a step that reaches
-   outside its own package by hand-written relative path.
-4. Adding a package requires no change to the release workflow's structure.
-5. Versioning and changelogs are per package, and a change to one does not version another.
-6. The desktop release — its tag, its four-platform artifacts, and the updater feed they
-   publish — behaves as it does today. **Amended 2026-08-17:** the tag itself moves to
-   `@rentable/desktop@<version>`; what must not move is the *behaviour*, which is that an
-   application installed from any earlier release still finds and applies the next one.
-7. Every existing script, check, lint, format and test invocation still runs from the repository
-   root, and each also runs scoped to a single package.
-
-# Acceptance Criteria
-
-1. The workspace manifest lists the packages, and `pnpm install` from a clean checkout resolves
-   them without a lockfile conflict.
-2. `grep` finds one schema module, and no copy of it. **Amended 2026-08-17**, when decision 02
-   chose to defer the extraction: the original criterion also required a package other than the
-   desktop application to import the schema through the workspace, which a one-package layout
-   cannot produce. That half moves to the extraction, and is the criterion the removal condition
-   in `# Architecture` is checked by.
-3. `pnpm tauri dev` and `pnpm tauri build` both succeed from a clean checkout, and neither the
-   Tauri configuration nor the build scripts contain a path that walks out of a package and back
-   into another by name.
-4. A second package added purely as a fixture is versioned and changelogged by the existing
-   workflow with no edit to `release.yml`.
-5. A changeset naming one package versions that package and leaves the others' versions
-   unchanged, demonstrated on a dry run.
-6. A release cut after the restructure produces artifacts for all four platform targets, and an
-   application installed from the previous release detects and applies it. **Verified against a
-   real update, not against the workflow succeeding.**
-7. `pnpm check`, `pnpm lint`, `pnpm test`, and `pnpm test:rust` pass from the root, and each has
-   a per-package form that passes.
+- ~~**pnpm workspaces is the tool.**~~ **Amended 2026-08-17** — pnpm workspaces *declares* the
+  packages and **Turborepo runs the tasks across them.** The two are layers rather than
+  alternatives: Turborepo has no workspace of its own and reads the package manager's. So pnpm
+  stays for the reasons it was assumed — it is already the package manager, `pnpm-workspace.yaml`
+  already exists, and `engines` already pins it — and what the amendment moves is `# Interfaces`,
+  not the layout. See the amendment under `# Decisions`.
+- ~~**Tauri's `frontendDist` can point into a package directory.**~~ **Verified** — no longer an
+  assumption. `frontendDist` resolves relative to `tauri.conf.json`'s own directory and already
+  leaves the Tauri directory in this repository (`../build`), and the before-build hooks take an
+  explicit `cwd`. See
+  [[efforts/the-repository-becomes-a-monorepo/evidence/research/tauri-frontend-path-in-a-workspace]].
+- **The four-platform artifact matrix is unaffected by the layout**, because it consumes a tag
+  and a built frontend rather than a package name.
 
 # Constraints
 
@@ -103,7 +98,29 @@ updates exactly as it does today.
 - **Offline-first is untouched here.** This effort changes where files live, not what the
   application can do with no network.
 
-# Out of Scope
+# Checks
+
+1. The workspace manifest lists the packages, and `pnpm install` from a clean checkout resolves
+   them without a lockfile conflict.
+2. `grep` finds one schema module, and no copy of it. **Amended 2026-08-17**, when decision 02
+   chose to defer the extraction: the original criterion also required a package other than the
+   desktop application to import the schema through the workspace, which a one-package layout
+   cannot produce. That half moves to the extraction, and is the criterion the removal condition
+   in `# Architecture` is checked by.
+3. `pnpm tauri dev` and `pnpm tauri build` both succeed from a clean checkout, and neither the
+   Tauri configuration nor the build scripts contain a path that walks out of a package and back
+   into another by name.
+4. A second package added purely as a fixture is versioned and changelogged by the existing
+   workflow with no edit to `release.yml`.
+5. A changeset naming one package versions that package and leaves the others' versions
+   unchanged, demonstrated on a dry run.
+6. A release cut after the restructure produces artifacts for all four platform targets, and an
+   application installed from the previous release detects and applies it. **Verified against a
+   real update, not against the workflow succeeding.**
+7. `pnpm check`, `pnpm lint`, `pnpm test`, and `pnpm test:rust` pass from the root, and each has
+   a per-package form that passes.
+
+# Out of scope
 
 - **Identity, accounts, and hosted persistence.** Those are
   [[efforts/a-workspace-follows-its-user/spec]], which depends on this one and is not merged
@@ -119,23 +136,9 @@ updates exactly as it does today.
 - **Google Drive sync.** Its fate belongs to the sibling effort.
 - **Migrating the Rust crate's layout.** `tauri/` keeps its shape.
 
-# Assumptions
+# Decisions
 
-- ~~**pnpm workspaces is the tool.**~~ **Amended 2026-08-17** — pnpm workspaces *declares* the
-  packages and **Turborepo runs the tasks across them.** The two are layers rather than
-  alternatives: Turborepo has no workspace of its own and reads the package manager's. So pnpm
-  stays for the reasons it was assumed — it is already the package manager, `pnpm-workspace.yaml`
-  already exists, and `engines` already pins it — and what the amendment moves is `# Interfaces`,
-  not the layout. See the amendment under `# Decisions`.
-- ~~**Tauri's `frontendDist` can point into a package directory.**~~ **Verified** — no longer an
-  assumption. `frontendDist` resolves relative to `tauri.conf.json`'s own directory and already
-  leaves the Tauri directory in this repository (`../build`), and the before-build hooks take an
-  explicit `cwd`. See
-  [[efforts/the-repository-becomes-a-monorepo/evidence/research/tauri-frontend-path-in-a-workspace]].
-- **The four-platform artifact matrix is unaffected by the layout**, because it consumes a tag
-  and a built frontend rather than a package name.
-
-# Open Questions
+## Open Questions
 
 Four questions were open when this spec was drafted. `# Architecture` and `# Technical Approach`
 answer all four; they are kept here with their answers so the reasoning is not re-derived.
@@ -166,7 +169,7 @@ What is genuinely still open:
   of the schema, which option A does not produce. Amending the criterion or choosing option B is a
   spec decision, surfaced under *Scope changes this plan surfaced* rather than decided here.
 
-# Risks
+## Risks
 
 - **A broken updater is invisible until the release after it.** CI can prove the workflow ran;
   only a real installed application proves it updated. This is why acceptance criterion 6 names
@@ -182,7 +185,7 @@ What is genuinely still open:
   known — decisions 03 and 05 on the sibling effort's map are open. Choosing a conventional
   layout rather than a clever one is the mitigation.
 
-# Architecture
+## Architecture
 
 **Chosen: option A, a minimal workspace with the schema left where it is.** Agreed 2026-08-17.
 
@@ -207,7 +210,7 @@ into its own package the moment a second consumer exists — which is when decis
 names one. The extraction is a mechanical rewrite of one import specifier across the importers,
 and it is safe precisely because the workspace already exists by then.
 
-## The alternatives, and why they lost
+### The alternatives, and why they lost
 
 Produced under conflicting constraints, per [[skills/plan/design-it-twice]].
 
@@ -222,7 +225,7 @@ want; it is being drawn a decision too early. **C loses to A for the same reason
 though it is the one to revisit when the removal condition fires — because C, not B, is the
 version that keeps the schema and its migrations in one place.
 
-# Components
+## Components
 
 | Component | Becomes |
 | --- | --- |
@@ -239,7 +242,7 @@ version that keeps the schema and its migrations in one place.
 | `turbo.json` | **new**, at the root — the task graph. It exists because Turborepo runs the per-package tasks; see `# Interfaces` |
 | `.aep/` | stays at the root, unmoved |
 
-# Interfaces
+## Interfaces
 
 The interface this effort actually changes is **the set of commands a person or a workflow runs**,
 and it is the thing requirement 7 is about. It gains one rule: every script exists at the root and
@@ -278,7 +281,7 @@ entire argument for filtering by path. Had the scripts named the package, every 
 have broken — silently, because `pnpm --filter` does not fail on a selector that matches nothing
 unless `--fail-if-no-match` is set.
 
-# Technical Approach
+## Technical Approach
 
 **The Tauri build.** `apps/desktop/tauri/tauri.conf.json` keeps `frontendDist: "../build"` —
 because `tauri/` moves *with* the application, the path from the config file to the build output
@@ -387,7 +390,7 @@ task and lets a run that *misses* the memo still reuse the tasks whose own input
 before the task steps. No remote cache: `TURBO_TOKEN` and `TURBO_TEAM` are Vercel's and this
 repository has neither.
 
-# Migration
+## Migration
 
 Ordered, because the intermediate states have to stay buildable.
 
@@ -410,7 +413,7 @@ Ordered, because the intermediate states have to stay buildable.
 **Steps 2 and 3 are one landing.** Between them the repository does not build, and a branch that
 lands step 2 alone leaves `main` broken.
 
-# Testing Strategy
+## Testing Strategy
 
 How each acceptance criterion is actually checked.
 
@@ -429,7 +432,7 @@ changes; there are none, because nothing is merged behind a new interface — th
 their packages and keep asserting exactly what they assert now. `src/**/*.test.mjs` becomes
 `apps/desktop/src/**/*.test.mjs` and the test script's glob follows it.
 
-# Operational Considerations
+## Operational Considerations
 
 - **The updater is the blast radius.** Everything else in this effort fails loudly at build time.
   A tag cut from the wrong `package.json`, or a version that no longer matches `Cargo.toml`,
@@ -439,7 +442,7 @@ their packages and keep asserting exactly what they assert now. `src/**/*.test.m
   there fails the release job rather than corrupting it, which is the good failure mode.
 - **The four-platform artifact matrix is unaffected** — it consumes a tag and a built frontend.
 
-# Technical Risks
+## Technical Risks
 
 - **The move commit is large and reads as noise.** Mitigated by step 2 doing nothing but renames,
   so `git log --follow` and `git diff -M` both stay useful, and by keeping the split (step 3) in a
@@ -470,7 +473,7 @@ their packages and keep asserting exactly what they assert now. `src/**/*.test.m
   If `svelte-kit sync` is run from the wrong directory the extend target does not exist and the
   failure is a type error storm rather than a clear message.
 
-## Scope changes this plan surfaced — surfaced, then settled
+### Scope changes this plan surfaced — surfaced, then settled
 
 [[policies/execution]] requires these to stop and be surfaced rather than folded into the HOW.
 Both were, and both are now resolved.
@@ -484,8 +487,6 @@ Both were, and both are now resolved.
   its own?" is answered here** — it gets its own, and the root carries none. Written into the
   Technical Approach rather than left open, because it follows from the layout rather than being a
   separate choice.
-
-# Decisions
 
 Worked one per session. The number is the one this decision carries on the map,
 [#497](https://github.com/saud-alnasser/rentable/issues/497), and it keeps that number here so

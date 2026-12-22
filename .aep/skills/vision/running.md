@@ -1,0 +1,82 @@
+---
+use-when: "a vision is running: launching a thread at its level, deciding a product call under product: vision, showing or sharing the board, taking new direction, beating its heartbeat, or recovering after a host restart or a usage limit"
+---
+
+# Keeping a vision running
+
+## Each thread at its level
+
+Run the vision thread at medium: it relays, merges and launches. Launch each
+effort's thread at its spec's `effort:` level and `model:` tier, the way your
+runtime's page says. Levels, tiers and the cap are
+`[[skills/effort/levels]]`. A spec above the cap launches at the cap, and its
+ask to raise it, or one an effort makes mid-run, comes here: put it to the
+human once, and keep going. A raise they give is written where the binding cap
+lives.
+
+## Product calls
+
+`product: vision` in the vision file's frontmatter is the human's grant of the
+product calls inside the vision: what an effort shows, says or lets a user do,
+within `# Vision` and `# Done when`. Without it (`product: human`, the
+default), those go to the human with your recommendation.
+
+Under the grant, when an effort asks for a product call, decide it as the
+human would from the vision's taste, have the effort record it with its reason
+under `# Decisions`, and list it in your next report so the human can reverse
+it. Scope outside the vision, `# Done when` itself, and every grant stay the
+human's.
+
+## Creative freedom, and each costly step once
+
+Every effort owns its design and may propose one thing more than its brief,
+shown in a demo, which the human keeps or drops. Each costly step runs once,
+where it counts: targeted tests between fixes, one full gate on
+the final head, one rebless or export before landing.
+
+## The board
+
+`node .aep/scripts/aep.mjs board --serve`, run once from the main checkout,
+keeps the board live on this machine: it reads the repository itself, redraws
+when something changed, and costs no tokens, so nothing you do refreshes it.
+Give the human its address when the vision starts, or when they ask; `--end`
+stops it.
+
+What a model adds is one line an effort, and rarely: `aep note <effort>
+"<what it does now>"` when the step changes. The command keeps it to 140
+characters and once in ten minutes, and the guard refuses any other write to
+the board.
+
+To share how things stand now, and only when the human asks: `aep board --share
+<dir>` writes one page that loads nothing and names nothing of this machine.
+Publish it as an artifact, over the last one where there is one. Where it says
+nothing changed, publish nothing. In the chat, show a small summary
+(`[[skills/write/visuals]]`), never the page.
+
+A project that wants more on it (screens, eval scores) writes
+`.aep/board.mjs`, its own hook, which the page calls for extra sections; AEP
+never writes that file.
+
+## New direction
+
+New direction goes into the vision file, the map and the affected threads.
+Feedback on one effort's build goes to its thread; a standing principle goes
+to their settings.
+
+## The heartbeat
+
+While efforts run, the vision keeps a heartbeat: the catch-up report on a
+timer, every 30 minutes or as the vision file's `heartbeat:` says.
+`[[skills/catchup]]` is the whole of it: the report, arming the timer, and who
+may be woken. What a vision adds, on each beat and on every wake between them,
+before the report:
+
+1. Note each thread's state, from `aep status`, the pull requests and the
+   runtime's thread list. Rename one whose name is not what `aep status` gives
+   (`[[skills/effort/runtimes]]`).
+2. Relay what landed: read new reports, and bring the efforts a merge touches
+   up to date.
+3. Launch what became ready; the report names it.
+
+When the human comes back, or asks where things are, run the same report
+without `--beat`, and point at the board for the rest.

@@ -1,5 +1,7 @@
 ---
 use-when: "running or writing a component test"
+version: vitest 5.0.1
+source: the code and configuration, read on 2026-12-22
 ---
 
 # Vitest (component tests)
@@ -8,8 +10,7 @@ The second test runner. [[rules/testing]], under *Component tests*, governs whic
 runners a test belongs to and how it is named; [[references/node-test]] is the other one's
 reference. What this file carries is the invocations.
 
-**It runs in two packages.** `packages/design/` since #775, and `apps/desktop/` since #811 — *this
-file said `packages/design/` alone until then, and the count is the thing that goes stale.* Each
+**It runs in two packages.** `packages/design/` since #775, and `apps/desktop/` since #811. Each
 has a `vitest.config.js` of its own and each is the authority on what its own run collects. Read
 them rather than a copy: their comments record what each setting was measured to do, and a second
 statement of the glob here would be the copy that drifts.
@@ -21,8 +22,6 @@ instead, which its config explains at the point it declares it.
 
 Docs: <https://vitest.dev/>. Fetch for filtering, coverage or the browser mode, none of which
 this repository uses.
-
-Every command below was run against `vitest` 4.1.11 on 2026-08-23.
 
 ## Run every test
 
@@ -88,7 +87,7 @@ ReferenceError: document is not defined
 **`packages/testing/setup.ts` is what holds it off**, named by both packages' `setupFiles` as
 `@rentable/testing/setup`, and it is scaffolding rather than a test: an `afterAll` that waits out the
 timer once per file. The file carries the reasoning, including why the hook is `afterAll` and not
-`afterEach`. *Each package had a copy under its own `src/tests/` until ticket 42 of effort 840.*
+`afterEach`.
 
 Two things about it are worth knowing before trusting a green run:
 
@@ -105,18 +104,12 @@ Two things about it are worth knowing before trusting a green run:
 Failed to resolve import "$app/navigation" from "src/lib/block/record-surface.svelte".
 ```
 
-**This runner knows nothing about SvelteKit.** `vitest.config.js` loads the Svelte plugin and
-nothing else, so `$lib`, `$app/*` and `$env/*` are ordinary unresolvable specifiers here. The
-package is allowed to import `$app/*` and four of its modules do, so this is a gap in the runner
-rather than a mistake in the subject: the run fails at load, before any test executes, and the
-message names the specifier rather than the assertion.
-
-Nothing in the package works around it today, which is why `record-surface` and `back-control`
-have no tests. #797 is the ticket. Until it lands, a component that reaches `$app/*` cannot be
-rendered under this runner, and the check to run before writing the test is whether the subject
-or anything beneath it imports one.
-
-Measured on 2026-08-23 at #781, on `record-surface.svelte`.
+**The package's runner knows nothing about SvelteKit.** `packages/design/vitest.config.js` loads
+the Svelte plugin alone, so `$lib`, `$app/*` and `$env/*` are ordinary unresolvable names there and
+the run fails at load, before any test, naming the import. `$app/navigation` has a stand-in, an
+alias to `src/tests/app-navigation.ts`, which is why `record-surface` and `back-control` have
+tests. A component that reaches another `$app/*` module needs an alias of its own first. The
+application's runner uses the SvelteKit plugin and has no such gap.
 
 ## Never run
 

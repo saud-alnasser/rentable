@@ -1,55 +1,9 @@
 ---
 status: implemented
+title: Permissions and the workspace page
 ---
 
-# feat(app): permissions cross the boundary, and the workspace page reads as one
-
-*Renamed 2026-08-22, at the human's direction, from
-`the-interface-knows-what-a-member-may-do`. That name was written before requirement 9 was folded
-in and describes only the permission half; the sync section being redrawn is not about what a
-member may do. The two-part form follows
-[[efforts/settings-and-the-workspace-finish-what-they-offer]], which is this repository's
-precedent for an effort with a rider on it. The seven branches already cut keep the old slug —
-renaming those would mean rewriting the stack, which is not worth it.*
-
-## Problem
-
-**The control plane has a permission mechanism that nothing can see.**
-`membership.permissions` is a single `INTEGER`, `workspace/permission.ts` names six administrative
-acts against bit indices, `permits` reads one out, and `ADMINISTRATION_BY_ROLE` grants a default
-set per role. All of it has existed since the control plane had permissions at all. **Until #703
-nothing but its own test had ever called `permits`**, and #703 is one route.
-
-**The desktop has never been told any of it.** Checked rather than assumed, 2026-08-21:
-
-- `wireWorkspace` in `server/server.ts` sends `id`, `name`, `ownerAccountId`, `createdAt` and
-  `updatedAt`. No membership, no permissions, on any route.
-- `RemoteSyncWorkspace` in `sync/store.rs` has no permissions field, and neither does
-  `RemoteSyncState`.
-- No TypeScript file under `apps/desktop/src/` mentions permissions at all.
-
-So a surface on the desktop cannot ask whether this member may do a thing, and every surface that
-offers an administrative act does one of two things instead. **The rename offers it to
-everybody** (#706): the control plane refuses a member without the flag, and the desktop draws the
-control for anybody and finds out afterwards. **Everything else is inert** — the invite row, the
-create-workspace row and the workspace switcher are placeholders that explain they cannot act,
-which is a different defect wearing the same clothes.
-
-**What it costs is not visible today and arrives all at once.** An account owns one workspace and
-is its only member, so *offer it to everybody* and *offer it to the owner* are the same behaviour.
-The day a route adds a second member, every one of those surfaces is wrong simultaneously, and
-each one gets fixed separately by whoever reaches it first, in whatever way they reach for.
-
-**A refusal that only ever arrives from the server is a control that looked available and then
-said no.** That is the shape #706 ships with, and it is acceptable for one control on a
-one-member workspace. It is not a pattern to repeat six times.
-
-*This is requirement 14 of [[efforts/a-workspace-follows-its-user]] beginning: "organization
-workspaces — several members on one workspace, and permissions per workspace — are not built, and
-nothing built here forecloses them", confirmed by the human on 2026-08-19 as the next body of work
-rather than as a hypothetical. It is the permissions half of it. The members half is not here.*
-
-## Goal
+# Outcome
 
 Every surface that offers an administrative act knows whether this member may take it, from one
 answer that crossed the boundary once, named the same way on both sides. A control the member may
@@ -176,55 +130,54 @@ happens, reads as one page rather than as two pages joined at a separator.
    Half a page's strings filed under the name of the page they used to be on is how this section got
    here.
 
-## Acceptance criteria
+# Context
 
-1. An identifying answer from the control plane carries what the asking account may do in the
-   workspace it names, and a control-plane test drives it against membership rows built with
-   different flag sets. *(R1)*
-1a. The answer names the asking account's permissions and nobody else's, and no route added here
-    returns another member's row. *(R1)*
-2. On a signed-in machine, the desktop's remote-sync state carries the same set the control plane
-   sent, and a Rust test covers a state written from an answer that carried them and one that did
-   not. *(R2)*
-2a. No session token and no workspace token appears anywhere this adds, and the diagnostics file
-    gains no permission set and no workspace name. *(R2)*
-3. A `node:test` drives the check: a member holding a named act passes, one holding none of it is
-   refused, and one holding some of a set is refused for the set. *(R3, R4)*
-3a. No surface under `apps/desktop/src/` reads a bit index, a mask, or a role in order to decide
-    what to draw. A search for one finds nothing. The arithmetic exists, in the package, and is
-    reached through a named act. *(R3)*
-3b. The flag table is defined once. A search across both applications finds no second name-to-bit
-    mapping, and the control plane's own reads go through the package rather than past it. *(R3)*
-4. The gating component renders its subtree for a member who may act. For one who may not, it is
-   absent where the caller asked for absent and present-and-unavailable where the caller asked for
-   that, and the unavailable case carries its reason. Driven by a test rather than by looking.
-   *(R4)*
-5. A procedure declared as requiring an act refuses a caller whose membership does not carry it,
-   with the refusal the rest of the API already uses, and a test drives both sides. *(R5)*
-6. The control plane refuses a request the client would have hidden, when it is made anyway, and a
-   test makes it anyway. *(R6)*
-7. The rename control on `/workspace` is drawn for a member who may rename and not for one who may
-   not, and the procedure behind it refuses the second either way. *(R7, R5)*
-8. `ADMINISTRATION_BY_ROLE.administrator` does not carry `renameWorkspace` and `owner` does, with
-   the permission test naming both rather than asserting a total. A control-plane test drives an
-   administrator's rename being refused as `not_permitted`, and the same membership row with the
-   flag granted directly being allowed. *(R8)*
-9. The sync section is drawn in the same row language as the sections above it, and the bordered
-   inset panel and its two-column split are gone. *(R9)*
-9a. It draws neither the workspace's name, nor an avatar, nor the signed-in account's email. A
-    search of the component finds no read of `workspace.name`, and no read of the account past what
-    its status needs. *(R9)*
-9b. Its status reports what the state says: a build with no control plane, and a machine holding no
-    session, do not read as *synced*. Driven by a test over those states rather than by looking.
-    *(R9)*
-9c. No `settings.sync*` key is left in either locale, and `settings.transferDescription` has moved
-    with them. *(R9)*
+**The control plane has a permission mechanism that nothing can see.**
+`membership.permissions` is a single `INTEGER`, `workspace/permission.ts` names six administrative
+acts against bit indices, `permits` reads one out, and `ADMINISTRATION_BY_ROLE` grants a default
+set per role. All of it has existed since the control plane had permissions at all. **Until #703
+nothing but its own test had ever called `permits`**, and #703 is one route.
 
-10. Both locales, right to left checked as each surface is built, from 640x480 upward with no
-    horizontal scrollbar. Carried as a line on every ticket that draws anything rather than as a
-    ticket of its own.
+**The desktop has never been told any of it.** Checked rather than assumed, 2026-08-21:
 
-## Constraints
+- `wireWorkspace` in `server/server.ts` sends `id`, `name`, `ownerAccountId`, `createdAt` and
+  `updatedAt`. No membership, no permissions, on any route.
+- `RemoteSyncWorkspace` in `sync/store.rs` has no permissions field, and neither does
+  `RemoteSyncState`.
+- No TypeScript file under `apps/desktop/src/` mentions permissions at all.
+
+So a surface on the desktop cannot ask whether this member may do a thing, and every surface that
+offers an administrative act does one of two things instead. **The rename offers it to
+everybody** (#706): the control plane refuses a member without the flag, and the desktop draws the
+control for anybody and finds out afterwards. **Everything else is inert** — the invite row, the
+create-workspace row and the workspace switcher are placeholders that explain they cannot act,
+which is a different defect wearing the same clothes.
+
+**What it costs is not visible today and arrives all at once.** An account owns one workspace and
+is its only member, so *offer it to everybody* and *offer it to the owner* are the same behaviour.
+The day a route adds a second member, every one of those surfaces is wrong simultaneously, and
+each one gets fixed separately by whoever reaches it first, in whatever way they reach for.
+
+**A refusal that only ever arrives from the server is a control that looked available and then
+said no.** That is the shape #706 ships with, and it is acceptable for one control on a
+one-member workspace. It is not a pattern to repeat six times.
+
+*This is requirement 14 of [[efforts/a-workspace-follows-its-user]] beginning: "organization
+workspaces — several members on one workspace, and permissions per workspace — are not built, and
+nothing built here forecloses them", confirmed by the human on 2026-08-19 as the next body of work
+rather than as a hypothetical. It is the permissions half of it. The members half is not here.*
+
+## Assumptions
+
+- **The asking account has exactly one membership relevant to an answer**, because an account owns
+  one workspace and every identifying answer names that one. The shape requirement 1 chooses has to
+  survive an account with several, which requirement 14 brings, but it does not have to carry
+  several today.
+- **Nothing on the desktop currently branches on a role.** Checked as far as
+  `workspace/component/members.svelte`, which draws `workspace.roleOwner` as a label; not proven
+  exhaustively.
+
+# Constraints
 
 - **The storage does not change: one `INTEGER` column, up to 53 flags.** *Directed by the human on
   2026-08-21, after being shown the alternative.* Decision 04 chose one column over four
@@ -272,7 +225,55 @@ happens, reads as one page rather than as two pages joined at a separator.
 - **A permission set is not a credential and is not filed like one.** It crosses the boundary with
   the state; the session token stays in Rust.
 
-## Out of scope
+# Checks
+
+1. An identifying answer from the control plane carries what the asking account may do in the
+   workspace it names, and a control-plane test drives it against membership rows built with
+   different flag sets. *(R1)*
+1a. The answer names the asking account's permissions and nobody else's, and no route added here
+    returns another member's row. *(R1)*
+2. On a signed-in machine, the desktop's remote-sync state carries the same set the control plane
+   sent, and a Rust test covers a state written from an answer that carried them and one that did
+   not. *(R2)*
+2a. No session token and no workspace token appears anywhere this adds, and the diagnostics file
+    gains no permission set and no workspace name. *(R2)*
+3. A `node:test` drives the check: a member holding a named act passes, one holding none of it is
+   refused, and one holding some of a set is refused for the set. *(R3, R4)*
+3a. No surface under `apps/desktop/src/` reads a bit index, a mask, or a role in order to decide
+    what to draw. A search for one finds nothing. The arithmetic exists, in the package, and is
+    reached through a named act. *(R3)*
+3b. The flag table is defined once. A search across both applications finds no second name-to-bit
+    mapping, and the control plane's own reads go through the package rather than past it. *(R3)*
+4. The gating component renders its subtree for a member who may act. For one who may not, it is
+   absent where the caller asked for absent and present-and-unavailable where the caller asked for
+   that, and the unavailable case carries its reason. Driven by a test rather than by looking.
+   *(R4)*
+5. A procedure declared as requiring an act refuses a caller whose membership does not carry it,
+   with the refusal the rest of the API already uses, and a test drives both sides. *(R5)*
+6. The control plane refuses a request the client would have hidden, when it is made anyway, and a
+   test makes it anyway. *(R6)*
+7. The rename control on `/workspace` is drawn for a member who may rename and not for one who may
+   not, and the procedure behind it refuses the second either way. *(R7, R5)*
+8. `ADMINISTRATION_BY_ROLE.administrator` does not carry `renameWorkspace` and `owner` does, with
+   the permission test naming both rather than asserting a total. A control-plane test drives an
+   administrator's rename being refused as `not_permitted`, and the same membership row with the
+   flag granted directly being allowed. *(R8)*
+9. The sync section is drawn in the same row language as the sections above it, and the bordered
+   inset panel and its two-column split are gone. *(R9)*
+9a. It draws neither the workspace's name, nor an avatar, nor the signed-in account's email. A
+    search of the component finds no read of `workspace.name`, and no read of the account past what
+    its status needs. *(R9)*
+9b. Its status reports what the state says: a build with no control plane, and a machine holding no
+    session, do not read as *synced*. Driven by a test over those states rather than by looking.
+    *(R9)*
+9c. No `settings.sync*` key is left in either locale, and `settings.transferDescription` has moved
+    with them. *(R9)*
+
+10. Both locales, right to left checked as each surface is built, from 640x480 upward with no
+    horizontal scrollbar. Carried as a line on every ticket that draws anything rather than as a
+    ticket of its own.
+
+# Out of scope
 
 - **Inviting a member, removing one, and changing a role.** Three flags with the same amount of
   nothing behind them, and each needs a control-plane route this does not add. They are requirement
@@ -289,15 +290,17 @@ happens, reads as one page rather than as two pages joined at a separator.
 - **Retrofitting every existing surface.** Requirement 7 covers the surfaces that already offer an
   administrative act, which today is one. A surface that offers none gains no gate.
 
-## Assumptions
+# Decisions
 
-- **The asking account has exactly one membership relevant to an answer**, because an account owns
-  one workspace and every identifying answer names that one. The shape requirement 1 chooses has to
-  survive an account with several, which requirement 14 brings, but it does not have to carry
-  several today.
-- **Nothing on the desktop currently branches on a role.** Checked as far as
-  `workspace/component/members.svelte`, which draws `workspace.roleOwner` as a label; not proven
-  exhaustively.
+## feat(app): permissions cross the boundary, and the workspace page reads as one
+
+*Renamed 2026-08-22, at the human's direction, from
+`the-interface-knows-what-a-member-may-do`. That name was written before requirement 9 was folded
+in and describes only the permission half; the sync section being redrawn is not about what a
+member may do. The two-part form follows
+[[efforts/settings-and-the-workspace-finish-what-they-offer]], which is this repository's
+precedent for an effort with a rider on it. The seven branches already cut keep the old slug —
+renaming those would mean rewriting the stack, which is not worth it.*
 
 ## Open questions
 

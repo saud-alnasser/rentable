@@ -1,14 +1,14 @@
 ---
 use-when: 'provisioning a workspace database, minting a token to sync with one, or reading what the desktop does to Turso'
+version: turso 0.8.0-pre.7
+source: https://docs.turso.tech/api-reference and the live runs dated below; the code and configuration, read on 2026-12-22
 ---
 
 # Turso — the Platform API
 
 **This file is yours.** It records how Turso is actually reached from
 `apps/desktop/tauri/src/turso/`; correct it where the
-repository differs rather than deferring to what the documentation says. *It recorded the
-control plane's use until that retired on 2026-09-12, and `packages/turso-platform/`'s until effort
-840 removed that package on 2026-09-28.*
+repository differs rather than deferring to what the documentation says.
 
 Docs: <https://docs.turso.tech/api-reference>
 Fetch the docs when a call you need is not listed below. **Never guess an endpoint or a
@@ -23,14 +23,10 @@ between a client's replica and its database directly; this API never sees a row 
 ledger.
 
 **The organization's own directory is on Turso as well, and it does not come through this API
-either.** `org-<id>` is an ordinary database every member's machine keeps a replica of; all this
-API did for it was create it once, and everything after that is the sync engine's. *The control
-plane's own records, `control-plane` and `control-plane-live-test`, are still on the human's
-account and are theirs; the application that read them retired on 2026-09-12.*
+either.** `org-<id>` is an ordinary database every member's machine keeps a replica of; this
+API creates it once, and its rows are the sync engine's.
 
-**What this API does to `org-<id>` widened on 2026-09-16, with effort 828, so "all this API did
-for it was create it once" no longer holds.** Two of that effort's requirements reach the
-directory. Requirement 14 connects a machine to an organization the group already holds, and
+**It reaches `org-<id>` twice more** (effort 828). Requirement 14 connects a machine to an organization the group already holds, and
 `setup::connect_existing` mints a token over `org-<id>` on this API for the machine that is
 joining, the way a first run mints one over the database it just created. Requirement 18 lets the
 owner delete the organization, and `removal::delete_organization` removes `org-<id>` through
@@ -64,19 +60,13 @@ production uses.**
 There is no CLI in this repository's path. Everything is HTTP, against `https://api.turso.tech`,
 with `Authorization: Bearer <TURSO_API_TOKEN>`.
 
-**Two callers, and one of them ships.** **`apps/desktop/tauri/src/turso/platform/` is the
-one that ships, since 2026-09-11 and effort 819**: the control plane's client ported into the
-desktop with its port shape intact, spending a token a browser consent filed in the keyring, and
-reaching the customer's own account rather than ours. The endpoints below were first documented
-for that client while it was `apps/control-plane/src/workspace/turso.ts`, and it was kept in
-TypeScript as `packages/turso-platform/index.ts`, imported by nothing, until effort 840 removed it.
-`apps/desktop/tauri/src/database/test/workspace.rs` is the second, added 2026-08-20 by #552: it
-provisions and destroys a database per test so that two replicas have something to diverge against,
-and, since effort 838, so that the migration's live test at the foot of `organization/migrate.rs`
-has a server to run the whole tail on; it is `#[cfg(test)]` and `#[ignore]`d ([[rules/testing]],
-under *Tests that reach a live remote*, is what bounds it). The Rust port is the first thing in the
-shipping desktop binary to reach this API. It adds the configuration call and the seeded create
-below to the three `turso.ts` makes, and its deletion is behind a caller-stated intent rather than a method that merely exists.
+**Two callers, and one of them ships.** `apps/desktop/tauri/src/turso/platform/` is the one that
+does: it spends a token a browser consent filed in the keyring, on the customer's own account.
+`apps/desktop/tauri/src/database/test/workspace.rs` is the second: it provisions and destroys a
+database per test, so that two replicas have something to diverge against and the migration's live
+test in `organization/lease/apply.rs` has a server to run the whole tail on. It is `#[cfg(test)]`
+and `#[ignore]`d ([[rules/testing]], under *Tests that reach a live remote*, bounds it). A deletion
+takes a caller-stated intent rather than being a method that merely exists.
 
 ```
 POST   /v1/organizations/{org}/databases
@@ -143,8 +133,7 @@ The hostname carries no scheme. `libsql://` is prepended where it is used — th
 ## Verification
 
 The Rust port's tests in `turso/platform/live.rs` run it against a scripted server and pin the
-path, the credential, the query parameters and the shape read back. *The TypeScript client's
-tests did the same against a fake `fetch` until effort 840 removed `packages/turso-platform`.*
+path, the credential, the query parameters and the shape read back.
 
 **Run live against this account 2026-08-18, at the human's request**, creating one database,
 minting a token for it, and attempting to delete it. What it settled:
@@ -158,69 +147,24 @@ minting a token for it, and attempting to delete it. What it settled:
 | the token is scoped to one database | its `id` claim is that database's id |
 | **a delete-protected group refuses to delete its databases** | see below — this one was a surprise |
 
-**Run live again 2026-08-20, at the human's request, and it settled the dialect question.** The
-whole shipped migration set — `0000` through `0003_serious_synch.sql`, identity rewrite included —
-applies to a Turso database through `migration.ts`'s own runner, and the schema it leaves has `TEXT`
-keys throughout and no `idmap`. #557's criterion 5 was recorded as *documented, not exercised end to
-end* for want of exactly this, and the control plane's `provisioning.test.ts` was what exercised
-it until the retirement; the desktop's `workspace_live` test applies the same set over the wire
-now.
+**The whole shipped migration set applies over the wire.** Run live on 2026-08-20: `0000` through
+`0003_serious_synch.sql`, identity rewrite included, leaves `TEXT` keys throughout and no `idmap`.
+The desktop's live workspace test applies the same set now.
 
-**Run live a third time 2026-08-23, at the human's request, and this one was not about a
-workspace.** It created the two databases the control plane's own records live in, minted a token
-for each, applied the migrations to one and served from it, and ran
-`apps/control-plane/src/database/tests/hosted.test.ts` against the other. #757 is the ticket.
-
-| | |
-| --- | --- |
-| `control-plane` | what the control plane serves from. Group `rentable`, created 2026-08-23 |
-| `control-plane-live-test` | what the live test writes into. Same group, same day |
-
-Neither is a `ws-` database and neither is a workspace. The names say so plainly, so that nobody
-reading the dashboard has to work it out from the group. What the run settled:
+**Settled by a third live run, on 2026-08-23** (#757), which made the two databases of the control
+plane that has since retired, `control-plane` and `control-plane-live-test`:
 
 | | |
 | --- | --- |
 | `expiration=52w` is accepted | the token's `exp - iat` is 31449600, exactly 364 days |
 | a token for a database that is not a workspace is scoped like one | its `id` claim is that database's `DbId` |
-| the migrations apply over the wire | every table in the schema, and seven `__drizzle_migrations` rows against seven `.sql` files |
-| the process serves from it | `/health` answered `{"status":"ok"}` |
 | a remote honours an interactive transaction | a `db.transaction()` that throws leaves none of its writes |
 
-**Three of those were assumptions the effort was built on**, and this run is where each stops being
-one: drizzle-kit's `turso` dialect carrying migrations to a remote, a token for a database that is
-not a `ws-` workspace being scoped the way the workspace tokens are, and a remote honouring an
-interactive transaction. Until this run the last was read off `drizzle-orm` 0.45.2's source
-rather than observed. [[references/drizzle-kit]] carries the migrate.
-
-Nothing here had tried an expiration as long as `52w` before; every example had stopped at
-`2w1d30m`. The startup line read `database hosted
-libsql://control-plane-saud-alnasser.aws-eu-west-1.turso.io`, which is the scheme and the host with
-no token and no query string.
-
-**Since #765 that line also carries the deadline**, read from the `exp` claim of whichever token is
-configured rather than from anything recorded here — so the date above is a record of one mint and
-never the thing a reader has to trust:
-
-```
-database hosted libsql://control-plane-saud-alnasser.aws-eu-west-1.turso.io, token expires 2027-08-22 (363 days left)
-```
-
-The token is not verified and nothing refuses on it, because the claim is unsigned and the clock is
-the process's own. *The control plane read it in `database/database.ts`; nothing reads it now, and
-the two databases stay on the account untouched.*
-
-The live test cleans up after itself, and it did: both databases held zero rows in all four tables
-afterwards. Nothing it does creates or deletes a database, so the account went from one to three
-and stays there.
-
-**A separate finding, from #552's Rust work rather than from this run**: those migrations cannot be
-applied through a *sync* connection. `0003` drops and renames its tables, and the push that follows
+**Migrations cannot be
+applied through a *sync* connection.** `0003` drops and renames its tables, and the push that follows
 fails with `no such table: main.complex`, measured 2026-08-20 against a live account. That is not a
 defect, a replica receives the schema as pages, but it does mean a replica is not a way to install
-a schema, and every runner here applies over the pipeline endpoint for that reason: #552's tests,
-and the desktop's `organization/migrate.rs` (`packages/turso-platform`'s `migration.ts` did too,
-until effort 840 removed it).
+a schema, and every runner here applies over the pipeline endpoint for that reason, `organization/lease/apply.rs` and #552's tests alike.
 
 A live run creates a real database and is billed and quota-counted — the free tier permits 100.
 **It is the human's call**, the same standing rule as pushing.
@@ -231,9 +175,6 @@ effort 838's `migration_live` test, whose case is `t32`, five in all when every 
 add two, named `ws-<uuid>` like any other workspace. Nothing in this repository can remove one
 from a delete-protected group, and against a quota of 100 that is worth watching rather than
 assuming.
-
-*The inventory was a list of names until 2026-08-20 and is a description now, because a list that
-grows by four whenever somebody runs a test is a list that is wrong more often than it is right.*
 
 **Counted 2026-08-23, before the third run above: one database,
 `ws-c8aa62a6-d4ea-45a6-a317-d2ca2530dd46`, with the group's `delete_protection` reading `true`.**
@@ -299,7 +240,7 @@ on purpose and no number of attempts changes that.
   issued\`"}`, and a token minted after it lands. There is no per-token revocation, so
   rotation cannot remove one person without cutting off everybody on that database, which is
   why the desktop removes somebody by declining to renew and rotates only on a lock-out
-  (`apps/desktop/tauri/src/organization/removal.rs`).
+  (`apps/desktop/tauri/src/organization/member/removal.rs`).
 - **A consent's own token can stop being accepted, and Turso says `401 {"error":"invalid api
   token"}`** *(added 2026-10-06, effort 851, after review round two)*. Seen on the human's machine
   on 2026-10-06: the owner's link mint for their organization (`invitation::link_credential`,
@@ -336,18 +277,16 @@ on purpose and no number of attempts changes that.
   fault arrive as `turso::Error::Error(String)`, with an HTTP refusal spelled `status=NNN, body=…`
   inside it and a transport fault carrying no status at all. `platform/mod.rs`'s `database_is_gone`
   reads a `404` out of that text, which is what tells a machine the owner deleted the organization
-  (`organization/forget.rs`, effort 828 requirement 18); `401` and `403` are the credential's and
+  (`organization/session/forget.rs`, effort 828 requirement 18); `401` and `403` are the credential's and
   never that. Pinned against a loopback server answering each, on 2026-09-16, in
-  `organization/forget.rs`. **What a database deleted on this account actually answers has not
+  `organization/session/forget.rs`. **What a database deleted on this account actually answers has not
   been run**, because running it means deleting one. If it is not a `404`, a machine keeps what it
   holds and the person disconnects by hand, which is the direction that mistake should fail in.
 - **A delete-protected group refuses to delete the databases inside it**, and the message is
   about the group rather than about what was asked for:
   `403 {"error":"group rentable is delete-protected and cannot be deleted"}` — returned for a
   `DELETE .../databases/<name>` call, on a database whose own `delete_protection` is `false`.
-  Measured 2026-08-18. **The group on this account is protected**, so the control plane's cleanup
-  path cannot run here: a workspace whose record could not be written leaves its database behind,
-  logged. Turning that protection off is a change to the human's account and is theirs to make,
+  Measured 2026-08-18. **The group on this account is protected.** Turning that protection off is a change to the human's account and is theirs to make,
   and the endpoint that does it is `PATCH .../groups/{group}/configuration`.
   **This refusal has been observed not to hold.** Thirty deletes into this group succeeded on
   2026-08-20 while the two attempts to lift the protection both 404'd; *Verification* has the

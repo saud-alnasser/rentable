@@ -165,11 +165,6 @@ naming a row that no longer exists fails visibly rather than silently writing no
 not recreate the row** — recreating it would resurrect a record somebody deleted. Undoing a
 *deletion* still restores the record as itself, by its own identity, unchanged.
 
-*What went on 2026-08-20: "**Local mode is unaffected**: nothing can delete a row out from
-under a local session." There is one kind of session now, so the exception above is the only
-case there is, and an escape hatch that no longer exists is worse than none — it reads as
-though half the application were still safe from this.*
-
 **An undo restores rows; it does not re-run a create.** The inverse of a deletion puts back the
 rows the deletion removed, as they were, in one batch, and then reconciles. A create is the wrong
 procedure for it: it derives what it stores from today, and it asks whether the record may be
@@ -180,11 +175,6 @@ refuses is an identity taken since, which the schema could not hold, a governmen
 contract took since, which the procedure checks as a save does (the schema holds no rule on it
 since effort 857, requirement 14), or a row it names that is gone. `contract.restoreMany` is the
 procedure for contracts.
-
-*Added 2026-09-25 by ticket 41 of [[efforts/832-the-interface-speaks-one-language-and-guides/spec]]:
-the contract inverses recreated through `create` and `createMany`, so a terminated contract came
-back active and its units read occupied, and an undo was refused where another contract had taken
-a unit since.*
 
 Recorded originally as ADR 0026, *Undo is a session stack of inverses, replayed through the real procedures*.
 

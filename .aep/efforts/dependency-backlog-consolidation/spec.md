@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: Dependency backlog consolidation
 ---
 
-# chore(deps): consolidate the Renovate backlog into one update
+# Outcome
 
-## Problem
+One change lands every update that can be taken, `main` reaches the versions Renovate is
+targeting, and Renovate closes the corresponding pull requests on its next run. The three
+that cannot be taken are recorded as their own work with the reason attached, rather than
+sitting in the backlog looking like ordinary bumps that nobody got to.
+
+# Context
+
+*chore(deps): consolidate the Renovate backlog into one update*
 
 Thirteen Renovate pull requests are open against `main`. They are not independent: the
 non-major group and four of the major updates propose different versions of the same
@@ -18,14 +26,7 @@ the pull requests says so. One of them — the `libsqlite3-sys` bump — propose
 satisfies neither the current nor the next `sqlx` requirement, so it has never been
 mergeable and will be regenerated every week until the configuration says otherwise.
 
-## Goal
-
-One change lands every update that can be taken, `main` reaches the versions Renovate is
-targeting, and Renovate closes the corresponding pull requests on its next run. The three
-that cannot be taken are recorded as their own work with the reason attached, rather than
-sitting in the backlog looking like ordinary bumps that nobody got to.
-
-## Constraints
+# Constraints
 
 - **The gate is all-or-nothing.** CI runs typecheck and format, ESLint, the TypeScript
   tests, the Rust tests, and a production Tauri build; a consolidated change is green only
@@ -40,6 +41,33 @@ sitting in the backlog looking like ordinary bumps that nobody got to.
 - **Renovate closes a pull request when it sees the dependency already at target on the
   default branch.** Anything deliberately not taken keeps its pull request, which is the
   intended behaviour, not a leak.
+
+# Checks
+
+- The full CI gate passes on the consolidated change: typecheck and format, ESLint, the
+  TypeScript tests, the Rust tests, and a production Tauri build.
+- `main` carries the target versions for all ten takeable updates across the npm manifest,
+  the Rust manifest, and the workflow definitions.
+- The application still builds, launches, and reaches its local database — the bundled
+  SQLite path is unchanged, which is what holding the pin is for.
+- Renovate closes the pull requests for the ten taken updates on its next scheduled run,
+  without a human closing any of them by hand.
+- Renovate no longer proposes a `libsqlite3-sys` bump on subsequent runs.
+- The three carve-outs are open tickets naming their blocker, and their Renovate pull
+  requests remain open.
+
+# Out of scope
+
+- The `chore: version package` pull request. It is the changesets release automation, is
+  regenerated on every push to `main`, and is not a dependency update.
+- Any change to how Renovate groups, schedules, or automerges updates beyond the single
+  rule disabling `libsqlite3-sys`.
+- Migrating the database stack to sqlx 0.9, the credential store to keyring 4, or the
+  toolchain to TypeScript 7 — each is its own ticket.
+- Removing the direct `libsqlite3-sys` dependency. It becomes removable only under sqlx 0.9,
+  so it belongs to that ticket.
+
+# Decisions
 
 ## Architecture
 
@@ -113,20 +141,6 @@ resolves is a peer-range reading rather than an install.
   both change the review cadence, and neither is needed to solve the problem in front of us.
   The single invalid proposal is what recurs, and one rule stops it.
 
-## Acceptance criteria
-
-- The full CI gate passes on the consolidated change: typecheck and format, ESLint, the
-  TypeScript tests, the Rust tests, and a production Tauri build.
-- `main` carries the target versions for all ten takeable updates across the npm manifest,
-  the Rust manifest, and the workflow definitions.
-- The application still builds, launches, and reaches its local database — the bundled
-  SQLite path is unchanged, which is what holding the pin is for.
-- Renovate closes the pull requests for the ten taken updates on its next scheduled run,
-  without a human closing any of them by hand.
-- Renovate no longer proposes a `libsqlite3-sys` bump on subsequent runs.
-- The three carve-outs are open tickets naming their blocker, and their Renovate pull
-  requests remain open.
-
 ## Risks
 
 - **The formatter reformats the tree.** Prettier and its Svelte plugin both move a major or
@@ -149,17 +163,6 @@ resolves is a peer-range reading rather than an install.
 - **TypeScript is capped below 6.1 by `typescript-eslint`, and nothing in the manifest says
   so.** No 6.1 exists today, so `^6.0.0` is currently safe and no action is proposed — but a
   6.1 release would break the gate through a range the repository already permits.
-
-## Out of scope
-
-- The `chore: version package` pull request. It is the changesets release automation, is
-  regenerated on every push to `main`, and is not a dependency update.
-- Any change to how Renovate groups, schedules, or automerges updates beyond the single
-  rule disabling `libsqlite3-sys`.
-- Migrating the database stack to sqlx 0.9, the credential store to keyring 4, or the
-  toolchain to TypeScript 7 — each is its own ticket.
-- Removing the direct `libsqlite3-sys` dependency. It becomes removable only under sqlx 0.9,
-  so it belongs to that ticket.
 
 ## Proposed ticket set
 

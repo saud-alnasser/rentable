@@ -41,7 +41,7 @@ which kept their records in one local file, move over by the guided step of
 ## Every step declares its kind and its floors
 
 *The human's call, 2026-10-07 (effort 857), from
-[[efforts/857-updating-never-locks-a-member-out/plan]], under Architecture.*
+[[efforts/857-updating-never-locks-a-member-out/spec]], under Architecture.*
 
 A new workspace migration or change of format is declared in `apps/desktop/tauri/src/database/step.rs`
 in the same commit, as an **addition** or an **upgrade** with the floors it raises, and never in

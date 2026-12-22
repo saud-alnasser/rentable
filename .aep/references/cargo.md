@@ -1,5 +1,7 @@
 ---
 use-when: "running, building, or testing the Rust crate in apps/desktop/tauri/"
+version: cargo 1.100.1
+source: the code and configuration, read on 2026-12-22
 ---
 
 # cargo (Rust side)
@@ -44,19 +46,20 @@ compile error.
 
 ## Build from a worktree
 
-**A worktree's own `apps/desktop/tauri/target` is too deep for Windows.** Under
-`.aep/worktrees/<effort>/<ticket>/` the build scripts' paths pass 260 characters and the link
-fails with `LNK1104: cannot open file`. **A shared target is wrong too**: sibling worktrees
-overwrite each other's test binaries, and a test run reports another ticket's results.
+**A worktree's own `apps/desktop/tauri/target` is too deep for Windows**: the build scripts' paths
+pass 260 characters and the link fails with `LNK1104: cannot open file`. **A target shared between
+worktrees is wrong too**: they overwrite each other's test binaries, and a test run reports another
+effort's results.
 
-So each surface builds into a short folder of its own **beside** the worktrees, inside the
-effort's folder, which `.gitignore` already covers:
+So each effort builds into a short folder of its own **beside** the worktrees, which `.gitignore`
+already covers:
 
 ```bash
-CARGO_TARGET_DIR=<main checkout>/.aep/worktrees/<effort>/_t<NN>   # ticket NN's child
-CARGO_TARGET_DIR=<main checkout>/.aep/worktrees/<effort>/_target_run  # the run itself
+CARGO_TARGET_DIR=<main checkout>/.aep/worktrees/_t<effort number>
 ```
 
-`CARGO_INCREMENTAL=0` keeps each folder a few gigabytes smaller. The folder goes when its
-surface does ([[rules/workstation]]); a path still too long there is reported, never moved
-somewhere shorter.
+`CARGO_INCREMENTAL=0` keeps it a few gigabytes smaller. The folder goes when its worktree does
+([[rules/workstation]]); a path still too long is reported, never moved somewhere shorter.
+
+**After a target folder is renamed**, run `cargo clean -p tauri`: build output holds absolute paths
+into the old name (seen 2026-10-09, effort 861).

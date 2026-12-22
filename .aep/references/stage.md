@@ -1,5 +1,7 @@
 ---
 use-when: "launching staging, writing a staged state, or photographing one"
+version: vite 8.2, sql.js 1.14
+source: `apps/desktop/src/lib/prototype/stage/`, established 2026-10-11 by effort 861 on Windows 11 with Chrome 154
 ---
 
 # Staging
@@ -101,6 +103,3 @@ organization round trip, credentials, and the Rust side's own messages. The desk
 in the platform's own WebView, as the app does; the browser window and `stage:shots` draw in
 Chromium, which is WebView2's engine on Windows, so a difference that only WebKit (macOS) would
 show needs the desktop window on a Mac. Such a check stays a check in the running app.
-
-Established 2026-10-11 against Vite 8.2, SvelteKit 2.70, Svelte 5.56, sql.js 1.14 and Chrome 154 on
-Windows 11, effort 861.

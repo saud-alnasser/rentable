@@ -1,8 +1,19 @@
 ---
 status: implemented
+title: UI overhaul
 ---
 
-# Interface overhaul — decisions
+# Outcome
+Every decision of the interface overhaul is answered, and the tickets it produced were built.
+This file holds the decisions; the spec they led to is `ui-overhaul-spec`, superseded by
+[[efforts/list-presentation-spec/spec]] for the work that remained.
+
+# Checks
+None were recorded here: this effort held decision work, and each ticket it produced carried its own.
+
+# Decisions
+
+## Interface overhaul — decisions
 
 Map: [#211](https://github.com/saud-alnasser/rentable/issues/211)
 
@@ -23,7 +34,7 @@ question dissolved into a standing requirement and the density question split; t
 #212–218 used the old numbers and are not a live reference. Numbers 01 and 02 are absent
 deliberately — see below.
 
-## 01 and 02 are build tickets, not decisions
+### 01 and 02 are build tickets, not decisions
 
 Both were written here as decision sections and neither is one: a decision section resolves a
 fork, and these two *record a value*. Recording the performance baseline and transcribing Rhea's
@@ -34,7 +45,7 @@ through `/implement` rather than here.
 The numbers are kept where they were rather than closing the gap, so a reference to decision 03
 still means decision 03.
 
-## Carried forward as declared increments
+### Carried forward as declared increments
 
 Two decisions are **not** worked here, because neither is answerable from a description. They
 attach to the build ticket that first makes them answerable, declared at design time under
@@ -72,12 +83,12 @@ second to #249 (the list block):
 
 ---
 
-## 03 — docs: settle the list column vocabulary
+### 03 — docs: settle the list column vocabulary
 
 Type: grilling
 Blocked by: #220 — how many columns fit a row is a function of row height
 
-### Question
+#### Question
 
 Which columns does each list show, in which order, which of them sort, and what does each list
 stop showing?
@@ -102,7 +113,7 @@ field, whether it moves to the detail page or disappears.
 Known to be the largest of these. If it will not fit one session it splits per list rather than
 being rushed.
 
-### Answer
+#### Answer
 
 Resolved 2026-08-04, in one session. The field inventory was read from the five data-view
 components and the schema at the time of decision; the geometry constraint from the Rhea
@@ -157,12 +168,12 @@ through its complex rather than through a top-level list. Noted on the map; not 
 
 ---
 
-## 04 — docs: settle the loading and sort model
+### 04 — docs: settle the loading and sort model
 
 Type: grilling
 Blocked by: —
 
-### Question
+#### Question
 
 How does a list load once the user controls its sort order, and does the one model shipping today
 survive it?
@@ -187,7 +198,7 @@ paging at all. Weigh it against what this application is: no server, a local fil
 bounded by how many properties one person manages. If the conclusion is that the answer suiting a
 hosted product with a million rows is wrong here, say so explicitly.
 
-### Answer
+#### Answer
 
 Resolved 2026-08-04. **The shipping model does not survive: a list loads the whole result set,
 and pagination is retired from the read path** —
@@ -216,12 +227,12 @@ read is a form question, recorded in the baseline, and is not licensed by this a
 
 ---
 
-## 05 — docs: settle what reconcile does once the aggregates are materialized
+### 05 — docs: settle what reconcile does once the aggregates are materialized
 
 Type: grilling
 Blocked by: —
 
-### Question
+#### Question
 
 Reconcile loads every contract and every payment, recomputes each status, and issues a per-row
 update for each one that changed — on every mutation touching contracts, payments or unit
@@ -236,7 +247,7 @@ because a row did. An incremental reconcile is fast and can be wrong in exactly 
 Whatever is chosen must say what happens to a contract that expires while nothing is being edited.
 Likely an ADR rather than a paragraph.
 
-### Answer
+#### Answer
 
 Resolved 2026-08-04. **Reconcile splits by trigger, never by rule** —
 [[rules/data]], under *Reconcile scope*, carries the decision, the
@@ -259,12 +270,12 @@ What the ADR leaves to this section — the shape the build tickets work to:
 
 ---
 
-## 06 — docs: settle the query cache policy
+### 06 — docs: settle the query cache policy
 
 Type: grilling
 Blocked by: —
 
-### Question
+#### Question
 
 Three things are unset or coarse, each costing a visible round trip: no `staleTime` is configured,
 so it defaults to zero and every navigation back to a list refetches it in full; invalidation is
@@ -279,7 +290,7 @@ The context that should drive it: there is no server and no other writer, so cac
 more trustworthy here than the library defaults assume. But remote sync can pull in changes made
 on another machine, and the policy has to say what happens then.
 
-### Answer
+#### Answer
 
 Resolved 2026-08-04. **The cache is trusted until told otherwise** —
 [[rules/data]], under *Query cache*, carries the
@@ -298,12 +309,12 @@ What the ADR leaves to this section — the shape the build tickets work to:
 
 ---
 
-## 07 — docs: settle the list presentation per concept
+### 07 — docs: settle the list presentation per concept
 
 Type: grilling
 Blocked by: —
 
-### Question
+#### Question
 
 Should all five lists render the same way?
 
@@ -314,7 +325,7 @@ inherited from 0008 — and 0008's stated reason for it, that the column vocabul
 decided once with two blocks, was already voided by 0009. So the question is what is left
 holding uniformity up, and whether it survives contact with what each list is actually for.
 
-### Answer
+#### Answer
 
 Resolved 2026-08-04. **Mechanism stays single, presentation goes per concept** —
 [[rules/interface]], under *List presentation*, carries the decision and the
@@ -353,7 +364,7 @@ citation forward.
 
 ---
 
-## Leaving the map
+### Leaving the map
 
 The map is done when 03 through 06 are answered and the two increments above are attached to the
 tickets that will carry them. #219 and #220 are already tickets and do not gate the map, though

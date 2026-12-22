@@ -34,8 +34,7 @@ overrides, the sign-outs of one machine, each machine's name (those two by effor
 organization's signed name and each member's lock (those two by effort 851), and what each machine
 runs and the floors of the organization and of each workspace (those three by effort 857). The
 seven came with no change of format: `complete_schema` creates them after a pull, and the change to
-format 3 came with `workspace_override`. *It read seventeen tables until effort 851 (2026-10-05),
-and nineteen until effort 857.* Every username and name
+format 3 came with `workspace_override`. Every username and name
 in it is sealed under the content key; every authority field is signed along a chain rooted at a
 key the member's machine pinned. Every member's machine keeps a replica.
 _Avoid_: "the control plane" and "the account" for it. There is no service of ours, and the
@@ -84,8 +83,7 @@ build signs afterwards still verifies. Until the row is there a build reads noth
 writes nothing to it, and says what to do: an older one waits for its owner, which a member's
 machine learns by pulling first with its own grant (838, requirement 11, as the human amended it on
 2026-09-26). One whose format is past this build's is judged by its floors (see *Floors*), and
-refused only below its read floor, where it needs the application updated. *It said a newer number
-was refused outright until effort 857.* A `format` row beside format 1's certificate table or member columns is not this
+refused only below its read floor, where it needs the application updated. A `format` row beside format 1's certificate table or member columns is not this
 format: it reads as unfinished. The number is unsigned: rewriting it only makes the organization
 refuse to open, which the credential already allows by deleting rows, and **it never makes an
 upgraded organization upgraded again**. A machine that has read the organization in this format
@@ -99,13 +97,7 @@ an owner whose grant on the organization database lapsed has one minted on their
 first; changes the old build captured that an already reshaped remote refuses for good say that
 disconnecting and connecting again drops them (`OrganizationChangesUnsendable`); a member whose
 pull was refused over a lapsed or missing credential is told the machine needs a new link
-(`OrganizationCredentialLapsed`). *It said there was no in-place migration, and that an older
-organization was exported and made again, until ticket 22 of effort 838; ticket 23 added the online
-condition, the pull before a member's answer and the finishing of a partial upgrade; ticket 25 made
-an upgraded organization never upgraded again, which leaves a partial upgrade past its root to the
-push of the machine that made it; ticket 33 added the check before the commit, with a statement
-declared for each table reshaped in place, and ticket 38 made the check compare structure, which
-retired the declaration.*
+(`OrganizationCredentialLapsed`).
 
 **Floors**:
 The organization is judged as a workspace is, by a level, a read floor and a write floor in the
@@ -318,18 +310,16 @@ turned off in the workspace override, enforced by the application. A grant minte
 then keeps working and renewing, reads on the card with its writes off, marked as differing from
 the organization, and is granted again at full access when a write is turned back on, every write
 left off then pinned off, by anybody who may grant the workspace at full access, and
-withdrawn by anybody who may withdraw (`withdraw_grant`, `grant_workspace`). *Both were the
-owner's alone until review round one of ticket 54, when the rule went with the lock.* A member's
+withdrawn by anybody who may withdraw (`withdraw_grant`, `grant_workspace`). A member's
 card and the sheet that adds
 one draw each workspace as a switch, in (a full-access grant) or out (none)
 (`member/component/workspaces.svelte`, ticket 48 of effort 838), the card with the workspace's
 permissions folded beneath one that is in; a workspace's own dialog draws each member the same way, from the same list
-(`access/component/switches.svelte`, ticket 49), marking one tailored there *custom here*. *The owner's lock
-to read only sat beneath a workspace that was in until ticket 54.*
+(`access/component/switches.svelte`, ticket 49), marking one tailored there *custom here*.
 
 **Chain**:
 *Built by effort 838 ([[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 9;
-[[efforts/838-permissions-are-a-role-and-an-override/plan]], Architecture, "The chain").* A
+[[efforts/838-permissions-are-a-role-and-an-override/spec]], Architecture, "The chain").* A
 **certificate** names a member's signing key, the certificate that issued it, a **ceiling** (the
 flags its holder may sign for: their effective permissions when it was issued) and a **rank** (their
 role's), all under its issuer's signature. **Only the owner's certificate is a root**, signed by the
@@ -560,8 +550,7 @@ refused unless what it yields is the key this machine pinned, and the directory 
   and `data_floor` where those are owed, commit in one transaction or not at all
   (`lease/apply.rs`); the organization's record, `schema_version` and `workspace_floor`, is written
   after the commit, and where the workspace's row is already at the shipped version only the record
-  is brought up. *It said an older build refused a newer workspace until effort 857 judged it by
-  its floors.*
+  is brought up.
 - **A member with a read-only grant runs no step, and waits only behind one they need.** Each step
   says whether a reader needs it ([[rules/migrations]], `readers_need`; ticket 37). Where nothing
   pending is one they need, as `0007` alone is not, they read the workspace as it is, writing

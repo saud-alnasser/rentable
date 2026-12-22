@@ -1,10 +1,16 @@
 ---
 status: implemented
+title: SQL proxy value conversion
 ---
 
-# fix(persistence): a value crosses the boundary typed by what it is
+# Outcome
 
-## Problem
+A value crossing the boundary is converted by what it *is* rather than by what its column was
+declared as, and a value the conversion cannot map fails loudly instead of arriving as null.
+
+# Context
+
+*fix(persistence): a value crosses the boundary typed by what it is*
 
 Every query result crosses from Rust into the web layer through one conversion, and that
 conversion asks the wrong question. It reads the column's **declared** SQL type and picks a
@@ -35,12 +41,7 @@ The defect is latent today: no shipped query selects a numeric expression. It bl
 tickets that will — #251's active-contract count, #252's unit and vacant counts, and #268's
 group-header money totals.
 
-## Goal
-
-A value crossing the boundary is converted by what it *is* rather than by what its column was
-declared as, and a value the conversion cannot map fails loudly instead of arriving as null.
-
-## Constraints
+# Constraints
 
 - **No shipped read may change.** The only declared types in the migrations are integer, text
   and real; all three already have their own branch and all three agree with the storage class
@@ -53,6 +54,29 @@ declared as, and a value the conversion cannot map fails loudly instead of arriv
   base64 encoding deliberately so the two are identical; a change to one is a change to both.
 - **Coverage has to be Rust-side.** The TypeScript harness cannot reach this code, so a test
   written there would be theatre.
+
+# Checks
+
+- An integer expression selected through the proxy arrives in the web layer as a number.
+- A real, a text, a blob and a null selected through the proxy each arrive as they do today,
+  demonstrated by tests rather than by inspection.
+- A value whose storage class differs from its column's declared type converts by its storage
+  class.
+- A value the conversion cannot map surfaces as a failed query, not as null.
+- The Rust tests include one that fails against the current conversion.
+- #251's active-contract count renders in the running application.
+
+# Out of scope
+
+- **Parameter binding.** The same silent-null shape exists on the way in: a JSON value that is
+  neither string, number, boolean nor null is bound as null. No caller can currently produce
+  one, so it is a separate concern and not folded into a change whose risk is being argued from
+  the reads.
+- **Closing the harness split.** Running the Rust conversion from the TypeScript suite would mean
+  a second transport or a Tauri harness in Node. Out of proportion to this fix.
+- **#251 itself.** It is unblocked by this and lands on its own ticket.
+
+# Decisions
 
 ## Architecture
 
@@ -108,17 +132,6 @@ a paragraph of justification at every call site, which this repository takes as 
 is wrong rather than as something to annotate, and because it leaves the boundary broken for the
 next caller who does not know to cast.
 
-## Acceptance criteria
-
-- An integer expression selected through the proxy arrives in the web layer as a number.
-- A real, a text, a blob and a null selected through the proxy each arrive as they do today,
-  demonstrated by tests rather than by inspection.
-- A value whose storage class differs from its column's declared type converts by its storage
-  class.
-- A value the conversion cannot map surfaces as a failed query, not as null.
-- The Rust tests include one that fails against the current conversion.
-- #251's active-contract count renders in the running application.
-
 ## Risks
 
 - **A read changes that the schema evidence did not predict.** The constraint above rests on the
@@ -131,13 +144,3 @@ next caller who does not know to cast.
 - **The blind spot stays.** This change covers the conversion but the harness split remains, so
   the next Rust-side defect is equally invisible. Not solvable here — recorded instead, so the
   next person planning a boundary change knows the coverage they do not have.
-
-## Out of scope
-
-- **Parameter binding.** The same silent-null shape exists on the way in: a JSON value that is
-  neither string, number, boolean nor null is bound as null. No caller can currently produce
-  one, so it is a separate concern and not folded into a change whose risk is being argued from
-  the reads.
-- **Closing the harness split.** Running the Rust conversion from the TypeScript suite would mean
-  a second transport or a Tauri harness in Node. Out of proportion to this fix.
-- **#251 itself.** It is unblocked by this and lands on its own ticket.

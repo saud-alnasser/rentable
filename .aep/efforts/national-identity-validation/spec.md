@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: National identity validation
 ---
 
-# fix: the national identity number is validated by an unanchored pattern
+# Outcome
 
-## Problem
+A national identity number is accepted only when the entire value is one, in the same way a
+phone number already is — and the values already stored under the loose pattern stop being a
+trap without anyone having to find them.
+
+# Context
+
+*fix: the national identity number is validated by an unanchored pattern*
 
 A tenant can be saved with a national identity number that is not one. The pattern the field
 is validated against uses word-boundary assertions rather than anchors, so it matches a
@@ -29,13 +36,7 @@ Found in passing while designing #230, which fixes a seeding collision on the sa
 The two do not overlap: the seed generator treats a word boundary as zero-width, so it emits
 the same ten characters before and after this change.
 
-## Goal
-
-A national identity number is accepted only when the entire value is one, in the same way a
-phone number already is — and the values already stored under the loose pattern stop being a
-trap without anyone having to find them.
-
-## Constraints
+# Constraints
 
 - **The two accepted document forms are fixed by Saudi issuance**, not by this application.
   The value space does not move: a leading `1` or `2` followed by nine digits. This change is
@@ -48,6 +49,27 @@ trap without anyone having to find them.
   does about them, it does from inside the application.
 - **Uniqueness is enforced by the database.** The identity column is `UNIQUE`, so any
   normalization that runs over more than one row at a time can make two rows equal and fail.
+
+# Checks
+
+- A tenant cannot be created or updated with a national identity number carrying leading,
+  trailing or embedded characters — `!1234567890!` and `hello 1234567890 world` are both
+  refused.
+- A national identity number surrounded only by whitespace is accepted and stored without it.
+- `1234567890` and `2234567890` are unchanged, in both the form and the router.
+- A tenant already holding a whitespace-padded identity can be opened and saved without the
+  user editing that field.
+- Tests cover the refused forms and the normalized one.
+- The seed script still produces values the pattern accepts.
+
+# Out of scope
+
+- **The phone number pattern.** Anchored and correct; see the rejected option above.
+- **Any change to which document forms are accepted.** Saudi issuance fixes them.
+- **Correcting stored values in bulk.** No migration, no startup pass, no repair command.
+- **#230's seeding collision.** Same field, unrelated defect, its own ticket.
+
+# Decisions
 
 ## Architecture
 
@@ -92,18 +114,6 @@ recovery path.
 rejects a padded value today, so changing it is an enhancement riding on a bug fix. It is a
 reasonable follow-up and it is not this.
 
-## Acceptance criteria
-
-- A tenant cannot be created or updated with a national identity number carrying leading,
-  trailing or embedded characters — `!1234567890!` and `hello 1234567890 world` are both
-  refused.
-- A national identity number surrounded only by whitespace is accepted and stored without it.
-- `1234567890` and `2234567890` are unchanged, in both the form and the router.
-- A tenant already holding a whitespace-padded identity can be opened and saved without the
-  user editing that field.
-- Tests cover the refused forms and the normalized one.
-- The seed script still produces values the pattern accepts.
-
 ## Risks
 
 - **A user's stored value is padded with something other than whitespace.** Trimming does not
@@ -117,10 +127,3 @@ reasonable follow-up and it is not this.
 - **The pattern is imported somewhere not found by this search.** Checked across `src/`;
   two importers. A third appearing later inherits the fix rather than fighting it, because
   the definition stays single.
-
-## Out of scope
-
-- **The phone number pattern.** Anchored and correct; see the rejected option above.
-- **Any change to which document forms are accepted.** Saudi issuance fixes them.
-- **Correcting stored values in bulk.** No migration, no startup pass, no repair command.
-- **#230's seeding collision.** Same field, unrelated defect, its own ticket.

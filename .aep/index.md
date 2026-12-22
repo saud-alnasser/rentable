@@ -6,60 +6,71 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Skills
 
-- [[skills/domain]]: the words the problem is described in are doing the damage — a fuzzy term, or one word meaning three things
-- [[skills/handoff]]: this session is ending or has run long, and the next session must pick the work up
-- [[skills/help]]: the question is about AEP itself — what to reach for, and when
-- [[skills/implement]]: a task exists and is ready to build
-  - [[skills/implement/conflicts]]: a merge or rebase has stopped with conflicts that need resolving
-  - [[skills/implement/diagnosing]]: a task is a bug, a regression, or a slowdown whose cause is not yet known
-  - [[skills/implement/dispatch]]: writing the brief a sub-agent will build from
-- [[skills/install]]: a repository has no .aep/ directory and should start running AEP
-- [[skills/plan]]: a spec is settled and the technical approach is not yet decided
-  - [[skills/plan/depth]]: an approach turns on where a module boundary goes, or the plan will merge, split, or hide something behind an interface
-  - [[skills/plan/design-it-twice]]: the plan must put alternative approaches on the table and the first idea is the only one anyone has produced
-- [[skills/prose]]: writing a README, a pull request body, a changelog, or docs, or editing text that reads as though nobody wrote it
-- [[skills/prototype]]: a technical or design question will not settle on paper and needs building to answer
-  - [[skills/prototype/logic]]: a prototype's question is about business logic, state transitions, or data shape, and it needs to be driven by hand
-  - [[skills/prototype/ui]]: a prototype's question is what something should look like, and the answer is variants a human flips between
-- [[skills/prune]]: the .aep/ tree has accumulated stale, contradicted, or orphaned artifacts
-- [[skills/refine]]: a spec exists but reads as ambiguous, under-constrained, or too agreeable
-- [[skills/research]]: a decision turns on a fact that is not in this repository
-- [[skills/review]]: work is finished and about to land, or a diff needs judging against what was asked
-  - [[skills/review/smells]]: the Standards axis finds a design problem this repository documents no standard for
-- [[skills/specify]]: a change is wanted and no effort describes it yet
-  - [[skills/specify/out-of-scope]]: a request is being declined rather than specified, or a new request resembles one declined before
-- [[skills/survey]]: the question is where the codebase is costing you, rather than a specific change
-  - [[skills/survey/report]]: a survey's findings are ready and the coupling needs to be seen rather than described
-- [[skills/tasks]]: a spec is accepted and needs to become executable work
-- [[skills/tdd]]: building a behaviour test-first, or pinning a bug down before fixing it
-  - [[skills/tdd/mocking]]: a test needs something replaced, and the question is whether it may be replaced and how
-  - [[skills/tdd/tests]]: writing a test and deciding what it should assert, or judging whether an existing test is worth keeping
-- [[skills/update]]: the running AEP release differs from the one this repository declares, protocol files look wrong, or the repository still carries a 1.x or 2.x layout
-  - [[skills/update/conversion]]: converting a 1.x repository's files and fields into the running release's shape, during a 1.x migration
-  - [[skills/update/from-2]]: upgrading a tree whose artifacts under .aep/ still carry owner:, once the update procedure has run
-  - [[skills/update/migration]]: the repository carries a 1.x layout — a protocol file, policies, decisions, designs, or a map.md in every directory, under the runtime's own directory rather than .aep/
+- [[skills/catchup]]: the human asks where things are, what changed or what needs them, comes back after a while, or wants that report on a timer; also each beat of a heartbeat
+  - [[skills/catchup/timers]]: arming, changing or ending a heartbeat's timer, or a thread stopped at a usage limit, in the runtime you are in
+- [[skills/ci]]: a GitHub repository should get or update its CI/CD: the integration check, the pull request title lint, the label job and labeler, releases with changesets, dependency updates, the @claude workflow, or the repository's merge and workflow settings
+- [[skills/effort]]: a change is wanted that fits one pull request: a feature, a fix, a refactor, a UI change, or one effort from a vision's map
+  - [[skills/effort/footprint]]: an effort starts a server, a container or another program, or makes files outside its worktree, and when aep close or the Stop hook lists what an effort left on this machine
+  - [[skills/effort/helpers]]: deciding whether part of an effort should go to a sub-agent or a script, and briefing a sub-agent well
+  - [[skills/effort/landing]]: an effort's checks and review are done, and its branch is to become a pull request ready to merge, or merged where the spec says merge: auto
+  - [[skills/effort/levels]]: choosing the reasoning effort or the model tier a spec, a thread or a sub-agent runs at, or the work turns harder or easier mid-way
+  - [[skills/effort/runtimes]]: setting a level or a model, naming a thread, showing a visual, waiting on checks, or launching an agent on another provider, in the runtime you are in
+  - [[skills/effort/services]]: a test, a tool or a check needs a service outside this machine: a paid API, a model, email, SMS, payments, cloud, or anything with a quota
+  - [[skills/effort/sharpen]]: drafting an effort's spec, from a request, an issue or a vision's map, or a choice in it will not settle on paper: a technical question, or a novel design
+  - [[skills/effort/start]]: an effort is starting, from a description, an issue, or a vision's launch, before its spec is written
+  - [[skills/effort/tracker]]: tracker is github or gitlab in settings.md, and an effort or a vision opens, closes, or stops
+  - [[skills/effort/ui]]: an effort builds or changes user interface: screens, components, layout, visual style, interaction, or copy
+  - [[skills/effort/verify]]: verifying an effort's checks: writing a test, driving the real app for evidence, measuring something, or a check that keeps failing after fixes
+- [[skills/explain]]: the human asks what something means, how it works or what a change does, or did not follow an answer; or a plan, a change they will notice or options go to them
+  - [[skills/explain/components]]: drawing an idea for `/aep:explain`: the parts a page can have, each written out, to start from and change
+- [[skills/handoff]]: the work must move to another session, another runtime or another person, or the human asks for a handoff
+- [[skills/install]]: a repository has no .aep/ directory and should start running AEP, or a new repository should be created and set up
+- [[skills/labels]]: a repository's tracker should carry AEP's label set: a new repository, or one whose labels should be replaced by the set
+- [[skills/learn]]: you had to look something up about a tool, an area of the code, or the human's preferences, and the next agent should not have to look again
+  - [[skills/learn/home]]: reading or changing a setting or a standing preference, at home, for a project or for one person in it, or what AEP keeps in ~/.aep/
+  - [[skills/learn/models]]: choosing which model an agent runs on, writing or changing the human's model roster, or wondering why a spec never names a model
+  - [[skills/learn/product-docs]]: reading or updating a product document the human wrote: a specs.md, a design document, a technical design PDF, wireframes, or a brief
+  - [[skills/learn/roster]]: writing or reading the human's model roster in their settings, or reading why aep route picked a model
+  - [[skills/learn/routing]]: reading why aep route picked a model, or what runs when a model cannot
+- [[skills/manage]]: a repository already on AEP needs upgrading to the running release, an explanation of AEP, its stale files cleaned, its run costs measured, or runtime memory folded into AEP
+  - [[skills/manage/audit]]: instructions, rules or permissions have piled up in a repository or a person's settings, and the human wants to know what can go and what a tool should enforce instead
+  - [[skills/manage/fresh]]: the human wants a repository brought to this release as if it had started on it, rather than only what an older release left put right
+  - [[skills/manage/upgrade-4]]: upgrading a repository from AEP 4.x to 5
+  - [[skills/manage/upgrade]]: a repository on AEP 5 declares an older release, or the human asks whether everything is up to date: what to replace, what to show them, and how to update what they approve
+- [[skills/reframe]]: a new vision is being written, once, before its map; or the human asks to reframe a vision, a design or a description in the expert words of its field
+- [[skills/repo]]: a repository should get or update its own files: the pull request template, issue forms, CODEOWNERS, a licence, SECURITY or CONTRIBUTING, guardrails against acts nobody can undo, a README skeleton, or a starting project shape
+- [[skills/review]]: a finished effort, a branch, or a diff needs judging before it goes to the human, or the human asks for a review
+  - [[skills/review/survey]]: the question is where the codebase's architecture is costing time or causing bugs, rather than whether one change is right
+- [[skills/vision]]: the human wants something bigger than one pull request: a product, a feature set, a milestone, or a direction to pursue across several efforts
+  - [[skills/vision/claude-code]]: running /aep:vision in the Claude Code CLI or another runtime without T3 Code threads, to run each effort in its own session
+  - [[skills/vision/iteration]]: starting or growing the project's kit of debug and test tools, choosing between a unit test, an automated run and an agent driving the app, or making tools that several agents use at once
+  - [[skills/vision/orchestrating]]: a vision's efforts are launched, run in parallel, kept mergeable, or the vision is started or resumed with /aep:vision <slug> or /aep:vision #<parent issue>
+  - [[skills/vision/running]]: a vision is running: launching a thread at its level, deciding a product call under product: vision, showing or sharing the board, taking new direction, beating its heartbeat, or recovering after a host restart or a usage limit
+  - [[skills/vision/t3code]]: running /aep:vision under T3 Code, to launch each effort as its own thread and collect the results
+- [[skills/write]]: writing text people will read and keep: a README, docs, a pull request, a changelog, UI copy, a commit message, a code comment, or a report to the human
+  - [[skills/write/reports]]: reporting to the human: a heartbeat, a catch-up, a landed effort, a question, a block, a plan or an explainer
+  - [[skills/write/visuals]]: showing the human a status, progress, a plan or a comparison, in the chat, on a page, in a pull request or in an issue: which colour, bar, card, time or heading to use
 
 ## Agents
 
-- [[agents/implementer]]: a whole task is ready to build and the declared edges leave it gating none of the others
-- [[agents/researcher]]: a decision depends on facts that are not in this repository, and the sources would otherwise be read in the orchestrator's context
-- [[agents/reviewer-correctness]]: a diff needs judging on whether it does what was asked and actually works
-- [[agents/reviewer-standards]]: a diff needs judging against what this repository documents about how code is written here
+- [[agents/builder]]: a large, genuinely independent slice of an effort, with its own files and its own checks, is worth building in parallel
+- [[agents/reviewer]]: a finished change needs judging by someone who did not write it, against what was asked
+- [[agents/scout]]: a wide read-only question can be answered beside the work: searching a large codebase, reading many documents, or comparing libraries
 
 ## Templates
 
-- [[templates/agent.template]]: defining a new agent role that a skill will dispatch
-- [[templates/agents.template]]: writing or extending a runtime's entrypoint, so it reaches AEP without restating it
+- [[templates/agents.template]]: writing or extending a runtime's entrypoint file, so it reaches AEP without restating it
 - [[templates/context.template]]: adding orientation for an area of this repository
-- [[templates/plan.template]]: writing an effort's plan.md, the technical approach behind a settled spec
-- [[templates/protocol.template]]: auditing what the bootstrap must contain, or porting AEP to a runtime whose entrypoint differs
-- [[templates/prototype.template]]: recording what a prototype answered, before deleting the code
-- [[templates/reference.template]]: recording how a tool is actually operated in this repository
-- [[templates/research.template]]: recording what an investigation established
-- [[templates/rule.template]]: adding a rule this repository discovered about how work must be done here
-- [[templates/skill.template]]: authoring a skill for the protocol, or a note beside a shipped one
-- [[templates/spec.template]]: writing or extending an effort's spec.md
-- [[templates/ticket.template]]: writing a local task under .aep/efforts/<effort>/tickets/
+- [[templates/drive.template]]: writing or repairing a project's drive page, the recipe agents follow to run the real app and capture evidence
+- [[templates/heartbeat.template]]: setting a heartbeat's timer, or saying what a beat also does in this project, for every project, or for one vision or effort
+- [[templates/issue.template]]: writing the body of an issue: a roadmap item, a vision's parent issue, or the issue an effort opens for
+- [[templates/product.template]]: writing the product's own vision, the optional page above the milestone visions
+- [[templates/pull-request.template]]: writing or finalising the body of an effort's pull request or merge request
+- [[templates/reference.template]]: recording how a tool behaves, pinned to the version it was verified on
+- [[templates/rule.template]]: adding something that must always be done in this repository
+- [[templates/service.template]]: writing the manual of an outside service this project calls: how to use it, what it costs and the limit the human set
+- [[templates/spec.template]]: writing an effort's spec.md
+- [[templates/vision.template]]: writing a vision file for /aep:vision
 
 ## Rules
 
@@ -70,11 +81,11 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 - [[rules/interface]]: a surface is being placed, built, or restyled — a screen, a block, a list row, a form, or a cell
 - [[rules/migrations]]: adding or changing a workspace migration or an organization's change of format
 - [[rules/module-layout]]: adding a module, a file, or a directory under src/ or tauri/src/, including throwaway prototype code
-- [[rules/staging]]: an effort's `## Needs you` holds a check the owner makes by looking at the interface, or an effort holding one is handed over
+- [[rules/staging]]: an effort's `# Needs you` holds a check the owner makes by looking at the interface, or an effort holding one is handed over
 - [[rules/testing]]: writing or changing a test, or deciding what a change must be tested at
-- [[rules/tracker]]: creating, reading, claiming, or labelling a ticket, or deciding whether work is a ticket at all
-- [[rules/version-control]]: branching, committing, opening a pull request, or landing work here
-- [[rules/workstation]]: about to create, edit or delete anything on disk, creating a worktree, or writing a brief for an agent that will
+- [[rules/tracker]]: reading, triaging or labelling an issue somebody opened, or resolving a bare #number
+- [[rules/version-control]]: committing, branching, opening an effort, or preparing work to land
+- [[rules/workstation]]: about to create or delete anything on disk, choosing where a build writes, or writing a brief for an agent that will
 
 ## Contexts
 
@@ -90,26 +101,21 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## References
 
-- [[references/cargo]]: running, building, or testing the Rust crate in apps/desktop/tauri/
-- [[references/changesets]]: a user-visible change needs a changelog entry before it lands
-- [[references/drizzle-kit]]: the database schema changed and a migration has to be generated
-- [[references/eslint]]: linting, or a CI lint failure has to be reproduced locally
-- [[references/git]]: inspecting history, diffing, or recovering where a concept moved
-- [[references/github]]: working with issues, pull requests, or CI runs on GitHub
-- [[references/graphite]]: branching, committing, or restacking — gt replaces git commit here
-- [[references/node-test]]: running or writing the TypeScript test suite
-- [[references/node]]: running this repository on Node — its pinned version, its scripts, or its built-in test runner
-- [[references/pnpm]]: installing dependencies or running any repository script
-- [[references/prettier]]: formatting, or a CI formatting failure has to be reproduced locally
-- [[references/shadcn-svelte]]: adding or regenerating a design primitive
-- [[references/stage]]: launching staging, writing a staged state, or photographing one
-- [[references/svelte]]: building or running this Svelte or SvelteKit application
-- [[references/tauri]]: building, running, or configuring the desktop shell
-- [[references/turborepo]]: running a task across this monorepo's packages, or explaining why one was skipped
-- [[references/turso]]: provisioning a workspace database, minting a token to sync with one, or reading what the desktop does to Turso
-- [[references/typescript]]: type-checking this repository, or reading what its compiler is actually configured to enforce
-- [[references/vite]]: building or serving this repository with Vite
-- [[references/vitest]]: running or writing a component test
+- [[references/cargo]] (cargo 1.100.1): running, building, or testing the Rust crate in apps/desktop/tauri/
+- [[references/changesets]] (@changesets/cli 3.0.1): a user-visible change needs a changelog entry before it lands
+- [[references/drizzle-kit]] (drizzle-kit 0.31.10): the database schema changed and a migration has to be generated
+- [[references/eslint]] (eslint 10.9.0): linting, or a CI lint failure has to be reproduced locally
+- [[references/github]] (gh 2.106.1): reading or writing this repository's issues, pull requests, labels, checks or rules on GitHub
+- [[references/graphite]] (gt 1.8.6): stacking one effort on another, or repairing a stack, with gt
+- [[references/node-test]] (node 24): running or writing the TypeScript test suite
+- [[references/pnpm]] (pnpm 12.4.1): installing dependencies or running any repository script
+- [[references/prettier]] (prettier 3.9.6): formatting, or a CI formatting failure has to be reproduced locally
+- [[references/shadcn-svelte]] (shadcn-svelte 1.7.0): adding or regenerating a design primitive
+- [[references/stage]] (vite 8.2, sql.js 1.14): launching staging, writing a staged state, or photographing one
+- [[references/tauri]] (tauri 2.11.5, @tauri-apps/cli 2.11.4): building, running, or configuring the desktop shell
+- [[references/turborepo]] (turbo 2.10.11): running a task across this monorepo's packages, or explaining why one was skipped
+- [[references/turso]] (turso 0.8.0-pre.7): provisioning a workspace database, minting a token to sync with one, or reading what the desktop does to Turso
+- [[references/vitest]] (vitest 5.0.1): running or writing a component test
 
 ## Efforts
 

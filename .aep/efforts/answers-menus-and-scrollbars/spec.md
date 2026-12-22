@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: Answers menus and scrollbars
 ---
 
-# feat(design): the interface overhaul's third pass of feedback
+# Outcome
 
-## Problem
+The startup screen shows what is happening: it asks while it is asking, and the answer it
+was given stays on screen until the application is up. Every scroll container in the
+application scrolls the same way. A record's actions are reachable from its card without
+opening it, and clicking a card still opens it.
+
+# Context
+
+*feat(design): the interface overhaul's third pass of feedback*
 
 The overhaul was used again. Three things are wrong and one is missing.
 
@@ -35,14 +43,7 @@ directory means opening the record, acting, and coming back — and the director
 reader is when they decide. The cards have no room for a row of controls, which is why they
 have none.
 
-## Goal
-
-The startup screen shows what is happening: it asks while it is asking, and the answer it
-was given stays on screen until the application is up. Every scroll container in the
-application scrolls the same way. A record's actions are reachable from its card without
-opening it, and clicking a card still opens it.
-
-## Constraints
+# Constraints
 
 - **A row opens its record and does nothing else**
   ([[rules/interface]], under *Row activation*). The card's
@@ -60,6 +61,42 @@ opening it, and clicking a card still opens it.
   is broken.
 - **No touch input, and width is not input modality.** A card menu is a desktop gesture and
   is not gated on window size.
+
+# Checks
+
+- Choosing *open local workspace* leaves the link control reading *link*, and the control
+  that was pressed is the one that reports work.
+- Answering a conflict at startup shows the panel with its spinner until the application
+  appears, and the entry card is not shown in between.
+- Deferring a conflict at startup behaves the same way.
+- A conflict the remote refuses is still presented, and can be answered again.
+- Answering a conflict from settings still toasts and refreshes what it always did.
+- The command palette scrolls with the application's scrollbar, in both directions.
+- Every other scroll container is unchanged to look at, and no surface applies a scrollbar
+  class.
+- Right-clicking a card in the complexes, contracts or tenants directory opens a menu of that
+  record's actions; the webview's own menu does not appear.
+- Clicking a card still opens the record, in both directions.
+- A card's menu is reachable from the keyboard on a focused card.
+- Editing from a card opens the same form the record's page opens, on that record.
+- Deleting from a card asks the shared confirmation, names the record, names what blocks it
+  where something does, and offers nothing destructive where something does.
+- A contract card offers duplicate, and terminate or restore exactly where the contract's own
+  page offers them; a tenant or complex card offers no duplicate.
+- Every action a card offers is also on the record's own page.
+
+# Out of scope
+
+- **The dashboard's queue rows and the nested unit and payment tables.** Cards in the three
+  directories only. The tables already carry a row menu of their own.
+- **The record surfaces' own action controls.** Unchanged, including the decision that they
+  are buttons.
+- **The settings screen's link and sync labels.** Already bound to their operations.
+- **The list's query cost.** The standing research finding contradicting ADR 0008 — a
+  contract search that filters in TypeScript, and an unbounded tenant read — is untouched
+  here and still waiting on somebody.
+
+# Decisions
 
 ## Architecture
 
@@ -145,29 +182,6 @@ where it already goes; a shared list would have to carry both presentations, and
 means touching five record surfaces this feedback is not about. The predicates that decide
 *whether* an action is offered are already shared, which is the half that can disagree.
 
-## Acceptance criteria
-
-- Choosing *open local workspace* leaves the link control reading *link*, and the control
-  that was pressed is the one that reports work.
-- Answering a conflict at startup shows the panel with its spinner until the application
-  appears, and the entry card is not shown in between.
-- Deferring a conflict at startup behaves the same way.
-- A conflict the remote refuses is still presented, and can be answered again.
-- Answering a conflict from settings still toasts and refreshes what it always did.
-- The command palette scrolls with the application's scrollbar, in both directions.
-- Every other scroll container is unchanged to look at, and no surface applies a scrollbar
-  class.
-- Right-clicking a card in the complexes, contracts or tenants directory opens a menu of that
-  record's actions; the webview's own menu does not appear.
-- Clicking a card still opens the record, in both directions.
-- A card's menu is reachable from the keyboard on a focused card.
-- Editing from a card opens the same form the record's page opens, on that record.
-- Deleting from a card asks the shared confirmation, names the record, names what blocks it
-  where something does, and offers nothing destructive where something does.
-- A contract card offers duplicate, and terminate or restore exactly where the contract's own
-  page offers them; a tenant or complex card offers no duplicate.
-- Every action a card offers is also on the record's own page.
-
 ## Risks
 
 - **A continuation that throws leaves the question up.** The remote has acted, so the
@@ -181,17 +195,6 @@ means touching five record surfaces this feedback is not about. The predicates t
   standing finding on this list's query cost is unrelated to it and is not made worse.
 - **A card that is both a link and a trigger swallowing a click.** The trigger binds the
   context gesture and a long press; a mouse click is untouched. Checked by clicking.
-
-## Out of scope
-
-- **The dashboard's queue rows and the nested unit and payment tables.** Cards in the three
-  directories only. The tables already carry a row menu of their own.
-- **The record surfaces' own action controls.** Unchanged, including the decision that they
-  are buttons.
-- **The settings screen's link and sync labels.** Already bound to their operations.
-- **The list's query cost.** The standing research finding contradicting ADR 0008 — a
-  contract search that filters in TypeScript, and an unbounded tenant read — is untouched
-  here and still waiting on somebody.
 
 ## Ticket set
 

@@ -1,16 +1,34 @@
 ---
 status: implemented
+title: A contract keeps its units on transfer
 ---
+
+# Outcome
+
+A workspace exported from one machine imports into another with its assignments intact, and the
+round-trip test seeds an assignment so this cannot go quiet again.
+
+## Scope
+
+The unit lookup in `workspace.importWhole`, and the round-trip fixture that failed to exercise
+it.
+
+## Requirements
+
+1. An import resolves a contract's unit references under the same rule the planning pass
+   resolves them under, so a file carrying assignments is written rather than refused.
+2. The round-trip fixture seeds a contract that actually holds a unit, so the assignment path is
+   exercised by the test that claims to cover it.
+
+# Context
+
+*fix(workspace): a contract keeps its units through a transfer*
 
 **The map is [#624](https://github.com/saud-alnasser/rentable/issues/624)**, and its sub-issue
 list — not this file — carries live ticket state. The one build ticket cut under it is
 [#562](https://github.com/saud-alnasser/rentable/issues/562), reshaped from the report that
 found the defect. This repository is branch-bound, so tickets are GitHub issues rather than
 files beside this spec ([[rules/tracker]]).
-
-# fix(workspace): a contract keeps its units through a transfer
-
-## Problem
 
 A workspace whose contracts hold units cannot be handed over. `workspace.importWhole` refuses
 the whole file the moment any contract names one, so the operator on the second machine gets
@@ -40,33 +58,7 @@ left the gap visible.
 *Reported as [#562](https://github.com/saud-alnasser/rentable/issues/562), found while
 reviewing #561 and reproduced by a second reader. Pre-existing: #561 is what made it visible.*
 
-## Goal
-
-A workspace exported from one machine imports into another with its assignments intact, and the
-round-trip test seeds an assignment so this cannot go quiet again.
-
-## Scope
-
-The unit lookup in `workspace.importWhole`, and the round-trip fixture that failed to exercise
-it.
-
-## Requirements
-
-1. An import resolves a contract's unit references under the same rule the planning pass
-   resolves them under, so a file carrying assignments is written rather than refused.
-2. The round-trip fixture seeds a contract that actually holds a unit, so the assignment path is
-   exercised by the test that claims to cover it.
-
-## Acceptance Criteria
-
-1. Importing a workspace file whose contract names `Al Nakheel / A1` writes the assignment row,
-   and `workspace.get` on the target reads that contract back holding that unit. *(R1)*
-2. The round-trip fixture assigns its units through `contract.units.set`, and the round-trip
-   assertion compares a non-empty `units` array on both sides. *(R2)*
-3. A unit reference the workspace cannot answer for is still refused exactly as before, naming
-   the reference as a person wrote it. *(R1)*
-
-## Constraints
+# Constraints
 
 - **The planning pass decides what a reference means; the router only turns names into
   identities.** `workspace.ts`'s header says so, and the router's says so. The fix therefore
@@ -85,7 +77,16 @@ it.
   certified for two efforts, so the fixture change is made first and seen to fail
   ([[skills/tdd]]).
 
-## Out of Scope
+# Checks
+
+1. Importing a workspace file whose contract names `Al Nakheel / A1` writes the assignment row,
+   and `workspace.get` on the target reads that contract back holding that unit. *(R1)*
+2. The round-trip fixture assigns its units through `contract.units.set`, and the round-trip
+   assertion compares a non-empty `units` array on both sides. *(R2)*
+3. A unit reference the workspace cannot answer for is still refused exactly as before, naming
+   the reference as a person wrote it. *(R1)*
+
+# Out of scope
 
 - **Reshaping `resolve` into something that cannot be miscalled.** A signature carrying the
   identity values rather than a display name would make this class of mismatch unrepresentable,
@@ -95,6 +96,8 @@ it.
 - **Duplicate and collision handling on re-import.** An import into a workspace that already
   holds the contract is the planning pass's, and it is unaffected.
 - **The status a unit carries after an import.** Derived by reconciliation, and already correct.
+
+# Decisions
 
 ## Risks
 
