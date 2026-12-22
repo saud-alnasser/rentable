@@ -265,17 +265,17 @@ silently.*
 
 `prototype/stage/` runs the real interface on mock data with no shell behind it, for the owner
 to look at an effort's on-screen checks ([[rules/staging]], [[references/stage]]). Its machinery
-is committed; the states an effort writes for it are not, and live in that effort's `_stage`
+is committed; the states an effort writes for it are not, and live in that effort's own
 worktree. It reaches into every feature as a test does, so the layers test leaves it out as it
 leaves `tests/` out, and nothing in it is resolved outside `vite dev --mode stage`.
 
 ### It cannot live under a gitignored protocol directory
 
 Vite serves nothing from outside the project's source tree, so importing a component from
-`.aep/position/` — or anywhere else outside `src/` — fails at transform time:
+`.aep/` — or anywhere else outside `src/` — fails at transform time:
 
 ```
-Failed to load url .../position/prototypes/<name>.svelte ... Does the file exist?
+Failed to load url .../prototypes/<name>.svelte ... Does the file exist?
 ```
 
 *Why: the file exists and the error still says it does not, so the failure reads as a
