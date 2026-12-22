@@ -98,8 +98,9 @@ jobs:
           # The workflows are here because a change to this file has to be proved on the
           # path it is changing, and the manifests because the Rust build reaches through
           # them for the tauri CLI. `turbo.json` joins them for the same reason: it decides
-          # which tasks run at all.
-          if printf '%s\n' "$files" | grep -qE '^(apps/desktop/tauri/|apps/desktop/package\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/)'; then
+          # which tasks run at all. The migrations are here because `build.rs`
+          # compiles them into the binary.
+          if printf '%s\n' "$files" | grep -qE '^(apps/desktop/tauri/|packages/workspace-migrations/|apps/desktop/package\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/)'; then
             echo 'rust=true' >> "$GITHUB_OUTPUT"
           else
             echo 'rust=false' >> "$GITHUB_OUTPUT"
@@ -170,21 +171,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ${{ env.APT_PACKAGES }}
 
-      # A generated index is never hand-edited, and this is what enforces it: the
-      # regeneration overwrites every index, so anything git still reports afterwards —
-      # a stale index, a hand edit, a drifted generator — fails the run, named. Needs
-      # node and nothing from pnpm, so it sits before the install.
-      - name: '🗺️ verify generated indexes'
+      # The repository's own pages, rules and finished efforts: links that resolve, an
+      # index that matches the files, and no file edited that a script writes. Needs node
+      # and nothing from pnpm, so it sits before the install.
+      - name: '🗺️ check the .aep/ pages'
         if: steps.memo.outputs.cache-hit != 'true'
-        run: |
-          node .aep/scripts/index.mjs > /dev/null
-          stale=$(git status --porcelain -- .aep/index.md | cut -c4-)
-          if [ -n "$stale" ]; then
-            echo 'stale generated index — regenerate with: node .aep/scripts/index.mjs' >&2
-            printf '%s\n' "$stale"
-            exit 1
-          fi
-          node .aep/scripts/validate.mjs --quiet
+        run: node .aep/scripts/aep.mjs check
 
       - name: '📦 install pnpm packages'
         if: steps.memo.outputs.cache-hit != 'true'

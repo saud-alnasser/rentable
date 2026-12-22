@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: Drive command surface cutover
 ---
 
-# refactor: coarse Drive command surface, credentials withdrawn, TypeScript client deleted
+# Outcome
 
-## Problem
+Every Drive request is issued by Rust, behind a small surface of coarse operations that
+callers observe rather than sequence. No credential crosses the process boundary. The
+TypeScript client is gone.
+
+# Context
+
+*refactor: coarse Drive command surface, credentials withdrawn, TypeScript client deleted*
 
 The Google Drive client lives in the web layer. It sequences the protocol itself — resolve
 a folder, read a manifest, compare heads, upload, rewrite the index — across a single
@@ -23,13 +30,7 @@ reading the account identity and storage quota, repairing a manifest and guardin
 manifest write, and applying a retention decision to a folder. Until they exist in Rust,
 the module cannot be deleted without losing behaviour.
 
-## Goal
-
-Every Drive request is issued by Rust, behind a small surface of coarse operations that
-callers observe rather than sequence. No credential crosses the process boundary. The
-TypeScript client is gone.
-
-## Constraints
+# Constraints
 
 - **Credentials never cross the IPC boundary.** This is the constraint the domain is being
   reshaped around and the reason the relocation was chosen (ADR 0003).
@@ -41,6 +42,28 @@ TypeScript client is gone.
   consumer moves, which is what allows that.
 - **Backup is local, sync is remote, and both produce snapshots** — a change to snapshot
   shape touches both.
+
+# Checks
+
+- The Drive surface is approximately five coarse operations, each completing a flow.
+- No command returns the client secret to the web layer.
+- No command returns a refresh token to the web layer.
+- No Drive network code remains in TypeScript.
+- Linking, syncing, conflict resolution, and unlinking work end to end from the interface.
+- A manifest that has been overwritten by another client is rebuilt from the snapshots
+  present, and the user is not shown an error for it.
+- An account can be identified at link time without the web layer supplying its details.
+- A workspace folder's snapshots and superseded manifests are pruned by Rust.
+
+# Out of scope
+
+- Changing what a snapshot is, how retention is decided, or the local backup path.
+- The remaining module-layout divergences under the restructure programme, including the
+  parsing-beside-transport question raised separately.
+- Making concurrent writes safe by prevention — ADR 0005 settles that this is not attempted.
+- Any change to the OAuth flow itself, which already relocated.
+
+# Decisions
 
 ## Architecture
 
@@ -96,18 +119,6 @@ that exists only to be removed reliably outlives the ticket that promised to rem
 
 **Rejected: a remote lease** to make concurrent writes safe — see ADR 0005.
 
-## Acceptance criteria
-
-- The Drive surface is approximately five coarse operations, each completing a flow.
-- No command returns the client secret to the web layer.
-- No command returns a refresh token to the web layer.
-- No Drive network code remains in TypeScript.
-- Linking, syncing, conflict resolution, and unlinking work end to end from the interface.
-- A manifest that has been overwritten by another client is rebuilt from the snapshots
-  present, and the user is not shown an error for it.
-- An account can be identified at link time without the web layer supplying its details.
-- A workspace folder's snapshots and superseded manifests are pruned by Rust.
-
 ## Risks
 
 - **The rebuild path becomes load-bearing** and was previously an emergency path. Detected
@@ -122,14 +133,6 @@ that exists only to be removed reliably outlives the ticket that promised to rem
   the manifest ticket before any caller exists.
 - **The stack is long and this work sits on top of it.** A rejected review low in the stack
   invalidates everything above. Mitigated only by the branches being small and independent.
-
-## Out of scope
-
-- Changing what a snapshot is, how retention is decided, or the local backup path.
-- The remaining module-layout divergences under the restructure programme, including the
-  parsing-beside-transport question raised separately.
-- Making concurrent writes safe by prevention — ADR 0005 settles that this is not attempted.
-- Any change to the OAuth flow itself, which already relocated.
 
 ## Ticket set (proposed — not yet created)
 

@@ -1,11 +1,13 @@
 ---
 use-when: "installing dependencies or running any repository script"
+version: pnpm 12.4.1
+source: the code and configuration, read on 2026-12-22
 ---
 
 # pnpm
 
 The package manager and the entry point for every script in this repository. `engine-strict`
-is on and the engines are pinned — **pnpm 11+ on Node 24**. npm and yarn will refuse or
+is on and the engines are pinned — **pnpm 12 on Node 24** (`packageManager` pins 12.4.1). npm and yarn will refuse or
 produce a lockfile CI rejects.
 
 Docs: <https://pnpm.io/cli/add>. Fetch when a command needs a flag not listed here — overrides,
@@ -25,12 +27,6 @@ root holds the product's name, and every package under it is named within that s
 | `@rentable/design` | `packages/design/` | the interface every rentable client is drawn from |
 | `@rentable/testing` | `packages/testing/` | the test scaffolding the application and the design package share |
 
-*There was one until 2026-08-18, when #549 cut the second. This paragraph said "three packages"
-and named the first three until 2026-08-23, by which point there were five — the count is the
-part of it that goes stale, which is why it is a table now. The control plane, `apps/control-plane/`,
-retired on 2026-09-12 and its two Turso modules became `packages/turso-platform/`, which effort 840
-removed on 2026-09-28 because nothing imported it.*
-
 **`pnpm install` reports six workspace projects, not five.** The root counts as one. A read that
 expects the package count to match is off by one and always will be.
 
@@ -42,17 +38,14 @@ goes through is not arbitrary:
 | `build:web`, `test`, `test:rust` | `turbo run <task>`, against `turbo.json` | per package, cacheable, and what CI spends its time on |
 | `build` | `pnpm --filter "./apps/*" build` | it bundles the desktop's installers. Nothing about it is cacheable by turbo, whose `outputs` describe `build/**` and not `tauri/target/**` |
 | `check`, `lint`, `format` | plain root scripts | they cover *every file in the repository*, the root's own configuration included, which a per-package task cannot see |
-| `dev` | `pnpm --parallel --filter "./apps/*" dev` | it runs every application under `apps/`, which is one since the control plane retired; `--parallel` is what let two long-running tasks share a terminal |
+| `dev` | `pnpm --parallel --filter "./apps/*" dev` | it runs every application under `apps/`, which is one today |
 | `dev:desktop`, `dev:web`, `tauri`, `prototype`, `db:*:desktop`, `i18n` | `pnpm --filter ./apps/desktop <script>` | interactive or long-running, so there is nothing to cache; arguments are forwarded unchanged |
 
 **Filter by workspace path, never by package name** — `--filter ./apps/desktop`, in both tools.
 Naming the package couples every root script to a name that can be renamed out from under it.
 
 **Root `check` names no package at all**: it is `pnpm -r --if-present check && prettier --check .`,
-which runs every package's own `check` and then the formatter over the whole tree. *Changed
-2026-08-18 by #549, and the reason is the failure it prevents rather than tidiness — the script
-filtered `./apps/desktop` alone, so the second package's typecheck would not have run in CI
-while the step reading `pnpm check` said it had.* `-r` excludes the root, `--if-present` is what
+which runs every package's own `check` and then the formatter over the whole tree. `-r` excludes the root, `--if-present` is what
 lets a package have no `check`, and neither names anything that can be renamed. `lint` needed no
 such change: root `lint` is `prettier --check . && eslint .`, both of which walk the whole tree
 already.
@@ -65,12 +58,8 @@ spells out which one it means and never leaves it implied:
 pnpm db:migrate:desktop                         # the workspace schema, into DATABASE_URL
 ```
 
-**Naming the application is not decoration.** A bare `db:migrate` meant the desktop's workspace
-schema and the control plane's answered to a different prefix, which is two databases behind one
-verb and the kind of thing that is only noticed after the wrong one has been migrated. *Renamed
-2026-08-20: `control-plane:db:migrate` was `db:migrate:control-plane`, and `db:migrate` alone is
-gone rather than resolved. The control plane's scripts went with it on 2026-09-12; the desktop's
-keep their suffix, because the name records which database a verb means.*
+**Naming the application is not decoration.** With two applications, a bare `db:migrate` is two
+databases behind one verb, noticed only after the wrong one has been migrated.
 
 **An operation only one package can perform stays in that package.** A root alias for a script
 with nothing to be symmetrical with is a second name for one thing, and the root is where the
@@ -87,6 +76,10 @@ turbo walk the filesystem instead of git**, so the negations for `tauri/target`,
 the SQLite files are what keep 69,000 machine-written paths out of the hash — without them the
 task can never cache. Adding a task with narrowed `inputs` means checking the same thing: that
 it still *misses* when the code it covers changes.
+
+**In a worktree too deep for Windows**, `pnpm check`, `pnpm i18n` and `db:generate` fail on path
+length (seen 2026-10-09, effort 861). Run the tool itself from the package: `svelte-check`,
+`typesafe-i18n --no-watch`, `drizzle-kit generate`.
 
 ## Install dependencies
 
@@ -153,10 +146,8 @@ pnpm stage:open                   # the interface on mock data in the desktop wi
 pnpm stage:shots 861.             # those staged states, photographed in both languages and appearances
 ```
 
-**`pnpm dev` runs every application**, changed 2026-08-20 by #627. It used to be the vite-only
-script, which now answers to `dev:web`. The rename is what the sign-in wall forced: a `dev` that
-started the frontend alone started the half that cannot do anything. *It ran the control plane
-beside the desktop until the control plane retired on 2026-09-12.*
+**`pnpm dev` runs every application**; the vite-only script is `dev:web`. A `dev` that started the
+frontend alone would start the half that cannot do anything.
 
 `pnpm dev:web` gives you the frontend with no Rust side, so anything touching the database or a
 Tauri command will fail and the sign-in wall never clears. It is for UI work only.

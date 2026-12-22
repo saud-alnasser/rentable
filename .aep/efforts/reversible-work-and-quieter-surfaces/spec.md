@@ -1,10 +1,17 @@
 ---
 status: implemented
+title: Reversible work and quieter surfaces
 ---
 
-# feat(app): reversible work and reachable records
+# Outcome
 
-## Problem
+A mistake can be taken back for as long as the session lasts; any record can be found, copied,
+duplicated or exported from wherever the user is; the flows that produce records finish in one
+pass; and a mutation states what it is instead of repeating how it works.
+
+# Context
+
+*feat(app): reversible work and reachable records*
 
 **Nothing the user does to a record can be taken back.** A mistyped amount, a tenant deleted
 in the wrong row, a unit assigned to the wrong contract — each is final the moment it is
@@ -46,13 +53,7 @@ Four flows make the user do the application's bookkeeping:
   its own badges, timestamps and filename — in front of a user trying to start the
   application, who has been asked a yes-or-no question.
 
-## Goal
-
-A mistake can be taken back for as long as the session lasts; any record can be found, copied,
-duplicated or exported from wherever the user is; the flows that produce records finish in one
-pass; and a mutation states what it is instead of repeating how it works.
-
-## Constraints
+# Constraints
 
 - **Both locales are first class, and the floor is 640×480.** A two-pane transfer has no
   physical left, and cannot assume room for two panes.
@@ -70,6 +71,49 @@ pass; and a mutation states what it is instead of repeating how it works.
   regenerated (ADR 0007).
 - Lists load whole result sets ([[rules/data]], under *List reads*),
   which is what makes finding and exporting records cheap to build and is not revisited here.
+
+# Checks
+
+- Adding a data mutation means writing one declaration; nothing about its cache invalidation
+  or its undo entry is written by hand.
+- Creating, editing or deleting any record can be reversed with the keyboard, and reversed
+  again forward, with the record returning to the identity it had.
+- The same is true of assigning or removing a contract's units, and of terminating a contract.
+- The undo controls in the shell say what they would undo before they are used, and are
+  disabled when there is nothing to undo.
+- The shortcut does nothing while the caret is in a text field, where it performs the text
+  editor's own undo instead.
+- After the remote replaces the local workspace, nothing on the stack can be applied.
+- The palette finds a tenant, complex, unit, contract or payment by name and opens it.
+- A record's stated details can be put on the clipboard from the record's own surface.
+- A record can be duplicated into a pre-filled create form, with the fields that must be
+  unique left empty.
+- A directory exports exactly the rows it is showing, in the order it is showing them.
+- A complex and its units are created in one submission; refusing any part creates nothing,
+  including the complex.
+- Two units entered under one name in that submission are refused, naming the collision.
+- A contract's units are chosen and removed in one surface, committed once, and the surface is
+  usable at 640×480 and in Arabic.
+- Opening a record from any screen and pressing back returns to that screen; opening one
+  directly and pressing back reaches its directory.
+- The delete confirmation names the record and, where something blocks the deletion, says what
+  and offers no destructive control.
+- The startup conflict surface presents the question and its answers without the comparison
+  table; the detail behind it is reachable without leaving the surface.
+- The workspace section states no figure twice.
+
+# Out of scope
+
+- Soft deletes, a restore view, or any recovery that outlives the session.
+- Undo of workspace operations — linking, unlinking, restoring a snapshot, changing settings.
+- Narrowing cache invalidation to the declared touch-set.
+- Splitting the routers.
+- Multi-select and bulk actions on directories.
+- The landing screen, which ADR 0025 reopened and which is still an open question.
+- Assigning units while creating a contract.
+- Pagination, or any change to how lists load.
+
+# Decisions
 
 ## Architecture
 
@@ -207,36 +251,6 @@ Rejected on the way:
 - **Multi-select and bulk actions.** Powerful, and not small: it changes what a row is, which
   ADR 0025 settled recently.
 
-## Acceptance criteria
-
-- Adding a data mutation means writing one declaration; nothing about its cache invalidation
-  or its undo entry is written by hand.
-- Creating, editing or deleting any record can be reversed with the keyboard, and reversed
-  again forward, with the record returning to the identity it had.
-- The same is true of assigning or removing a contract's units, and of terminating a contract.
-- The undo controls in the shell say what they would undo before they are used, and are
-  disabled when there is nothing to undo.
-- The shortcut does nothing while the caret is in a text field, where it performs the text
-  editor's own undo instead.
-- After the remote replaces the local workspace, nothing on the stack can be applied.
-- The palette finds a tenant, complex, unit, contract or payment by name and opens it.
-- A record's stated details can be put on the clipboard from the record's own surface.
-- A record can be duplicated into a pre-filled create form, with the fields that must be
-  unique left empty.
-- A directory exports exactly the rows it is showing, in the order it is showing them.
-- A complex and its units are created in one submission; refusing any part creates nothing,
-  including the complex.
-- Two units entered under one name in that submission are refused, naming the collision.
-- A contract's units are chosen and removed in one surface, committed once, and the surface is
-  usable at 640×480 and in Arabic.
-- Opening a record from any screen and pressing back returns to that screen; opening one
-  directly and pressing back reaches its directory.
-- The delete confirmation names the record and, where something blocks the deletion, says what
-  and offers no destructive control.
-- The startup conflict surface presents the question and its answers without the comparison
-  table; the detail behind it is reachable without leaving the surface.
-- The workspace section states no figure twice.
-
 ## Risks
 
 - **An inverse applied to a workspace that moved.** The failure is silent corruption rather
@@ -258,17 +272,6 @@ Rejected on the way:
   the user never chose to see. Written from what the list renders.
 - **Coverage is by convention.** A mutation added later with no declaration is silently
   outside undo; nothing fails. Accepted, as ADR 0026 and ADR 0028 record.
-
-## Out of scope
-
-- Soft deletes, a restore view, or any recovery that outlives the session.
-- Undo of workspace operations — linking, unlinking, restoring a snapshot, changing settings.
-- Narrowing cache invalidation to the declared touch-set.
-- Splitting the routers.
-- Multi-select and bulk actions on directories.
-- The landing screen, which ADR 0025 reopened and which is still an open question.
-- Assigning units while creating a contract.
-- Pagination, or any change to how lists load.
 
 ## Tickets
 

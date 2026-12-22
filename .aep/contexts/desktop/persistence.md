@@ -14,7 +14,7 @@ engine lives in Rust, and the two meet at Tauri's IPC boundary. **The migration 
 Rust and applies over the wire**: a workspace's schema is applied to its database on the
 organization's account by whichever member creates or opens it, through the database's own
 pipeline endpoint (`tauri/src/organization/lease/apply.rs`), and arrives on every other machine as
-replicated pages. *It was the control plane's, at the token mint, until 2026-09-12.*
+replicated pages.
 
 ## Language
 
@@ -37,8 +37,7 @@ gets replaced.
 **The TypeScript suite will not catch either.** `memory.ts` applies migrations with
 `better-sqlite3.exec` over the raw file text, which is a third way of applying them and answers
 for no other; the desktop's `workspace_live` test applies them through the Rust runner on the
-account. *A TypeScript runner's test in `packages/turso-platform` ran them against a real libSQL
-file until effort 840 removed that package, imported by nothing.*
+account.
 
 **Step**:
 One move a database makes, numbered by the version it brings the data to, which is the numbering
@@ -123,7 +122,7 @@ the asymmetric cases below.
 **Persisted record**:
 A small JSON file the engine keeps beside the databases rather than in one: `settings.json`, and
 `remote-sync.json`, which holds every organization this machine knows. Read and written through
-`Persisted` (`tauri/src/persisted.rs`).
+`Persisted` (`apps/desktop/tauri/src/persisted.rs`).
 _Avoid_: a store, which here is the organization's replica
 
 **Only Rust tests reach the Rust half.** The TypeScript harness executes under Node, so a
@@ -146,8 +145,7 @@ router test can pass over a conversion that is broken in the running application
   and never runs them against the app's database; `tauri/migrations/` is a build-time mirror
   `build.rs` counts to produce `WORKSPACE_SCHEMA_VERSION` and embeds for the runner. **A build is
   refused a workspace only below its read floor**, and read-only below its write floor, never
-  merely for being older than its level. *It said a build older than a workspace's recorded version
-  refused to open it until effort 857, when the version stopped being the verdict.*
+  merely for being older than its level.
 - **The verdict is judged at every way in, after a pull, and held on the engine.** A workspace is
   judged from the organization's record of it before its replica is named (`lease::refuse_newer`),
   and again from its own record once its replica has pulled (`organization/workspace/open.rs`,

@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: The landing screen, figures first
 ---
 
-# feat(dashboard): the landing screen is figures over sections
+# Outcome
 
-## Problem
+The landing screen is a band of routed figures over sections of records, and a stated admission
+test governs what may join it. A contract's attention rank becomes a fact about the contract
+rather than a fact about the dashboard, so the contracts list can be filtered by it and the
+dashboard becomes a view.
+
+# Context
+
+*feat(dashboard): the landing screen is figures over sections*
 
 The landing screen is one long grouped queue over a strip of two figures written as text. Its
 shape was never decided — the discussion that parked it
@@ -31,14 +39,7 @@ unread, and the discipline that kept them out — *only what the queue cannot sa
 exists only while there is a queue. No replacement test was ever chosen, so the failure mode has
 nothing standing against it.
 
-## Goal
-
-The landing screen is a band of routed figures over sections of records, and a stated admission
-test governs what may join it. A contract's attention rank becomes a fact about the contract
-rather than a fact about the dashboard, so the contracts list can be filtered by it and the
-dashboard becomes a view.
-
-## Constraints
+# Constraints
 
 - **The shape is decided and is not re-opened.** It was chosen at the running window. What this
   spec plans is how to build it properly, not whether to.
@@ -52,6 +53,39 @@ dashboard becomes a view.
   morning* and empties; the contracts list answers *what is the state of every contract* and never
   does. Nothing here may collapse the two into one surface twice.
 - **A row opens its record and does nothing else** ([[rules/interface]], under *Row activation*).
+
+# Checks
+
+- The landing screen shows three routed figures over one section per rank, and no long queue.
+- Every figure in the band opens the page holding its detail; collection and occupancy are rings
+  carrying their own percentage.
+- A section states its rank, its count, and its total where the rank owes money, and shows at
+  most four rows.
+- `see all` on a rank opens the contracts list filtered to that rank, and the count it states
+  matches what lands there.
+- The landing screen has no search input, and the contracts list can be filtered by rank.
+- `api.contract.dashboard` returns at most four entries per rank; the response size does not grow
+  with the number of contracts needing action.
+- The whole screen scrolls as one region, the figure band stays visible while the sections are
+  worked, and the last card has room beneath it.
+- A rank holding nothing shows no section; a screen with no work shows the empty state.
+- Every string on the screen comes from the locale files, and the screen reads correctly in
+  Arabic, right to left.
+- The rank rules keep their existing tests, passing unchanged, from their new home.
+- No file under `src/lib/dashboard/component/prototype/` remains, and `src/routes/+page.svelte`
+  carries no switcher.
+
+# Out of scope
+
+- **The three ranks, their rules, and their ordering.** They move; they do not change.
+- **Narrowing the dashboard router's database read.** It stays linear in contracts, as ADR 0014
+  accepted. Only the response narrows.
+- **The contracts list's own presentation.** It gains a filter and nothing else.
+- **`interface-performance-baseline`'s waiting state.** It declares it falsifies ADR 0008, which
+  is itself already superseded by 0009, so it is waiting against retired knowledge. Raised, not
+  resolved — settling it is its own decision and guessing would retire a finding nobody acted on.
+
+# Decisions
 
 ## Architecture
 
@@ -120,27 +154,6 @@ new filter capability. Rejected because the screen grows back into the long scro
 new shape replaced, and the collapsible-groups question the prototype closed by removal reopens
 with it.
 
-## Acceptance criteria
-
-- The landing screen shows three routed figures over one section per rank, and no long queue.
-- Every figure in the band opens the page holding its detail; collection and occupancy are rings
-  carrying their own percentage.
-- A section states its rank, its count, and its total where the rank owes money, and shows at
-  most four rows.
-- `see all` on a rank opens the contracts list filtered to that rank, and the count it states
-  matches what lands there.
-- The landing screen has no search input, and the contracts list can be filtered by rank.
-- `api.contract.dashboard` returns at most four entries per rank; the response size does not grow
-  with the number of contracts needing action.
-- The whole screen scrolls as one region, the figure band stays visible while the sections are
-  worked, and the last card has room beneath it.
-- A rank holding nothing shows no section; a screen with no work shows the empty state.
-- Every string on the screen comes from the locale files, and the screen reads correctly in
-  Arabic, right to left.
-- The rank rules keep their existing tests, passing unchanged, from their new home.
-- No file under `src/lib/dashboard/component/prototype/` remains, and `src/routes/+page.svelte`
-  carries no switcher.
-
 ## Risks
 
 - **Arabic.** The band's sticky bleed margins and the three-across grid are unseen in RTL, and
@@ -158,16 +171,6 @@ with it.
   Cheap to change, and stated in one place.
 - **The sticky band on a short window.** It pins correctly; whether it eats too much of a 640×480
   window is unobserved, as that size has been through every prototype in this repository.
-
-## Out of scope
-
-- **The three ranks, their rules, and their ordering.** They move; they do not change.
-- **Narrowing the dashboard router's database read.** It stays linear in contracts, as ADR 0014
-  accepted. Only the response narrows.
-- **The contracts list's own presentation.** It gains a filter and nothing else.
-- **`interface-performance-baseline`'s waiting state.** It declares it falsifies ADR 0008, which
-  is itself already superseded by 0009, so it is waiting against retired knowledge. Raised, not
-  resolved — settling it is its own decision and guessing would retire a finding nobody acted on.
 
 ## Decisions this run records
 

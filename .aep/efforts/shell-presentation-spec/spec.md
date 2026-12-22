@@ -1,10 +1,16 @@
 ---
 status: implemented
+title: Shell presentation spec
 ---
 
-# feat(layout): the shell presents deliberately at every supported window width
+# Outcome
 
-## Problem
+From the window floor upward, every change the shell makes to its own shape is one somebody
+chose, stated once, and checkable at the width where it happens.
+
+# Context
+
+*feat(layout): the shell presents deliberately at every supported window width*
 
 The window floor is 640×480 and the shell changes shape at 768. Across the lower third of
 the supported range the application presents differently, and none of it was decided — it
@@ -43,12 +49,7 @@ breakpoint and narrowed back, returns already open, without the user asking.
 sized below 640, so every one of these behaviours exists for viewports the application is
 incapable of reaching. They are inherited assumptions, not decisions.
 
-## Goal
-
-From the window floor upward, every change the shell makes to its own shape is one somebody
-chose, stated once, and checkable at the width where it happens.
-
-## Constraints
+# Constraints
 
 - **The supported window range starts at 640×480 and this work does not move it.** It is
   pinned in the desktop configuration and was verified by hand in both locales; changing it
@@ -62,6 +63,42 @@ chose, stated once, and checkable at the width where it happens.
   edge is not something the user aimed at, which is the standing rule for motion.
 - **There is no server rendering**, so a value read from the rendered document at startup is
   always available.
+
+# Checks
+
+- At any window width from the floor upward, in both locales, the content area presents with
+  the inset treatment the shell asks for — margin, rounded corners and ring — with no width
+  at which it flattens to the window edge.
+- At every width there is a visible, reachable way to open navigation, and no width at which
+  navigation is absent altogether.
+- Opening the navigation drawer at a narrow width, widening the window past the breakpoint
+  and narrowing it back leaves the drawer closed.
+- Widening past the breakpoint with the drawer open, and narrowing back, leaves the rail in
+  the state it was in before — expanded or collapsed — rather than adopting the drawer's.
+- No style in the sidebar family varies with window width except the navigation's own
+  presentation and the content surface's inset — in particular nothing changes hit-area size
+  or hover-reveal behaviour on width alone. **This one is checkable by inspection rather than
+  on screen**: the two components carrying those affordances are exported by the family and
+  rendered nowhere in the application, so the correction is preventive and has no observable
+  symptom to point at. Said plainly because a criterion that reads as behavioural and cannot
+  be observed is worse than one that admits what it is.
+- The breakpoint appears as a literal number in exactly one place in the repository, and
+  changing that one number moves both the component swap and every width-gated style
+  together.
+- Nothing animates as a consequence of the window being resized across the breakpoint.
+
+# Out of scope
+
+- **The window floor.** Not moved, not re-argued.
+- **What the lists do with the width they are given** at the narrow end. This spec governs
+  the shell around them.
+- **The two open-state flags becoming one.** The crossing is made correct; collapsing the
+  rail's state and the drawer's into a single flag is a larger change to the primitive's
+  contract and has no observable outcome of its own.
+- **The settings, startup and error surfaces**, which have their own draft spec and their own
+  criterion for holding at the floor.
+
+# Decisions
 
 ## Architecture
 
@@ -142,29 +179,6 @@ crossing is where the leak stops existing.
   fix and it is a trap: the two statements stop agreeing and the navigation vanishes across
   the band. Recorded because it is what the next reader will try first.
 
-## Acceptance criteria
-
-- At any window width from the floor upward, in both locales, the content area presents with
-  the inset treatment the shell asks for — margin, rounded corners and ring — with no width
-  at which it flattens to the window edge.
-- At every width there is a visible, reachable way to open navigation, and no width at which
-  navigation is absent altogether.
-- Opening the navigation drawer at a narrow width, widening the window past the breakpoint
-  and narrowing it back leaves the drawer closed.
-- Widening past the breakpoint with the drawer open, and narrowing back, leaves the rail in
-  the state it was in before — expanded or collapsed — rather than adopting the drawer's.
-- No style in the sidebar family varies with window width except the navigation's own
-  presentation and the content surface's inset — in particular nothing changes hit-area size
-  or hover-reveal behaviour on width alone. **This one is checkable by inspection rather than
-  on screen**: the two components carrying those affordances are exported by the family and
-  rendered nowhere in the application, so the correction is preventive and has no observable
-  symptom to point at. Said plainly because a criterion that reads as behavioural and cannot
-  be observed is worse than one that admits what it is.
-- The breakpoint appears as a literal number in exactly one place in the repository, and
-  changing that one number moves both the component swap and every width-gated style
-  together.
-- Nothing animates as a consequence of the window being resized across the breakpoint.
-
 ## Risks
 
 - **The two languages fall out of step during the change itself**, producing the vanishing
@@ -179,14 +193,3 @@ crossing is where the leak stops existing.
   resizing into one, which is the case a resize-driven test never exercises.
 - **The generator discards the work** on a future re-add of this primitive family. Already a
   known hazard for this directory and already documented as one; no new detection needed.
-
-## Out of scope
-
-- **The window floor.** Not moved, not re-argued.
-- **What the lists do with the width they are given** at the narrow end. This spec governs
-  the shell around them.
-- **The two open-state flags becoming one.** The crossing is made correct; collapsing the
-  rail's state and the drawer's into a single flag is a larger change to the primitive's
-  contract and has no observable outcome of its own.
-- **The settings, startup and error surfaces**, which have their own draft spec and their own
-  criterion for holding at the floor.

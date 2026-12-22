@@ -515,9 +515,7 @@ typed. **A surface answers the key once**: where it draws two sets, the one a re
 holds it and the other's field is reached by pointer or by tab (`answersSearchKey`). The
 organization section's members directory holds it where it is drawn, since a dozen people are
 searched and a handful of roles are read, and the roles block holds it where the members
-directory is not drawn. *The settings directories were members and workspaces, one to a section,
-until ticket 19 of [[efforts/838-permissions-are-a-role-and-an-override/spec]] gave the roles
-block the bar and put two sets on one section.*
+directory is not drawn.
 
 **A set drawn as a directory opens with the list shell's own bar,
 `list/component/list-toolbar.svelte`**: the field at one end, and at the other the count, what
@@ -617,11 +615,6 @@ the acts are still explicit controls on the card. A workspace left the deviation
 (`?section=workspaces&workspace=<id>`) is sent on to it. Requirement 23 of
 [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/spec]] is the precedent, and the
 human accepted it at that effort's review round two on 2026-09-17.*
-
-*The deviation named the members and workspaces directories alone until ticket 19 of
-[[efforts/838-permissions-are-a-role-and-an-override/spec]] added the roles directory beside them,
-for the same reason: a role became a record of the organization's own with that effort, and what
-opening it means is its editor (`organization/role/component/directory.svelte`).*
 
 *Kept by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 8: the two
 directories declare their acts in `organization/member/acts.ts` and `organization/workspace/acts.ts`
@@ -1006,7 +999,7 @@ confirmed in a toast. Today the contract prints its schedule and a payment its r
 
 *Why one sheet in the main window: a second window runs startup again against the same replica,
 and an iframe's print does nothing on macOS
-([[efforts/835-the-rent-is-receipted-scheduled-and-chased/plan]], *Printing: the approaches
+([[efforts/835-the-rent-is-receipted-scheduled-and-chased/spec]], *Printing: the approaches
 weighed*).*
 
 ## Forms
@@ -1257,9 +1250,7 @@ adds to itself, so it takes the control another record does: a select over them,
 out, highest rank first (`member/component/role.svelte`, on the allowlist for that reason). How many there are
 is the organization's to say. The same two conventions hold for it: the sentence of a built-in role
 chosen, *who it is for*, stands under the control, and a role the reader may not give is drawn
-refused in the list, never removed. *It was a toggle group of the two roles there were until effort
-838 made roles the organization's own ([[efforts/838-permissions-are-a-role-and-an-override/spec]],
-requirements 4 and 5); revised by ticket 16 of that effort.*
+refused in the list, never removed.
 
 *Why: Apple's Human Interface Guidelines give a small set of mutually exclusive options a
 segmented control
@@ -1657,8 +1648,7 @@ what it wrote to its host through `onCreated`, and the host decides where the re
 **An act that does not apply to a record is hidden; an act that applies and cannot run now is
 shown, dimmed, refused, and says why in one line on hover and focus.** The reason is the refusal
 of the act's `flag` where the reader lacks it, and otherwise the act's `unavailable`
-(`act/act.ts`, read as *Record card actions* says; *this read "the act's `unavailable`" until
-ticket 16 of effort 838*), and every surface draws it from the one declaration: the card's
+(`act/act.ts`, read as *Record card actions* says), and every surface draws it from the one declaration: the card's
 two menus (`record-card.svelte`), the record page's cluster (`record-action-control.svelte`), and
 the create control (`create/component/control.svelte`, given the set's reason by the list's
 `createUnavailable`), whose key answers with the same reason, and the create an empty list offers

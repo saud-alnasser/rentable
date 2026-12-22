@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: Records rows and decisions
 ---
 
-# refactor(design): what a record shows, what a row counts, and how a screen asks
+# Outcome
 
-## Problem
+A record's data is labelled where the reader scans for the label and unlabelled where format
+and context already answer, stated once. A row's figures carry the state they count. A screen
+asking an irreversible question puts the choice on the things being chosen between, and names
+what it is about exactly once.
+
+# Context
+
+*refactor(design): what a record shows, what a row counts, and how a screen asks*
 
 A pass of interface feedback on the overhaul, arriving in one conversation. It divides into
 three groups, and the third is the one with teeth.
@@ -33,14 +41,7 @@ eighteen of them.
 One smaller thing rides along: the export control is drawn as a download arrow on an
 application with no server, where nothing is downloaded and a file is written to disk.
 
-## Goal
-
-A record's data is labelled where the reader scans for the label and unlabelled where format
-and context already answer, stated once. A row's figures carry the state they count. A screen
-asking an irreversible question puts the choice on the things being chosen between, and names
-what it is about exactly once.
-
-## Constraints
+# Constraints
 
 - **Both locales, both directions.** Every surface here is bidirectional; the complexes row
   grows by a figure and the conflict screen changes shape, and neither mirrors for free.
@@ -57,6 +58,42 @@ what it is about exactly once.
 - **A form's presentation follows how much form there is**, not preference — `FormSurface`
   already offers a centred panel and an edge sheet on that rule, and the complex form moves
   between them only because its content grows.
+
+# Checks
+
+- On the tenants and complexes directories, a count standing for something running carries the
+  primary tone above zero and the muted tone at zero, and no other figure changes tone.
+- The complexes row states how many units, how many are occupied and how many are vacant, and
+  the unit total is not drawn as a door.
+- The tenant record reads its national identity number and its phone number as two labelled
+  fields, in that order, and states neither in its title area.
+- The complex record's field list states its unit total, its occupied and vacant counts, and
+  how many contracts run against its units today.
+- A contract list can be narrowed to one complex without loading another complex's contracts.
+- The unit record states its status exactly once.
+- The workspace-conflict screen states the conflict's title and description exactly once.
+- On that screen the copy being kept is chosen by selecting it, the control that acts says in
+  words which copy it keeps, and no control that destroys a copy is identified by glyph alone.
+- A complex is created through an edge sheet, and a building of eighteen units is described in
+  one entry rather than eighteen.
+- Every unit produced by a range is still editable and removable on its own afterwards, and a
+  range naming a unit twice is refused before the complex is submitted.
+- The export control is drawn as a table leaving, not as a download arrow.
+- Every surface above reads correctly in Arabic and English, in both directions, and every
+  control still names itself to assistive technology.
+
+# Out of scope
+
+- **The action control's copied class string.** Ticketed as #403, untouched here.
+- **The other three directory rows.** Contracts, payments and units keep their treatment; the
+  prototype mounted two and asked nothing about the rest.
+- **`tenant.getMany`'s unbounded read.** Named in the interface performance baseline and still
+  waiting; no path here touches it.
+- **The conflict panel's second host.** The settings screen renders the same panel; this work
+  changes the panel, so settings inherits it, but the settings screen's own layout is not
+  redesigned.
+
+# Decisions
 
 ## Architecture
 
@@ -141,29 +178,6 @@ to disk and reveals it in the file manager. A table with an arrow leaving it say
 control does — this list, out — where a file glyph would describe the result and a download
 arrow describes something that never happens here.
 
-## Acceptance criteria
-
-- On the tenants and complexes directories, a count standing for something running carries the
-  primary tone above zero and the muted tone at zero, and no other figure changes tone.
-- The complexes row states how many units, how many are occupied and how many are vacant, and
-  the unit total is not drawn as a door.
-- The tenant record reads its national identity number and its phone number as two labelled
-  fields, in that order, and states neither in its title area.
-- The complex record's field list states its unit total, its occupied and vacant counts, and
-  how many contracts run against its units today.
-- A contract list can be narrowed to one complex without loading another complex's contracts.
-- The unit record states its status exactly once.
-- The workspace-conflict screen states the conflict's title and description exactly once.
-- On that screen the copy being kept is chosen by selecting it, the control that acts says in
-  words which copy it keeps, and no control that destroys a copy is identified by glyph alone.
-- A complex is created through an edge sheet, and a building of eighteen units is described in
-  one entry rather than eighteen.
-- Every unit produced by a range is still editable and removable on its own afterwards, and a
-  range naming a unit twice is refused before the complex is submitted.
-- The export control is drawn as a table leaving, not as a download arrow.
-- Every surface above reads correctly in Arabic and English, in both directions, and every
-  control still names itself to assistive technology.
-
 ## Risks
 
 - **Three count clusters and a name compete for one row at the smallest window.** Detected at
@@ -183,17 +197,6 @@ arrow describes something that never happens here.
 - **The complex form's sheet is a heavier presentation for a form that is still two fields when
   editing.** Detected by opening it on an existing complex; the answer is that the weight
   follows the create case and edit keeps the panel.
-
-## Out of scope
-
-- **The action control's copied class string.** Ticketed as #403, untouched here.
-- **The other three directory rows.** Contracts, payments and units keep their treatment; the
-  prototype mounted two and asked nothing about the rest.
-- **`tenant.getMany`'s unbounded read.** Named in the interface performance baseline and still
-  waiting; no path here touches it.
-- **The conflict panel's second host.** The settings screen renders the same panel; this work
-  changes the panel, so settings inherits it, but the settings screen's own layout is not
-  redesigned.
 
 ## Ticket set
 

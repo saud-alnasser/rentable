@@ -1,45 +1,9 @@
 ---
 status: implemented
+title: The control plane states what it accepts
 ---
 
-# Problem
-
-`apps/control-plane/src/server/server.ts` is 446 lines, and most of what it is doing is not the
-control plane's job. It dispatches its own routes, reads its own bodies, extracts its own fields,
-and turns its own errors into responses. Five routes cost that much because every one of those
-things is written out again.
-
-**Routing is a chain that has to be read top to bottom.** `controlPlaneServer` ends in a
-sequence of `if` statements over `request.method` and `request.url`, two of them against regular
-expressions built inline. Nothing anywhere lists what routes exist; the list *is* the chain, and
-the 404 at the bottom is what happens when you fall off it. Adding a route means editing the
-middle of a function that already holds four.
-
-**Validation is hand-written, per field, per route, and this is the part worth being precise
-about.** It is not missing: `schemaVersionIn` checks that `schemaVersion` is an integer above
-zero, and `workspaceNameIn` checks the name. Both raise a `Refusal(MALFORMED, 400, ...)` with a
-sentence somebody wrote. What is missing is any *declaration* of what a route accepts. The shape
-lives in imperative code, one function per field, so nothing can be read off, nothing can be
-published, and a sixth route's author has to remember that this is how it is done here. Between
-`readJsonBody` and the extractors sits `parsed as Record<string, unknown>`, which is the point
-where an unvalidated body is asserted into a type and handed on.
-
-**Nothing declares what a route answers with.** `wireAccount`, `wireSession` and `wireWorkspace`
-build response bodies by hand. They are careful, and `wireWorkspace`'s comment records that a
-workspace's permissions are the asking account's rather than the row's — but that carefulness is
-a convention, not a contract. A field added to `Workspace` and spread into a response is a field
-that ships.
-
-**What the process says about itself is unstructured.** `console.error('control plane failed to
-answer', error)` in the catch, `console.info` at startup. No request identifier, so two
-concurrent requests interleave with nothing to tell them apart, and a failure cannot be tied to
-the request that caused it.
-
-**Nothing is deployed**, which is exactly why this is cheap now and expensive later. There is no
-running instance whose behaviour has to be preserved through the change, and no operator whose
-habits depend on the current output.
-
-# Goal
+# Outcome
 
 The control plane's HTTP surface is declared: a reader can see every route, what each one
 accepts, and what each one answers with, in one place and without reading a dispatch chain. What
@@ -55,7 +19,7 @@ real routes against a real database", and this file repeated it. 132 is the whol
 twelve files; 40 of them are the server's. The distinction matters twice: it is the true size of
 what the dependency-injection constraint protects, and it is what acceptance criterion 9 counts.*
 
-# Scope
+## Scope
 
 `apps/control-plane/` only. The HTTP surface, the module structure around it, and the logging the
 process does — the routes' and, since 2026-08-22, the three commands' as well. Fastify replaces
@@ -68,7 +32,7 @@ records it rather than argues it. No comparison against `hono`, `express` or sta
 The domain modules underneath — `account/`, `session/`, `workspace/`, `database/` — are not the
 subject. They are touched only where a signature has to change to receive what a route hands it.
 
-# Requirements
+## Requirements
 
 1. **Every route is declared, in one place, with its method and path.** A reader who wants to
    know what this service answers reads a list rather than a control-flow chain.
@@ -115,7 +79,123 @@ subject. They are touched only where a signature has to change to receive what a
 8. **The module structure holds `[[rules/module-layout]]`.** Concepts stay grouped as they are;
    whatever the HTTP surface grows lives under `server/`.
 
-# Acceptance Criteria
+# Context
+
+`apps/control-plane/src/server/server.ts` is 446 lines, and most of what it is doing is not the
+control plane's job. It dispatches its own routes, reads its own bodies, extracts its own fields,
+and turns its own errors into responses. Five routes cost that much because every one of those
+things is written out again.
+
+**Routing is a chain that has to be read top to bottom.** `controlPlaneServer` ends in a
+sequence of `if` statements over `request.method` and `request.url`, two of them against regular
+expressions built inline. Nothing anywhere lists what routes exist; the list *is* the chain, and
+the 404 at the bottom is what happens when you fall off it. Adding a route means editing the
+middle of a function that already holds four.
+
+**Validation is hand-written, per field, per route, and this is the part worth being precise
+about.** It is not missing: `schemaVersionIn` checks that `schemaVersion` is an integer above
+zero, and `workspaceNameIn` checks the name. Both raise a `Refusal(MALFORMED, 400, ...)` with a
+sentence somebody wrote. What is missing is any *declaration* of what a route accepts. The shape
+lives in imperative code, one function per field, so nothing can be read off, nothing can be
+published, and a sixth route's author has to remember that this is how it is done here. Between
+`readJsonBody` and the extractors sits `parsed as Record<string, unknown>`, which is the point
+where an unvalidated body is asserted into a type and handed on.
+
+**Nothing declares what a route answers with.** `wireAccount`, `wireSession` and `wireWorkspace`
+build response bodies by hand. They are careful, and `wireWorkspace`'s comment records that a
+workspace's permissions are the asking account's rather than the row's — but that carefulness is
+a convention, not a contract. A field added to `Workspace` and spread into a response is a field
+that ships.
+
+**What the process says about itself is unstructured.** `console.error('control plane failed to
+answer', error)` in the catch, `console.info` at startup. No request identifier, so two
+concurrent requests interleave with nothing to tell them apart, and a failure cannot be tied to
+the request that caused it.
+
+**Nothing is deployed**, which is exactly why this is cheap now and expensive later. There is no
+running instance whose behaviour has to be preserved through the change, and no operator whose
+habits depend on the current output.
+
+## Assumptions
+
+- **Fastify 5 runs under Node 24 with `tsx` and `node:test`**, importing `.ts` sources directly,
+  the way every other module here does. **Unverified, and it is the one assumption here that no
+  amount of further discussion can settle** — `[[protocol]]` routes a technical
+  uncertainty to `[[skills/prototype]]`, and this is that. If it is wrong the approach changes
+  rather than bends, so it is worth an hour before the plan is written rather than a week after.
+  Left as an assumption at the close of refine on 2026-08-22 because refine is the wrong
+  instrument for it, not because it is unimportant.
+
+  Two narrower things ride on it and would be settled by the same throwaway: whether a Fastify
+  server built this way is startable and `fetch`-able from a `node:test` file the way
+  `runningControlPlane` is, and whether the ordering constraint above is expressible without
+  fighting the framework.
+
+- **Fastify's schema validation can express what the two extractors express** — an integer above
+  zero, and a trimmed string within `WORKSPACE_NAME_LIMIT`. Probably, but the *message* is the
+  open question below.
+
+*The third assumption here was **the Rust client does not depend on the text of a refusal
+message**, marked unchecked. It was checked on 2026-08-22 and is no longer an assumption; it is
+the second constraint above.*
+
+# Constraints
+
+- **`ControlPlane` is an argument and never ambient.** This is the one that will be under
+  pressure the whole way, because Fastify's idiom is the opposite: `fastify.decorate('db', ...)`
+  and reach for it from a handler. Everything ambient being an argument is what lets
+  `server.test.ts` run the real routes against a real database and a fake Google, which is 40 of
+  the suite's tests. A migration that adopts the idiom would dismantle the property quietly, one
+  convenient decorator at a time.
+
+- **The wire is a public contract with a client that is not TypeScript.** The Rust side speaks
+  these routes, and it does not regenerate from a schema. A shape that changes is a client that
+  breaks, and nothing about this change is worth that.
+
+- **The refusal *code* is the contract. The message is not, and the client says so itself.**
+  Checked on 2026-08-22 against `apps/desktop/tauri/src/sync/control.rs`, which is the only
+  client. `refusal()` at line 388 carries the rule as a doc comment: *"The code is what is read,
+  never the prose. The control plane writes its message for a person and this application shows
+  its own, translated."* Every branch in it matches on `code`, and `membership_ended()` at line
+  377 adds *"Read off the code and never off the status"* — a 403 is also a declined session, and
+  reading the status instead would delete a replica over a routing mistake.
+
+  So the codes and the statuses are frozen and the sentences are not. **That is a licence with an
+  edge, and the edge is worth stating**: the message is not discarded, it is interpolated into
+  `Error::Forbidden`/`Error::Network` (`the control plane refused this request ({code}):
+  {message}`), which is what reaches a diagnostics line. Changing a sentence is not a client
+  break; it is a change to what a diagnostic reads like, and that is the whole of the cost.
+
+- **Authentication runs before validation, and the framework's default is the other way round.**
+  Decided by the human on 2026-08-22 against the alternative of taking Fastify's order and
+  amending the wire contract for it. A caller with no credential is told `unauthenticated` and is
+  not told which of their fields was wrong, on every route that has both checks.
+
+  **This is the constraint most likely to be lost by accident**, and it is worth saying how: it is
+  lost by *doing nothing*. Attaching a body schema to a route the ordinary way puts validation in
+  front of the auth hook, and everything keeps passing, because every other test in
+  `server.test.ts` sends a valid credential. Criterion 2a is the test that fails instead.
+
+  **`preValidation` is the trap, and its name is why.** It reads as *before validation*, it is
+  before validation, and it is still after parsing. Measured on 2026-08-22 and written up under
+  Technical Approach: the hook is `onRequest`.
+
+- **`failure.ts` stays the source of truth for refusal codes.** Fourteen codes live there with
+  the reasoning for each. A schema library's own error vocabulary does not replace them and does
+  not get mixed with them.
+
+- **Routes are covered end to end against a real database, and over a real socket** —
+  `[[rules/testing]]`, which names the control plane explicitly. Whatever the server becomes has
+  to be startable by a test and reachable by `fetch` on a real port. Fastify's `inject()` is
+  faster and skips the transport, which is the half `server.test.ts` exists for and the half this
+  change is replacing. *Settled during refine on 2026-08-22; it stood as an open question.*
+
+- **`[[rules/module-layout]]` governs anything new.** Grouped by concept; no `utils`, no
+  `common`, no plural directory but `tests/`.
+
+- **The desktop is not touched.** It does not call these routes; the Rust side does.
+
+# Checks
 
 1. A single file lists all five routes with their methods and paths, and a search of the tree
    finds no `request.url` comparison and no inline regular expression over a path. *(R1)*
@@ -186,63 +266,7 @@ subject. They are touched only where a signature has to change to receive what a
    by the allowance, including a count that had lost a test and gained two. It also cited no
    requirement.*
 
-# Constraints
-
-- **`ControlPlane` is an argument and never ambient.** This is the one that will be under
-  pressure the whole way, because Fastify's idiom is the opposite: `fastify.decorate('db', ...)`
-  and reach for it from a handler. Everything ambient being an argument is what lets
-  `server.test.ts` run the real routes against a real database and a fake Google, which is 40 of
-  the suite's tests. A migration that adopts the idiom would dismantle the property quietly, one
-  convenient decorator at a time.
-
-- **The wire is a public contract with a client that is not TypeScript.** The Rust side speaks
-  these routes, and it does not regenerate from a schema. A shape that changes is a client that
-  breaks, and nothing about this change is worth that.
-
-- **The refusal *code* is the contract. The message is not, and the client says so itself.**
-  Checked on 2026-08-22 against `apps/desktop/tauri/src/sync/control.rs`, which is the only
-  client. `refusal()` at line 388 carries the rule as a doc comment: *"The code is what is read,
-  never the prose. The control plane writes its message for a person and this application shows
-  its own, translated."* Every branch in it matches on `code`, and `membership_ended()` at line
-  377 adds *"Read off the code and never off the status"* — a 403 is also a declined session, and
-  reading the status instead would delete a replica over a routing mistake.
-
-  So the codes and the statuses are frozen and the sentences are not. **That is a licence with an
-  edge, and the edge is worth stating**: the message is not discarded, it is interpolated into
-  `Error::Forbidden`/`Error::Network` (`the control plane refused this request ({code}):
-  {message}`), which is what reaches a diagnostics line. Changing a sentence is not a client
-  break; it is a change to what a diagnostic reads like, and that is the whole of the cost.
-
-- **Authentication runs before validation, and the framework's default is the other way round.**
-  Decided by the human on 2026-08-22 against the alternative of taking Fastify's order and
-  amending the wire contract for it. A caller with no credential is told `unauthenticated` and is
-  not told which of their fields was wrong, on every route that has both checks.
-
-  **This is the constraint most likely to be lost by accident**, and it is worth saying how: it is
-  lost by *doing nothing*. Attaching a body schema to a route the ordinary way puts validation in
-  front of the auth hook, and everything keeps passing, because every other test in
-  `server.test.ts` sends a valid credential. Criterion 2a is the test that fails instead.
-
-  **`preValidation` is the trap, and its name is why.** It reads as *before validation*, it is
-  before validation, and it is still after parsing. Measured on 2026-08-22 and written up under
-  Technical Approach: the hook is `onRequest`.
-
-- **`failure.ts` stays the source of truth for refusal codes.** Fourteen codes live there with
-  the reasoning for each. A schema library's own error vocabulary does not replace them and does
-  not get mixed with them.
-
-- **Routes are covered end to end against a real database, and over a real socket** —
-  `[[rules/testing]]`, which names the control plane explicitly. Whatever the server becomes has
-  to be startable by a test and reachable by `fetch` on a real port. Fastify's `inject()` is
-  faster and skips the transport, which is the half `server.test.ts` exists for and the half this
-  change is replacing. *Settled during refine on 2026-08-22; it stood as an open question.*
-
-- **`[[rules/module-layout]]` governs anything new.** Grouped by concept; no `utils`, no
-  `common`, no plural directory but `tests/`.
-
-- **The desktop is not touched.** It does not call these routes; the Rust side does.
-
-# Out of Scope
+# Out of scope
 
 - **Deployment.** No Dockerfile, no host configuration, no process manager. There is none today
   and this change does not add one. *Directed by the human on 2026-08-22 when the scope was set.*
@@ -263,30 +287,9 @@ subject. They are touched only where a signature has to change to receive what a
   [#719](https://github.com/saud-alnasser/rentable/issues/719). Both are in this package and
   neither is this effort's.
 
-# Assumptions
+# Decisions
 
-- **Fastify 5 runs under Node 24 with `tsx` and `node:test`**, importing `.ts` sources directly,
-  the way every other module here does. **Unverified, and it is the one assumption here that no
-  amount of further discussion can settle** — `[[protocol]]` routes a technical
-  uncertainty to `[[skills/prototype]]`, and this is that. If it is wrong the approach changes
-  rather than bends, so it is worth an hour before the plan is written rather than a week after.
-  Left as an assumption at the close of refine on 2026-08-22 because refine is the wrong
-  instrument for it, not because it is unimportant.
-
-  Two narrower things ride on it and would be settled by the same throwaway: whether a Fastify
-  server built this way is startable and `fetch`-able from a `node:test` file the way
-  `runningControlPlane` is, and whether the ordering constraint above is expressible without
-  fighting the framework.
-
-- **Fastify's schema validation can express what the two extractors express** — an integer above
-  zero, and a trimmed string within `WORKSPACE_NAME_LIMIT`. Probably, but the *message* is the
-  open question below.
-
-*The third assumption here was **the Rust client does not depend on the text of a refusal
-message**, marked unchecked. It was checked on 2026-08-22 and is no longer an assumption; it is
-the second constraint above.*
-
-# Open Questions
+## Open Questions
 
 *Two questions stood here on 2026-08-22 and both were answered during refine rather than carried.*
 
@@ -320,7 +323,7 @@ and not by this effort in passing.*
   the arguable one and the argument is real in both directions. Left here so that requirement 6a
   does not read as *the process now logs structurally* when four places still do not.
 
-# Risks
+## Risks
 
 - **The DI constraint erodes rather than breaks.** No single decorator looks like the moment the
   property was lost. It shows up as a test that has to construct a framework instance to test a
@@ -345,7 +348,7 @@ and not by this effort in passing.*
   reader can find what a route accepts without reading how it is extracted, not that there is
   less of it.
 
-# Architecture
+## Architecture
 
 Fastify replaces `node:http`, and the shape is **approach C of three**, chosen by the human on
 2026-08-22: routes are declared flat in one file, handlers live in files named for their concept,
@@ -375,7 +378,7 @@ built by a factory that takes the plane and returns the Fastify handler, so ther
 which a handler could reach a database except the argument. The property is structural rather
 than remembered.
 
-# Interfaces
+## Interfaces
 
 ```ts
 // server/routes.ts — the whole surface, and the only place it is written down.
@@ -394,9 +397,9 @@ export const routes = (app: FastifyInstance, plane: ControlPlane): void => {
 and `close`; `runningControlPlane` in `tests/testing.ts` changes only in how it starts the thing,
 which is what criterion 4 permits.
 
-# Technical Approach
+## Technical Approach
 
-## Authentication precedes validation, and the hook is `onRequest`
+### Authentication precedes validation, and the hook is `onRequest`
 
 **Corrected 2026-08-22, during implementation of #742, and the correction is the whole reason
 this subsection is worth reading.** It said `preValidation`, on the strength of a prototype that
@@ -444,7 +447,7 @@ it.
 The hook puts the account and the session on the request; the handler reads them back. That is
 state on a request rather than on the framework, and it is per request rather than ambient.
 
-## One error handler, and what it has to map
+### One error handler, and what it has to map
 
 `setErrorHandler` is the only place a failure becomes a response. The rows below were verified
 against Fastify 5.12.1 in the prototype, except the two marked otherwise.
@@ -467,7 +470,7 @@ opposite of the property this effort is for.
 `setNotFoundHandler` answers `no_such_route` with *there is nothing here*, because Fastify's
 default 404 carries its own shape and `server.ts:430` is a contract like any other.
 
-## What the declarations can express, and the one thing they cannot
+### What the declarations can express, and the one thing they cannot
 
 `schemaVersion` becomes `{ type: 'integer', minimum: 1 }`, which is exactly what `schemaVersionIn`
 checks. That extractor dies completely.
@@ -489,14 +492,14 @@ The three bespoke name messages collapse into one derived from the validation fa
 the second constraint, and the client's own comment at `control.rs:445` says the desktop form
 validates before it calls, so those sentences were already not what a person reads.
 
-## Logging
+### Logging
 
 Fastify's built-in `pino` logger stamps `reqId` on every line a request emits, which is requirement
 6 without new machinery. The instance takes a `logger` option so a test can pass a sink and assert
 on it, which is what criterion 6 asks for. `sweep.ts`, `decline.ts` and `prune.ts` take the same
 logger with no request identifier, which is requirement 6a.
 
-# Migration
+## Migration
 
 **Not a migration in the data sense. Nothing is stored and nothing is deployed**, so this is a
 cutover in one branch with no compatibility window and no flag.
@@ -520,7 +523,7 @@ sends, at `apps/desktop/tauri/src/sync/control.rs:244` and `:332`. This is the o
 to requirement 4, and it is recorded here rather than in a commit message because a reader of
 requirement 4 needs to be able to find it.
 
-# Testing Strategy
+## Testing Strategy
 
 | Criterion | How it is checked |
 | --- | --- |
@@ -540,7 +543,7 @@ requirement 4 needs to be able to find it.
 **The tests keep their real socket.** `runningControlPlane` still listens on port 0 and the tests
 still `fetch` it. `inject()` is not used, per the constraint.
 
-# Technical Risks
+## Technical Risks
 
 - **`preValidation` becomes `preHandler`, and nothing goes red but one test.** The mitigation is
   that it is written down in three places now and criterion 2a is the test. If that test is ever

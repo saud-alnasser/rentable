@@ -1,11 +1,10 @@
 ---
 use-when: "running a task across this monorepo's packages, or explaining why one was skipped"
+version: turbo 2.10.11
+source: `turbo.json`, read on 2026-12-22
 ---
 
 # Reference — Turborepo
-
-**This file is yours.** Installed because a `turbo.json` was detected. Read it
-for the task graph — which tasks depend on which, and what each one caches.
 
 ## The tasks that exist here
 
@@ -27,11 +26,6 @@ reachable from turbo at all.
 `pnpm --filter "./apps/*" build` and includes those installers; `build:desktop` reaches the
 one application. The `integration` workflow runs `pnpm build:web`, and nothing anywhere runs
 `turbo run build`.
-
-*This section said `turbo run build` was this repository's build command until 2026-08-22.
-It never was under this `turbo.json`, and the same stale claim was sitting in the control
-plane's README, where it was read as evidence during a plan. `build:control-plane` went with
-the control plane on 2026-09-12.*
 
 ## Commands
 

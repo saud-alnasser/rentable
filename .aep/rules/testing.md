@@ -7,28 +7,6 @@ paths:
 use-when: "writing or changing a test, or deciding what a change must be tested at"
 ---
 
-<!--
-  Path-scoped: the `paths:` frontmatter above is the authority, and the harness
-  enforces it — this rule loads when source under any of the paths listed there
-  is read, and costs nothing otherwise. `packages/testing/**` joined them with
-  ticket 42 of effort 840, when that package became the scaffolding both
-  packages with tests share.
-
-  The control plane was on that list from 2026-08-18 (#549) until it retired on
-  2026-09-12 with [[efforts/819-an-organization-hosts-its-own-workspaces/spec]];
-  what it knew about Turso survived as `packages/turso-platform`, on this list
-  too, until effort 840 removed that package, imported by nothing, on 2026-09-28.
-
-  `packages/design/src/**` was added on 2026-08-23 with #775, and it is the one
-  path here the TypeScript section does **not** describe word for word. Read
-  *Component tests* before writing a test there.
-
-  It stopped being the only such path on 2026-08-27 with #811, which gave
-  `apps/desktop` a runner of its own. *That sentence used to say it was the only
-  place in the repository where a second runner collects anything, and it is left
-  corrected rather than deleted because the count is the thing that goes stale.*
--->
-
 # Testing
 
 ## TypeScript
@@ -59,7 +37,7 @@ fake of its own port stays beside the port.
   a declared mutation handed the substituted query library, which this runner cannot load. The
   router tests' harness is the composition root's: `app/tests/testing.ts` the caller and
   `app/tests/host.ts` the composed fake host, where
-  [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/plan]] places them.
+  [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]] places them.
 - **Vitest in the application**: the same `src/tests/`. `providers.svelte` is the one set of
   providers every component test renders under; `palette-harness.svelte` beside it renders inside
   it rather than nesting them again.
@@ -127,11 +105,6 @@ is what resolves both. Everything else is copied on purpose: `jsdom`, `globals`,
 `include`, and one `setupFiles`, `@rentable/testing/setup`, holding the bits-ui scroll-restore wait.
 **A change to one is a question about the other.**
 
-*The setup file was duplicated rather than imported until ticket 42 of effort 840, and that was the
-export map's doing: the package's `exports` covers `src/lib/` alone, which is what keeps its
-fixtures out of every consumer, so the package's `src/tests/setup.ts` was not something the desktop
-could reach. `packages/testing/` is what both can, and it holds the one copy.*
-
 *Why there are two runners rather than one: `node:test` works through `tsx`, and `tsx` fails on a
 `.svelte` import with `ERR_UNKNOWN_FILE_EXTENSION`. No flag fixes that — compiling a component
 needs the Svelte compiler in the module pipeline, which is what `@sveltejs/vite-plugin-svelte`
@@ -179,8 +152,7 @@ Three things bind a component test, and each of them is a way of passing while m
   fixture lives in the `tests/` directory of the module it serves**, as the TypeScript
   scaffolding above does: `organization/tests/host-providers.svelte` puts the organization's host
   beside a directory, `shell/tests/rail-providers.svelte` the rail's providers above a rail
-  component. *This said every fixture lives in the package; that was true while the package held
-  the only rendered tests, and effort 824 wrote the desktop's first.*
+  component.
 
   **A fixture the tests of several modules render under lives in `apps/desktop/src/tests/`**,
   the application's shared `tests/` directory, and no module keeps a copy of it.
@@ -202,9 +174,7 @@ Three things bind a component test, and each of them is a way of passing while m
   payment and tenant permission tests render through `permission.ts`'s `openPalette`. So is the
   one `ResizeObserver` a component test needs where a tooltip or a list measures itself: jsdom
   implements none, and `permission.ts`'s `layOutLists` stands one in, so a test reaching a
-  tooltip calls it rather than writing its own. *Both lived in module tests until ticket 19 of
-  [[efforts/838-permissions-are-a-role-and-an-override/spec]]: the harness in `shell/tests/`,
-  and a stub apiece in the new tests beside the shared one.*
+  tooltip calls it rather than writing its own.
 
   The package's directory is outside `src/lib/`, which is what keeps its fixtures out of the package: the
   `exports` map sends `./*` to `./src/lib/*`, so a fixture under the library directory is a
@@ -326,11 +296,10 @@ other otherwise. See [[references/cargo]].
 
 **Thirteen sets are admitted, in seven properties, and they are the exception rather than a second
 way of testing.** All thirteen exist, and every one is Rust. The four `losing_writer` tests at the
-foot of `tauri/src/database/mod.rs` open two replicas of one workspace against a database they
+foot of `apps/desktop/tauri/src/database/mod.rs` open two replicas of one workspace against a database they
 provision on Turso; the six admitted for the organization effort below, the one admitted for effort
 838 after them, and the five admitted for effort 857 after that, each create and remove their own.
-*The count read ten after ticket 24 added a set without moving it; ticket 33 corrected it with its
-own, and ticket 35 moved it with its own.*
+
 Everything else in this repository is tested against a local file, a loopback HTTP server, or an
 in-memory engine, and that is not changing.
 
@@ -344,7 +313,7 @@ test, and a bug in the stand-in would read as a finding about Turso.*
 ticket 35, spec requirement 14, under the bound of 2026-10-07 below, which allowed live runs on
 throwaway databases in the `rentable` group alone):
 `identical_records_live_heal_into_one_with_both_contracts_in_either_order`, at the foot of
-`tauri/src/database/mod.rs`, provisions at this build's version through
+`apps/desktop/tauri/src/database/mod.rs`, provisions at this build's version through
 `database/test/workspace.rs`, has two replicas create the same tenant while apart with a contract
 each and the same contract with the same payment on both, syncs them in either order until each
 holds both, heals both at once as two heartbeats that met the copies together would, and syncs
@@ -356,36 +325,21 @@ engine replays when two replicas both wrote the same heal to the same rows. *Fir
 and again on 2026-10-08 with the shared contract and payment: both orders passed each time, and the
 group held the same twenty databases before and after.*
 
-*Two admissions retired with the control plane on 2026-09-12
-([[efforts/819-an-organization-hosts-its-own-workspaces/spec]], requirement 19):
-`control-plane/src/workspace/tests/provisioning.test.ts`, which signed up against a live account
-and read the schema back off the database that sign-up produced, and
-`control-plane/src/database/tests/hosted.test.ts`, which migrated the control plane's own database
-over the wire and asserted that a transaction which throws leaves nothing. The first's property,
-whether Turso's own SQL dialect accepts this schema, is held now by the organization effort's
-workspace test, which applies the shipped schema over the wire on the account; the second's
-property, whether a remote honours what the client asks of it, went with the client that asked.
-The heading's count moved from eight sets in seven properties to six in five, and the numbering
-of the properties below is kept as they were admitted, so a reader of the tickets finds them.*
-
 **Four more were admitted on 2026-08-30, before any of them was written, and all four exist now.**
 [[efforts/819-an-organization-hosts-its-own-workspaces/spec]] puts the customer's own Turso account
 at the centre of the product, and four of its criteria cannot be answered anywhere but on one. They
 are **three properties, not four**, and the ticket that built each is named so a reader can find
 the file. All four are Rust.
 
-**A fourth property: whether the Platform API takes what a Rust port sends.** Ticket 05 moved the
-client that was `control-plane/src/workspace/turso.ts` (kept as `packages/turso-platform` until effort 840 removed it) into
-`tauri/src/turso/platform/` (`sync/turso/platform.rs` until effort 840), and its live half, `live.rs` beside the in-memory `memory.rs`, creates a database in a group the consent named, mints a credential against that
+**A fourth property: whether the Platform API takes what a Rust port sends.** Ticket 05 built
+`tauri/src/turso/platform/`, and its live half, `live.rs` beside the in-memory `memory.rs`, creates a database in a group the consent named, mints a credential against that
 database, asserts delete protection is on, and deletes the database it just made once that
 protection has been lifted. **No group is created.** Nothing available to the application can make
 one: the consent screen selects a group and offers no way to create one, and the token cannot
 create an organization either
 ([[efforts/819-an-organization-hosts-its-own-workspaces/evidence/prototypes/one-real-consent]]), so
 requirement 3 of that effort's spec puts the empty group in the customer's hands, in Turso's own
-dashboard, before the consent. *This paragraph said the live half created a group as well as a
-database until the consent on 2026-08-30 measured otherwise, and it is corrected rather than
-deleted for the same reason the count in the heading sentence is.* The in-memory fake that every
+dashboard, before the consent. The in-memory fake that every
 caller above it is tested against answers whatever the port was told to answer, so it can confirm
 the caller and never the contract. A
 loopback server is that same belief written down a second time, and a bug in it would read as a
@@ -420,9 +374,7 @@ made it. Two instances.** The first is ticket 08's, `organization_live_a_second_
 in `tauri/src/organization/store/mod.rs`: machine A writes the organization's rows through a replica,
 machine B opens a second replica of the same database and reads them back verified. The second is
 ticket 18's, for criterion 6: machine A provisions, machine A goes offline, and machine B
-restores the organization from the link, the email, the password and one consent. *The first
-instance was written under this property's sentence and not named here until the effort's review
-on 2026-09-12, which is the omission the closing paragraph below warns against.* A `file:` database
+restores the organization from the link, the email, the password and one consent. A `file:` database
 sits on one machine by definition, so two processes over one path would prove that a path was
 shared and not that anything outlived its first machine. A loopback server and an in-memory engine
 are worse, because both die with the process that started them, and that process going away is the
@@ -482,7 +434,7 @@ changed shape under them.** Admitted by the human's bound of 2026-10-07 (effort 
 spec criterion 10), which allowed live runs on throwaway databases in the `rentable` group alone and
 never on an existing one. `unsent_changes_live_are_sent_after_an_addition` and
 `unsent_changes_live_are_kept_and_asked_for_after_a_removal`, at the foot of
-`tauri/src/database/mod.rs`, provision through `database/test/workspace.rs`, hold a change in a
+`apps/desktop/tauri/src/database/mod.rs`, provision through `database/test/workspace.rs`, hold a change in a
 replica, change the remote's shape over the pipeline as an upgrade's step does, and open the replica
 again as the updated build: an added column is pushed past, a dropped or renamed one is classified
 and kept until the discard. Each case deletes its database whatever it asserted, before a failure is
@@ -497,7 +449,7 @@ a change in an organization replica, drops the column it names over the pipeline
 classified at a first push and at a first pull alike, held across a reopen, and gone only at the
 discard. **A third instance holds it for two replicas and a rule taken away** (effort 857, ticket 33,
 spec criterion 14, under the same bound): `duplicate_values_live_cost_no_record_in_either_order`, at
-the foot of `tauri/src/database/mod.rs`, provisions through the same scaffolding at 7, has two
+the foot of `apps/desktop/tauri/src/database/mod.rs`, provisions through the same scaffolding at 7, has two
 replicas save a complex, a tenant and a contract each while apart with the same complex name, phone,
 national ID and government ID, runs `0007` at the primary as opening on this build does, and syncs
 them in either order, the second never having pulled the drop: no push or pull is refused, and both
@@ -509,10 +461,7 @@ own copy of the shape still carries the rule.
 somebody takes here, in this section, naming its property and saying whether it is a new property or
 another instance of one already listed, and not a file that quietly appears.*
 
-**One flag arms them.** `RENTABLE_LIVE_TURSO=1` was read by the two control-plane files while they
-stood, and the Rust tests admitted on 2026-08-30 joined that flag rather than taking one of their
-own *(decided in the ticket that admitted the first four; the fifth joined them for the same
-reason)*. They carry `#[ignore]` and they read `RENTABLE_LIVE_TURSO`, and both are required. The reason is that `#[ignore]` alone stops being much
+**One flag arms them.** The flag is `RENTABLE_LIVE_TURSO=1`. The tests admitted since 2026-08-30 carry `#[ignore]` and they read `RENTABLE_LIVE_TURSO`, and both are required. The reason is that `#[ignore]` alone stops being much
 of a gate at this size: `cargo test -- --ignored` asks for every ignored test in a crate rather than
 for one by name, this effort at least doubles what that sweep reaches, and every test it reaches
 provisions on somebody's account. **A Rust live test that runs with the flag unset fails rather

@@ -1,11 +1,19 @@
 ---
 status: implemented
+title: Record surface and visual vocabulary
 ---
 
+# Outcome
 
-# refactor(design): the record surface is one shell, and the vocabulary it uses is the application's
+One shell owns everything a record surface has in common, and each concept supplies only
+what its own record looks like. On that surface a record's identity leads and its
+specification supports, rather than every field being given equal weight. The vocabulary
+the shell establishes — one page frame, one border strategy, one set of spacing steps, one
+action hierarchy — is the application's, not the record surface's alone.
 
-## Problem
+# Context
+
+*refactor(design): the record surface is one shell, and the vocabulary it uses is the application's*
 
 **A record's own screen is the application's most-repeated surface and its least-owned
 one.** Every concept has one — a contract, a tenant, a complex, a unit, a payment — and
@@ -28,15 +36,7 @@ four different maximum widths across three different padding recipes, one of whi
 a large trailing gap on a single screen and nowhere else. Nothing decides this; each screen
 decided it separately.
 
-## Goal
-
-One shell owns everything a record surface has in common, and each concept supplies only
-what its own record looks like. On that surface a record's identity leads and its
-specification supports, rather than every field being given equal weight. The vocabulary
-the shell establishes — one page frame, one border strategy, one set of spacing steps, one
-action hierarchy — is the application's, not the record surface's alone.
-
-## Constraints
+# Constraints
 
 - **Both locales, both directions.** Every surface here is bidirectional. A title area
   whose parts align by physical side, or a specification list whose columns are ordered
@@ -60,6 +60,44 @@ action hierarchy — is the application's, not the record surface's alone.
   is not offered.
 - **No new dependency and no motion library.** Motion responds to something or does not
   exist, and reduced motion is gated rather than assumed.
+
+# Checks
+
+- Every record in the application — contract, tenant, complex, unit, payment — opens on a
+  surface with the same loading state, the same not-found state, the same back control, the
+  same action cluster and the same title area.
+- A record that cannot be found offers a way back to where the reader came from.
+- No record surface presents a field as a bordered, filled tile; a record's identifying data
+  is read in its title area without labels, and its remaining fields read as a labelled
+  specification list.
+- On any record surface, the delete control is not the highest-contrast element on the
+  screen, and the confirmation it opens still presents its destructive action as the primary
+  one.
+- Every screen in the application uses the same maximum width and the same page padding.
+- On every record, the record's own fields are visible without choosing anything.
+- A record with one collection shows it under its own heading and offers no switcher; the
+  payment record, which has none, shows neither.
+- On the contract — the only record with two collections — choosing one puts it in the
+  address, and opening that address returns to it. `/contracts/units/<id>` still opens on
+  units.
+- No record writes a section into the address that nothing reads back.
+- Every record surface reads correctly in Arabic and in English, in both directions.
+
+# Out of scope
+
+- **The list and directory surfaces.** Their presentation is per concept and recently
+  decided; they receive the border, frame and action-hierarchy changes and nothing else.
+- **The landing screen's content.** Its shape was settled separately and is not reopened.
+- **The form surface.** Writing surfaces already converge on one component; only the shared
+  vocabulary reaches them.
+- **The colour palette.** One dark palette, unchanged. The reference's colour chapters
+  assume a light ground and say so.
+- **Search cost, reconcile cost, and the unbounded tenant read.** Measured and recorded
+  separately; nothing here makes them better or worse.
+- **The blurred-surface criterion recorded against the overhaul.** It is contradicted by the
+  interface performance measurement and is the overhaul's to resolve, not this effort's.
+
+# Decisions
 
 ## Architecture
 
@@ -239,28 +277,6 @@ rather than review-enforced. Rejected because it puts a second spacing vocabular
 the framework's own, so every component then reads in a dialect, and the stylesheet is
 deliberately kept to what is genuinely global.
 
-## Acceptance criteria
-
-- Every record in the application — contract, tenant, complex, unit, payment — opens on a
-  surface with the same loading state, the same not-found state, the same back control, the
-  same action cluster and the same title area.
-- A record that cannot be found offers a way back to where the reader came from.
-- No record surface presents a field as a bordered, filled tile; a record's identifying data
-  is read in its title area without labels, and its remaining fields read as a labelled
-  specification list.
-- On any record surface, the delete control is not the highest-contrast element on the
-  screen, and the confirmation it opens still presents its destructive action as the primary
-  one.
-- Every screen in the application uses the same maximum width and the same page padding.
-- On every record, the record's own fields are visible without choosing anything.
-- A record with one collection shows it under its own heading and offers no switcher; the
-  payment record, which has none, shows neither.
-- On the contract — the only record with two collections — choosing one puts it in the
-  address, and opening that address returns to it. `/contracts/units/<id>` still opens on
-  units.
-- No record writes a section into the address that nothing reads back.
-- Every record surface reads correctly in Arabic and in English, in both directions.
-
 ## Risks
 
 - **The specification list reads worse than the tiles it replaced.** Settled by prototype on
@@ -292,20 +308,6 @@ deliberately kept to what is genuinely global.
   will be wrong for at least one screen. Detected by opening each; the answer is that screen
   stating its own width deliberately, which is different from four screens each having
   guessed.
-
-## Out of scope
-
-- **The list and directory surfaces.** Their presentation is per concept and recently
-  decided; they receive the border, frame and action-hierarchy changes and nothing else.
-- **The landing screen's content.** Its shape was settled separately and is not reopened.
-- **The form surface.** Writing surfaces already converge on one component; only the shared
-  vocabulary reaches them.
-- **The colour palette.** One dark palette, unchanged. The reference's colour chapters
-  assume a light ground and say so.
-- **Search cost, reconcile cost, and the unbounded tenant read.** Measured and recorded
-  separately; nothing here makes them better or worse.
-- **The blurred-surface criterion recorded against the overhaul.** It is contradicted by the
-  interface performance measurement and is the overhaul's to resolve, not this effort's.
 
 ## Ticket set
 

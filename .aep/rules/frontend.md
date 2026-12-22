@@ -50,15 +50,11 @@ as the sentence its code stands for, in their language (`error/refusal.ts`, and
   files rather than merging, so the flags that make it replace one already here — `add
   --overwrite`, `init --reinstall` — discard whatever this repository put in it. Adding is
   safe; replacing is what there is no way back from. [[references/shadcn-svelte]] has both.
-  What they would discard is load-bearing. Twenty-seven of these files, across thirteen of the
-  34 families, read the contract `@rentable/design/strings.js` declares — for a string, or for
+  What they would discard is load-bearing. Thirty of these files, across fifteen of the
+  35 families, read the contract `@rentable/design/strings.js` declares — for a string, or for
   `dir` on the rendered element. A regenerated file carries neither and still compiles and
   renders, so the damage shows up as a silently English, silently LTR primitive rather than as
-  an error. *This used to count files reading this application's i18n store, and it fell from
-  eighteen families to seven across #777, #778 and #779. It reached zero at #780, when the last
-  seven crossed. What replaced it is the count above, which is the same hazard against the
-  contract instead of against the store. Read it as the shape rather than the figure; what makes
-  it right is the argument, not the arithmetic.*
+  an error.
 
   **`components.json` lives in the package now**, at `packages/design/components.json`, with `ui`
   mapped to `#lib/primitive`. #783 moved it and proved it rather than assuming it: the one
@@ -66,9 +62,7 @@ as the sentence its code stands for, in their language (`error/refusal.ts`, and
   `packages/design/src/lib/primitive/`, passed `pnpm check` once formatted, and was removed again
   in the same branch. So the guard here is *do not replace*, and that is the only one — `add` on a family
   that is not present writes into the package, which is what it is for.
-  *Between #780 and #783 it was also "do not add": the alias named a directory this application
-  had deleted, so `add` would have re-created the tree from nothing, outside the package and
-  reachable by no import.*
+
 - **App-level composites go in a `block/`**, never in a `primitive/`. App-level means shared
   by concepts; the application shell's own components are not, and live in `shell` (#257;
   it was `layout` until effort 840). The shell holds only the shell: a row or a dialog a feature
@@ -91,9 +85,7 @@ as the sentence its code stands for, in their language (`error/refusal.ts`, and
   moved them both. **A type-only import is a reach.** `csv.ts` named `$lib/platform/tauri` for two
   types and nothing else, and the bar is not what survives the build but what resolves: `$lib` has
   no meaning inside the package, so `svelte-check` fails there on an erased import as readily as
-  on a live one. *#802 then moved all three into the package, each once its reach was inverted:
-  `csv.ts` (now `packages/design/src/lib/csv.ts`) takes an `ExportWriter` from its consumer,
-  and `record-card` took the class list with it.*
+  on a live one.
 
   **Inside the application it is a reach too**, and the layers hold it to the entry rule as they
   hold a live import ([[rules/module-layout]], under *A concept has one shape*): it goes through a
@@ -118,18 +110,12 @@ as the sentence its code stands for, in their language (`error/refusal.ts`, and
   to `$lib`, which inside the package names nothing: the package declares no SvelteKit alias and its
   `tsconfig.json` maps `#lib/*` alone, so the CLI refuses its own default before it fetches
   anything — `Config Error: Invalid import alias found: ("lib": "$lib") in components.json.`
-  *This rule said `lib` was the one key safely omitted, because `$lib` was genuinely its default.
-  That was true while the file lived in `apps/desktop/`; #783 pointed the CLI at the package and
-  got the error.*
+
 - **`utils` is `#lib/tailwind`, and it carries no extension because it no longer needs one.**
   Read from the 1.5.0 bundle at #778: the CLI writes a `utils` registry item to the alias verbatim
   where it already ends `.ts` or `.js`, and appends `.ts` where it does not. Appending lands on
   `src/lib/tailwind.ts`, which is the owned module, where the documented `--overwrite` default
-  applies and `git status` shows any write. *This read `@rentable/design/tailwind.ts` until #783,
-  and there the extension was load-bearing: a package specifier ending `.js` named a path no file
-  occupied, so a stock `cn` would have landed beside the owned module and won resolution for every
-  one of the several hundred sites that name it, silently. The alias is internal now, and it is no
-  longer the one the CLI's own refusal text calls off-contract.*
+  applies and `git status` shows any write.
 - **Domain UI lives with its domain**, not in the shared component tree.
 
 ## Styling

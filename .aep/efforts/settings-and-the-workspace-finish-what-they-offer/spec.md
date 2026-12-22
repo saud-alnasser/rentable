@@ -1,70 +1,9 @@
 ---
 status: implemented
+title: Settings and the workspace, completed
 ---
 
-# feat(app): settings and the workspace page finish what they offer
-
-## Problem
-
-The shell has two menus and each leads to a page. On both pages something is offered and does
-not do what it offers.
-
-**The settings row on the signed-out menu leads nowhere.**
-`layout/component/account-signed-out.svelte:87` links to `/settings` and carries a comment
-naming the requirement it was built for. `routes/+layout.svelte:179` draws the sign-in card in
-place of `children` while the shell state is `sign-in`, for every route, so pressing the row
-changes the address and leaves the same card on screen. A person who has signed out, or who has
-never signed in, cannot change the application's language — which is the setting they are most
-likely to want before they can read anything else on the way in.
-
-**The rest of that requirement landed and only the gate did not.** `Context.identity` is
-`Identity | null`, five procedures are `procedure.public`, and `api/tests/procedure.test.ts`
-drives the whole router with no identity and asserts both halves. `api/app.ts:15` states in its
-own comment that "the settings page offers it, that page is reachable signed out", which is not
-true of the tree it sits in. This is requirement 9a and acceptance criterion 7b of
-[[efforts/capabilities-only-one-surface-got]]; it has no test, and that is how #646 merged with
-its own criterion unmet.
-
-**The workspace's name is a lock, and there are two of them.**
-`workspace/component/identity.svelte` draws a name beside a control that explains it cannot be
-changed, and the control is inert by design. What it draws is not what the spec first said, and
-the correction is requirement 4's whole shape. *Found 2026-08-21 during `/refine`, by reading
-the Rust side rather than the page.*
-
-- **The control plane holds a `name` column that nothing has ever read.** `server.ts` hands
-  `account.displayName` to `workspaceForAccount` at creation; `workspaceForAccount` returns an
-  existing workspace unchanged, so it is written once and never revisited. It is sent on every
-  identifying answer, through `wireWorkspace`.
-- **The desktop throws that field away.** `sync/control.rs:138` declares `WireWorkspace` with a
-  single field, `id`. `record_remote_workspace` takes an id and a URL and has no parameter for a
-  name.
-- **What every install actually shows is `"Primary workspace"`**, a hardcoded English literal
-  written in three places in `sync/store.rs` (lines 222, 436 and 497) and reached by defaulting.
-
-So the rail, the workspace menu and the workspace page name every workspace in English,
-identically, for every person, on an application that ships in Arabic. `renameWorkspace` has
-been a permission flag since the control plane had permissions
-(`control-plane/src/workspace/permission.ts:23`), granted by default to owner and to
-administrator, and nothing has ever checked it because nothing renames.
-
-**The updates section is the loudest thing on a quiet page.** Every other row on `/settings` is
-a `Field.Field` with its description on the start and one small outlined control on the end.
-The updates section is a solid button, a second solid button that appears beside it, one of four
-callout states below both, a bordered panel of four figures, a progress bar, a third callout and
-a fourth button. Pressing *check for updates* on the ordinary path — no update available, which
-is what the ordinary path is — replaces a spinner sentence with a success callout that stays on
-screen until the page is left. The version the reader is on is a line of small muted text above
-all of it, and the version they could have is a figure inside the panel, so the one comparison
-the section exists to offer is made across two typographic registers.
-
-**The diagnostics control is a paragraph-width button for one action.** It reads "open log
-folder", and the same action is already drawn as an icon on two of the application's own
-screens: `layout/component/startup-error.svelte` and `startup-unreadable.svelte` both use the
-shared surface action with `settings.diagnosticsReveal` as its label. *That component was at
-`layout/component/surface-action.svelte` when this was written and is at
-`design/block/surface-action.svelte` now, which requirement 2c records.*
-
-## Goal
+# Outcome
 
 Every control on `/settings` and `/workspace` does what it offers. Settings opens with nobody
 signed in. The workspace's name is something its owner chose. The two controls that report on
@@ -236,7 +175,125 @@ this installation rather than on the workspace read as controls rather than as s
    here rather than taken silently, because [[policies/execution]] puts product scope beyond a
    skill's reach: `/implement` found it, `/implement` did not decide it.*
 
-## Acceptance criteria
+# Context
+
+*feat(app): settings and the workspace page finish what they offer*
+
+The shell has two menus and each leads to a page. On both pages something is offered and does
+not do what it offers.
+
+**The settings row on the signed-out menu leads nowhere.**
+`layout/component/account-signed-out.svelte:87` links to `/settings` and carries a comment
+naming the requirement it was built for. `routes/+layout.svelte:179` draws the sign-in card in
+place of `children` while the shell state is `sign-in`, for every route, so pressing the row
+changes the address and leaves the same card on screen. A person who has signed out, or who has
+never signed in, cannot change the application's language — which is the setting they are most
+likely to want before they can read anything else on the way in.
+
+**The rest of that requirement landed and only the gate did not.** `Context.identity` is
+`Identity | null`, five procedures are `procedure.public`, and `api/tests/procedure.test.ts`
+drives the whole router with no identity and asserts both halves. `api/app.ts:15` states in its
+own comment that "the settings page offers it, that page is reachable signed out", which is not
+true of the tree it sits in. This is requirement 9a and acceptance criterion 7b of
+[[efforts/capabilities-only-one-surface-got]]; it has no test, and that is how #646 merged with
+its own criterion unmet.
+
+**The workspace's name is a lock, and there are two of them.**
+`workspace/component/identity.svelte` draws a name beside a control that explains it cannot be
+changed, and the control is inert by design. What it draws is not what the spec first said, and
+the correction is requirement 4's whole shape. *Found 2026-08-21 during `/refine`, by reading
+the Rust side rather than the page.*
+
+- **The control plane holds a `name` column that nothing has ever read.** `server.ts` hands
+  `account.displayName` to `workspaceForAccount` at creation; `workspaceForAccount` returns an
+  existing workspace unchanged, so it is written once and never revisited. It is sent on every
+  identifying answer, through `wireWorkspace`.
+- **The desktop throws that field away.** `sync/control.rs:138` declares `WireWorkspace` with a
+  single field, `id`. `record_remote_workspace` takes an id and a URL and has no parameter for a
+  name.
+- **What every install actually shows is `"Primary workspace"`**, a hardcoded English literal
+  written in three places in `sync/store.rs` (lines 222, 436 and 497) and reached by defaulting.
+
+So the rail, the workspace menu and the workspace page name every workspace in English,
+identically, for every person, on an application that ships in Arabic. `renameWorkspace` has
+been a permission flag since the control plane had permissions
+(`control-plane/src/workspace/permission.ts:23`), granted by default to owner and to
+administrator, and nothing has ever checked it because nothing renames.
+
+**The updates section is the loudest thing on a quiet page.** Every other row on `/settings` is
+a `Field.Field` with its description on the start and one small outlined control on the end.
+The updates section is a solid button, a second solid button that appears beside it, one of four
+callout states below both, a bordered panel of four figures, a progress bar, a third callout and
+a fourth button. Pressing *check for updates* on the ordinary path — no update available, which
+is what the ordinary path is — replaces a spinner sentence with a success callout that stays on
+screen until the page is left. The version the reader is on is a line of small muted text above
+all of it, and the version they could have is a figure inside the panel, so the one comparison
+the section exists to offer is made across two typographic registers.
+
+**The diagnostics control is a paragraph-width button for one action.** It reads "open log
+folder", and the same action is already drawn as an icon on two of the application's own
+screens: `layout/component/startup-error.svelte` and `startup-unreadable.svelte` both use the
+shared surface action with `settings.diagnosticsReveal` as its label. *That component was at
+`layout/component/surface-action.svelte` when this was written and is at
+`design/block/surface-action.svelte` now, which requirement 2c records.*
+
+## Assumptions
+
+- **The `workspace.name` column has a length the row can hold and no other constraint on it.**
+  Read from `database/schema.ts` at plan time; assumed here rather than checked because the
+  refusal in 4b exists either way and only its bound is in question.
+- **Nothing outside the control plane derives anything from a workspace's name.** Checked as far
+  as the store: the replica file is named `workspace-<id>.db`, the Turso database is named from
+  the id, and the only writes to the stored name in `sync/store.rs` are the three defaults. Not
+  proven exhaustively across the Rust tree.
+
+*What was an assumption here on 2026-08-21 and is not any more: **that the control plane could be
+deployed alongside a desktop release.** `apps/control-plane/README.md` says "Nothing is deployed"
+and that a desktop build whose `RENTABLE_CONTROL_PLANE_URL` is unset reaches no account and shows
+nothing. There is no running server to fall out of step with, the route and the desktop that
+calls it ship from one branch, and the version-skew refusal requirement 4b would otherwise have
+owed does not exist. It is recorded rather than deleted because it was load-bearing for the
+sizing.*
+
+# Constraints
+
+- **The decision about which address draws has to be reachable from `node:test`.** A runes file
+  cannot be imported by the harness at all, which `routes/+layout.svelte` states in its own
+  comment and which `layout/startup-surface.ts` is the standing answer to: the pre-locale screen
+  put its one decision in a plain module and tested it there. Criterion 1c is not satisfiable
+  with the decision left inline in the route, and this constraint exists so that is discovered
+  now rather than at the end.
+- **The rename form is the shared form surface**, with a declared weight, per
+  [[rules/interface]] under *Form surface*. It is not an input that appears in place of the name
+  on the row: a rename is a write, and a surface that writes takes the form surface whatever its
+  size.
+- **A validation error marks its own field** and no summary callout lists it
+  ([[rules/interface]], under *Validation errors*).
+- **The rename procedure is `procedure.member`**, and it reaches `ctx.host` rather than
+  `ctx.db`. The workspace belongs to somebody, so it is not public however small the write looks
+  ([[rules/api-layer]], under *Who may call*).
+- **Every `invoke` goes through the Tauri facade** ([[rules/api-layer]], under *Where things
+  live*).
+- **The application's own surfaces stay on the shared standalone surface**, and nothing here adds
+  a sixth application screen or changes one.
+- **The tone vocabulary is the five in `$lib/design/tone`** and the updates section takes its
+  tones from there ([[rules/interface]], under *Tone*).
+- **The redesign moves what the updates section presents and drops none of it without saying so.**
+  It presents six things today: the current version, an available version, a release date,
+  release notes, download progress, and the way to restart. The prototype decides where each one
+  goes and whether it is standing or transient. A presentation that drops one records that it did
+  and why, in the write-up criterion 2b asks for. *Added during `/refine`: without this, "find a
+  better design" and "present less" are the same instruction, and the release notes are the piece
+  most easily lost.*
+- **The diagnostics control and the updates control agree with each other.** Making one row on
+  `/settings` an icon while its neighbour keeps a text button is the odd-one-out this is meant to
+  remove. Requirements 2 and 3 are one presentation decision reached from two directions.
+- **Nothing here reopens what signing in does.** Requirement 1 changes what is drawn underneath
+  the card, not the card, the admission ladder or the session window.
+- **The workspace name is not a credential**, and the row that carries it is not one either. What
+  must not cross the boundary is the session token and the workspace token, which already do not.
+
+# Checks
 
 1. On a machine with no account, opening the account menu and selecting settings shows the
    settings page inside the rail. The language control changes the language, the notice-days
@@ -295,45 +352,7 @@ this installation rather than on the workspace read as controls rather than as s
    label reads "export / import" and "تصدير / استيراد", and `settings.transferTitle` is gone from
    both locale files having lost its only caller. *(R5)*
 
-## Constraints
-
-- **The decision about which address draws has to be reachable from `node:test`.** A runes file
-  cannot be imported by the harness at all, which `routes/+layout.svelte` states in its own
-  comment and which `layout/startup-surface.ts` is the standing answer to: the pre-locale screen
-  put its one decision in a plain module and tested it there. Criterion 1c is not satisfiable
-  with the decision left inline in the route, and this constraint exists so that is discovered
-  now rather than at the end.
-- **The rename form is the shared form surface**, with a declared weight, per
-  [[rules/interface]] under *Form surface*. It is not an input that appears in place of the name
-  on the row: a rename is a write, and a surface that writes takes the form surface whatever its
-  size.
-- **A validation error marks its own field** and no summary callout lists it
-  ([[rules/interface]], under *Validation errors*).
-- **The rename procedure is `procedure.member`**, and it reaches `ctx.host` rather than
-  `ctx.db`. The workspace belongs to somebody, so it is not public however small the write looks
-  ([[rules/api-layer]], under *Who may call*).
-- **Every `invoke` goes through the Tauri facade** ([[rules/api-layer]], under *Where things
-  live*).
-- **The application's own surfaces stay on the shared standalone surface**, and nothing here adds
-  a sixth application screen or changes one.
-- **The tone vocabulary is the five in `$lib/design/tone`** and the updates section takes its
-  tones from there ([[rules/interface]], under *Tone*).
-- **The redesign moves what the updates section presents and drops none of it without saying so.**
-  It presents six things today: the current version, an available version, a release date,
-  release notes, download progress, and the way to restart. The prototype decides where each one
-  goes and whether it is standing or transient. A presentation that drops one records that it did
-  and why, in the write-up criterion 2b asks for. *Added during `/refine`: without this, "find a
-  better design" and "present less" are the same instruction, and the release notes are the piece
-  most easily lost.*
-- **The diagnostics control and the updates control agree with each other.** Making one row on
-  `/settings` an icon while its neighbour keeps a text button is the odd-one-out this is meant to
-  remove. Requirements 2 and 3 are one presentation decision reached from two directions.
-- **Nothing here reopens what signing in does.** Requirement 1 changes what is drawn underneath
-  the card, not the card, the admission ladder or the session window.
-- **The workspace name is not a credential**, and the row that carries it is not one either. What
-  must not cross the boundary is the session token and the workspace token, which already do not.
-
-## Out of scope
+# Out of scope
 
 - **Creating a second workspace, switching between workspaces, inviting anybody, and removing
   anybody.** Each is offered and inert today, each needs a control-plane route this does not add,
@@ -359,23 +378,7 @@ this installation rather than on the workspace read as controls rather than as s
 - **Rendering release notes as markdown.** They arrive as text and go on being drawn as text.
 - **Renaming anything else.** No concept record gains a rename it does not have.
 
-## Assumptions
-
-- **The `workspace.name` column has a length the row can hold and no other constraint on it.**
-  Read from `database/schema.ts` at plan time; assumed here rather than checked because the
-  refusal in 4b exists either way and only its bound is in question.
-- **Nothing outside the control plane derives anything from a workspace's name.** Checked as far
-  as the store: the replica file is named `workspace-<id>.db`, the Turso database is named from
-  the id, and the only writes to the stored name in `sync/store.rs` are the three defaults. Not
-  proven exhaustively across the Rust tree.
-
-*What was an assumption here on 2026-08-21 and is not any more: **that the control plane could be
-deployed alongside a desktop release.** `apps/control-plane/README.md` says "Nothing is deployed"
-and that a desktop build whose `RENTABLE_CONTROL_PLANE_URL` is unset reaches no account and shows
-nothing. There is no running server to fall out of step with, the route and the desktop that
-calls it ship from one branch, and the version-skew refusal requirement 4b would otherwise have
-owed does not exist. It is recorded rather than deleted because it was load-bearing for the
-sizing.*
+# Decisions
 
 ## Open questions
 

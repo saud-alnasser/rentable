@@ -5,7 +5,7 @@ use-when: "building or reviewing ticket 15 of effort 854, or anything that opens
 # A stalled sync holds `connect()`
 
 Measured 2026-10-06 by ticket 15's implementer, as the plan's measure-first step required
-([[efforts/854-bugs-and-edge-cases-across-the-app/plan]], *15. Replica network calls are bounded*,
+([[efforts/854-bugs-and-edge-cases-across-the-app/spec]], *15. Replica network calls are bounded*,
 *The open measurement*).
 
 ## What was run

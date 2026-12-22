@@ -1,5 +1,7 @@
 ---
 use-when: "building, running, or configuring the desktop shell"
+version: tauri 2.11.5, @tauri-apps/cli 2.11.4
+source: the code and configuration, read on 2026-12-22
 ---
 
 # Tauri CLI
@@ -29,9 +31,7 @@ pnpm tauri dev        # the same thing, unaliased
 The full app — Rust side, webview, database. `pnpm dev:desktop` is `pnpm tauri dev` under
 another name. There is no service to start beside it: an organization lives on its owner's own
 Turso account, and a machine with no organization set up is walked through creating or joining
-one. *The root's `dev` ran the control plane alongside it from #627 until the control plane
-retired on 2026-09-12, because the sign-in wall (#571) had left no route into a workspace that
-did not go through one.*
+one.
 
 **`pnpm dev:web` is the vite-only script**, which is what plain `pnpm dev` used to be — renamed
 2026-08-20 so that `dev` could mean the application. Inside `apps/desktop` it is the package's
@@ -76,11 +76,11 @@ and what `Info.plist` carries on macOS; a development build has no installer, so
 command above reaches it there. The single-instance plugin is what makes a second launch with a
 link hand it to the instance already running instead of opening another window.
 
-What happens next is `apps/desktop/tauri/src/organization/join.rs`'s: Rust holds the link,
+What happens next is `apps/desktop/tauri/src/organization/invitation/join.rs`'s: Rust holds the link,
 announces it to the shell, and the shell puts the join screen on with the link already read.
 A link that reaches nothing, because a chat client refuses unknown schemes or the machine has
 never run the application, is pasted into the same screen. The scheme's spelling is
-`organization/link.rs`'s and nothing else parses a link.
+`organization/invitation/link.rs`'s and nothing else parses a link.
 
 ## Build a release bundle
 
@@ -109,8 +109,7 @@ cargo commands in `cargo.md` are minutes faster.
 `TAURI_UPDATER_PUBLIC_KEY` is read **at build time** from
 `.env`. Calling `tauri` directly, without the wrapper, produces a binary built with the
 value missing — it compiles and it runs, and updates are quietly broken. That is
-why the desktop's `dev` and `build` both go through `scripts/tauri-with-env.mjs` rather than
-through the CLI. *The Google OAuth values were read the same way until Google sign-in retired
-on 2026-09-12; the Turso consent needs nothing baked in.*
+why the desktop's `dev` and `build` both go through `apps/desktop/scripts/tauri-with-env.mjs` rather than
+through the CLI.
 
 Signing keys are CI-only secrets and are never in `.env`. Start from `apps/desktop/.env.example`.

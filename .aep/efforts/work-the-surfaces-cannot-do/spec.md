@@ -1,6 +1,54 @@
 ---
 status: implemented
+title: Work the surfaces cannot do
 ---
+
+# Outcome
+
+The application does the work its surfaces already imply: it finds what it displays,
+answers the keyboard, narrows and moves its own data, remembers what was done to a record,
+and continues a contract instead of only copying it.
+
+## Scope
+
+*Derived 2026-08-17 from the Problem's seven items and the ticket set they were cut into.*
+
+- **Search matching, on both sides.** The matching primitive that serves five lists and the
+  palette, and whatever produces the comparable form of a stored value.
+- **Keyboard operation.** A shared shortcut registry, the sheet generated from it, and
+  per-record focus inside a list.
+- **List narrowing.** A filter vocabulary a concept declares and the shell positions, carried
+  into the read — and the shared period the landing figures and the ledger both want.
+- **Data in and out.** An import path with validation and a confirmed preview, and the export
+  control becoming a menu with room to name a direction and a format.
+- **A durable record history**, read from the mutation declaration that already exists.
+- **Acting on many records at once**, and **running an action from the palette**.
+- **Contract renewal**, producing a successor through the existing domain rules.
+
+## Requirements
+
+*Derived 2026-08-17. Each is the corresponding acceptance criterion stated as an obligation;
+the criteria were the only statement of intent this spec previously carried.*
+
+1. Search matches numerals as they are rendered on screen, in both locales.
+2. Search matches an Arabic name across orthographic variation — alef forms, diacritics,
+   tatweel, taa marbuta.
+3. Every keyboard shortcut in the application is enumerable, and the sheet the user opens is
+   generated from that registration rather than maintained beside it.
+4. A list is fully operable from the keyboard — moved through, opened, and searched.
+5. More than one list offers a filter, and filtering narrows the read rather than the loaded
+   set.
+6. The landing figures and the payment ledger answer about one shared period vocabulary.
+7. A file exported from a directory imports back into it, and a file whose rows collide is
+   refused — naming the offending rows — before anything is written.
+8. Both offered export formats open in Excel with Arabic text intact.
+9. A record's history survives a restart.
+10. A list selects several records and applies one action to all of them.
+11. An action runs from the palette without navigating to the surface that owns it.
+12. A contract under the renewals rank is renewed into a successor whose term follows the
+    original's without altering it.
+
+# Context
 
 **The map is [#487](https://github.com/saud-alnasser/rentable/issues/487)**, and its
 sub-issue list — not this file — carries live ticket state. The build tickets cut under it
@@ -19,8 +67,6 @@ Architecture, Approach, Acceptance Criteria, Risks and Out of Scope carried over
 wording intact. **Scope**, **Requirements**, **Testing Strategy** and **Components** are
 derived — each is stated from material already in this file, and neither adds nor removes
 scope. Three ADR references were repaired to the rules that replaced them.*
-
-# Problem
 
 The interface overhaul reached its destination: every surface is the shape its own data
 and purpose call for, and no surface is left carrying idioms the rest dropped. What it did
@@ -52,52 +98,28 @@ What an operator cannot do today, all of it observable without reading any code:
 - **Renew a contract.** The queue files contracts under a renewals rank and offers no way
   to renew one; the nearest action copies a contract rather than continuing its term.
 
-# Goal
+# Constraints
 
-The application does the work its surfaces already imply: it finds what it displays,
-answers the keyboard, narrows and moves its own data, remembers what was done to a record,
-and continues a contract instead of only copying it.
+- **Arabic is streamlined, not accommodated.** Both locales ship working on every ticket
+  here. This effort's lead item exists precisely because that standard was met visually and
+  missed underneath.
+- **`design/primitive/` is a permanent fork.** A new primitive may be added through the
+  CLI; an existing one is changed by hand. The flags that regenerate in place discard the
+  i18n and `dir` wiring in more than thirty files, and the damage renders rather than
+  erroring.
+- **Two of the decisions this effort must obey rest on a premise about to be removed.**
+  A separate platform effort ([[efforts/a-workspace-follows-its-user/spec]]) will make a
+  workspace a remote database shared by several users. [[rules/data]], under *List reads*, licenses whole
+  result sets on the stated ground that there is no server and the file is local;
+  [[rules/data]], under *Undo*, rejected a durable journal on the single ground that a workspace is one
+  syncable unit whose conflicts are resolved by choosing a whole side. Neither rule is wrong
+  today. Both have their premise deleted by that effort, and superseding them is that
+  effort's work — its decision 09 — not this one's.
+- **The domain model is not reopened.** Contract statuses, payment rules and the identity
+  forms stand. Renewal produces a contract through the existing rules rather than changing
+  them.
 
-# Scope
-
-*Derived 2026-08-17 from the Problem's seven items and the ticket set they were cut into.*
-
-- **Search matching, on both sides.** The matching primitive that serves five lists and the
-  palette, and whatever produces the comparable form of a stored value.
-- **Keyboard operation.** A shared shortcut registry, the sheet generated from it, and
-  per-record focus inside a list.
-- **List narrowing.** A filter vocabulary a concept declares and the shell positions, carried
-  into the read — and the shared period the landing figures and the ledger both want.
-- **Data in and out.** An import path with validation and a confirmed preview, and the export
-  control becoming a menu with room to name a direction and a format.
-- **A durable record history**, read from the mutation declaration that already exists.
-- **Acting on many records at once**, and **running an action from the palette**.
-- **Contract renewal**, producing a successor through the existing domain rules.
-
-# Requirements
-
-*Derived 2026-08-17. Each is the corresponding acceptance criterion stated as an obligation;
-the criteria were the only statement of intent this spec previously carried.*
-
-1. Search matches numerals as they are rendered on screen, in both locales.
-2. Search matches an Arabic name across orthographic variation — alef forms, diacritics,
-   tatweel, taa marbuta.
-3. Every keyboard shortcut in the application is enumerable, and the sheet the user opens is
-   generated from that registration rather than maintained beside it.
-4. A list is fully operable from the keyboard — moved through, opened, and searched.
-5. More than one list offers a filter, and filtering narrows the read rather than the loaded
-   set.
-6. The landing figures and the payment ledger answer about one shared period vocabulary.
-7. A file exported from a directory imports back into it, and a file whose rows collide is
-   refused — naming the offending rows — before anything is written.
-8. Both offered export formats open in Excel with Arabic text intact.
-9. A record's history survives a restart.
-10. A list selects several records and applies one action to all of them.
-11. An action runs from the palette without navigating to the surface that owns it.
-12. A contract under the renewals rank is renewed into a successor whose term follows the
-    original's without altering it.
-
-# Acceptance Criteria
+# Checks
 
 Numbered 2026-08-17 to trace against the requirements above; wording otherwise unchanged.
 
@@ -123,28 +145,7 @@ Numbered 2026-08-17 to trace against the requirements above; wording otherwise u
 12. A contract under the renewals rank can be renewed, and the result is a contract whose term
     follows the original's without altering it. *(R12 — #496)*
 
-# Constraints
-
-- **Arabic is streamlined, not accommodated.** Both locales ship working on every ticket
-  here. This effort's lead item exists precisely because that standard was met visually and
-  missed underneath.
-- **`design/primitive/` is a permanent fork.** A new primitive may be added through the
-  CLI; an existing one is changed by hand. The flags that regenerate in place discard the
-  i18n and `dir` wiring in more than thirty files, and the damage renders rather than
-  erroring.
-- **Two of the decisions this effort must obey rest on a premise about to be removed.**
-  A separate platform effort ([[efforts/a-workspace-follows-its-user/spec]]) will make a
-  workspace a remote database shared by several users. [[rules/data]], under *List reads*, licenses whole
-  result sets on the stated ground that there is no server and the file is local;
-  [[rules/data]], under *Undo*, rejected a durable journal on the single ground that a workspace is one
-  syncable unit whose conflicts are resolved by choosing a whole side. Neither rule is wrong
-  today. Both have their premise deleted by that effort, and superseding them is that
-  effort's work — its decision 09 — not this one's.
-- **The domain model is not reopened.** Contract statuses, payment rules and the identity
-  forms stand. Renewal produces a contract through the existing rules rather than changing
-  them.
-
-# Out of Scope
+# Out of scope
 
 - **Notes, attachments, desktop reminders, printing, and first-run onboarding.** All of them
   need a domain model that does not exist — there is no free-text column and no file storage
@@ -159,7 +160,9 @@ Numbered 2026-08-17 to trace against the requirements above; wording otherwise u
 - **Pruning or exporting the history journal.** It is written and read here; retention policy
   is not settled by this effort.
 
-# Risks
+# Decisions
+
+## Risks
 
 - **Four tickets are specified against decisions the platform effort will supersede** — the
   filter narrowing (#492), the latency assumption behind acting on many records at once
@@ -178,7 +181,7 @@ Numbered 2026-08-17 to trace against the requirements above; wording otherwise u
   mode is cheap to repeat and silent: a closing keyword in a pull request body closes a map
   the merge did not deliver ([[references/github]] carries the constraint).
 
-# Architecture
+## Architecture
 
 Four of the nine tickets are entirely inside the webview and are unaffected by anything the
 platform effort does: the shortcut registry and the sheet that reads it, keyboard reach into
@@ -272,7 +275,7 @@ model are computed from its period, so extending a period that already has payme
 it rewrites history rather than continuing it. The successor carries the predecessor's
 tenant, units, interval and cost, and starts where the predecessor ended.
 
-## The alternatives that lost
+### The alternatives that lost
 
 - **Normalizing only the search term, not the stored side.** Half the fix, and the half that
   cannot work: a normalized pattern compared against an unnormalized column matches less than
@@ -311,7 +314,7 @@ tenant, units, interval and cost, and starts where the predecessor ended.
 - **Renewal as an edit to the contract's end date.** Rejected above — it rewrites the record
   of the term actually served.
 
-# Components
+## Components
 
 *Derived 2026-08-17 from the Architecture above; adds nothing to it.*
 
@@ -332,7 +335,7 @@ under `apps/desktop/`.*
 | the journal, as a second consumer of the mutation declaration | `apps/desktop/src/lib/design/mutation.ts`, the schema module | #495 |
 | renewal as a contract-domain action | `apps/desktop/src/lib/contract/` | #496 |
 
-# Data Model
+## Data Model
 
 One addition: **the history journal is data at rest**, and it is the only schema change in
 this effort. Its shape is its ticket's (#495) and is not fixed here. Everything else — search
@@ -347,7 +350,7 @@ substitutable character — a statement about existing columns, carrying no data
 no migration. The measurements and the condition that would reopen the question are in
 [[efforts/work-the-surfaces-cannot-do/evidence/prototypes/what-the-folded-search-actually-costs]].
 
-# Technical Approach
+## Technical Approach
 
 **The lead is search**, because it is the only item here that is closer to a defect than a
 feature, it gates nothing, and it is untouched by the platform effort. It ships first
@@ -365,7 +368,7 @@ inherits — the vocabulary's shape, and where the spreadsheet format's library 
 Everything else in the set gates on nothing, except the four items waiting on the platform
 effort.
 
-# Migration
+## Migration
 
 **Normalizing the stored side of search rewrites how existing rows are matched.** A column
 normalized on write leaves every record written before it unmatched by exactly the query
@@ -381,7 +384,7 @@ having no stored side to leave stale. The precedent the paragraph offered is the
 followed, and the alternative that would have needed it is rejected under **The alternatives
 that lost**.
 
-# Testing Strategy
+## Testing Strategy
 
 *Derived 2026-08-17. How each acceptance criterion is checked, against
 [[rules/testing]] and what the harness can actually reach.*
@@ -403,7 +406,7 @@ that lost**.
 **Two criteria cannot be fully automated** — 4 (partly) and 8 (entirely) — and they are named
 here so that a green suite is not mistaken for a met spec.
 
-# Operational Considerations
+## Operational Considerations
 
 - **A journal is data at rest that grows without bound.** Nothing in the application prunes
   anything today, and a workspace travels to Drive as a whole file. Detection is the workspace
@@ -418,7 +421,7 @@ here so that a green suite is not mistaken for a met spec.
   1.4 MB the seeded workspace weighs today. That is the shape of the problem — slow, and not
   slow enough to leave forever.
 
-# Technical Risks
+## Technical Risks
 
 - **Normalizing the stored side of search touches existing rows.** A column that is
   normalized on write leaves every record written before it unmatched by exactly the query

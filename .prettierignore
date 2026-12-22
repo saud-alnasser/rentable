@@ -20,7 +20,7 @@ build
 # Agent configuration. Most files under here are installed verbatim from the
 # workflow's distribution, so reflowing any of them to printWidth would break
 # that byte-for-byte comparison and make every update show a spurious diff.
-# `CLAUDE.md` and `AGENTS.md` are deliberately not listed: they are authored
-# here and stay format-enforced with the rest of the repository's root.
+# `AGENTS.md` is deliberately not listed: it is authored
+# here and stays format-enforced with the rest of the repository's root.
 /.aep/
 /.claude/

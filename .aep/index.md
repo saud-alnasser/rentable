@@ -2,700 +2,121 @@
 
 # AEP index
 
-Derived state. The filesystem is authoritative — this table only says what
-is there and when it applies, so you can decide what to read.
-
-Start at [[protocol]].
-
-## Policies
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[policies/artifacts]] | about to create, change, move, or remove anything under .aep/ — whose it is, where it belongs, and what shape it takes | .aep/**/*.md | — |
-| [[policies/execution/parallel]] | a full-lane wave of two or more tickets is dispatched to sub-agents, or a child returns | — | — |
-| [[policies/execution]] | an effort is in progress — deriving tasks, implementing, converging, or reviewing | — | — |
-| [[policies/reporting]] | about to write anything a human will read: session output, a commit message, a pull request, a code comment, a README; or a turn's report does not take the shape it should | — | — |
-| [[policies/tracker]] | the repository's version-control rule sets tracker to github or gitlab, and an effort is opened, landed, closed, or abandoned | — | — |
-
-## Rules
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[rules/api-layer]] | adding or changing a router, a domain module, a database client or transport, or anything crossing the Tauri IPC boundary | apps/desktop/src/lib/api/**, apps/desktop/src/lib/app/**, apps/desktop/src/lib/feature/**, apps/desktop/src/lib/*/router.ts, apps/desktop/src/lib/*/*/router.ts, apps/desktop/src/lib/contract/row.ts, apps/desktop/src/lib/*/reconcile.ts, apps/desktop/src/lib/*/host.ts, apps/desktop/src/lib/*/tauri.ts, apps/desktop/src/lib/platform/database/** | — |
-| [[rules/credentials]] | a credential this application holds is being stored, refreshed, or handed to somebody | apps/desktop/tauri/src/credential/**, apps/desktop/tauri/src/machine/**, apps/desktop/tauri/src/sync/**, apps/desktop/tauri/src/turso/**, apps/desktop/tauri/src/organization/**, apps/desktop/tauri/src/upgrade/**, apps/desktop/src/lib/sync/**, apps/desktop/src/lib/organization/** | — |
-| [[rules/data]] | a read, a write, a cached query, derived state, or undo is in question | apps/desktop/src/lib/design/**, apps/desktop/src/lib/mutation/**, apps/desktop/src/lib/undo/**, apps/desktop/src/lib/transfer/**, apps/desktop/src/lib/api/**, apps/desktop/src/lib/platform/database/**, apps/desktop/src/lib/payment/**, apps/desktop/src/lib/contract/reconcile.ts, apps/desktop/tauri/src/database/** | — |
-| [[rules/frontend]] | writing or changing Svelte components, routes, styles, or client state | apps/desktop/src/lib/**, apps/desktop/src/routes/**, apps/desktop/src/app.css, packages/design/src/**, packages/design/components.json | — |
-| [[rules/interface]] | a surface is being placed, built, or restyled — a screen, a block, a list row, a form, or a cell | apps/desktop/src/lib/**/component/**, apps/desktop/src/lib/design/block/**, apps/desktop/src/lib/design/cell/**, apps/desktop/src/lib/dashboard/**, apps/desktop/src/lib/contract/**, apps/desktop/src/lib/payment/component/**, apps/desktop/src/routes/**, apps/desktop/src/app.css, packages/design/src/lib/block/**, packages/design/src/lib/primitive/**, packages/design/src/lib/tokens.css | — |
-| [[rules/migrations]] | adding or changing a workspace migration or an organization's change of format | packages/workspace-migrations/**, apps/desktop/tauri/src/upgrade/format/** | — |
-| [[rules/module-layout]] | adding a module, a file, or a directory under src/ or tauri/src/, including throwaway prototype code | apps/desktop/src/**, apps/desktop/tauri/src/**, packages/design/src/** | — |
-| [[rules/staging]] | an effort's `## Needs you` holds a check the owner makes by looking at the interface, or an effort holding one is handed over | — | — |
-| [[rules/testing]] | writing or changing a test, or deciding what a change must be tested at | apps/desktop/src/**, apps/desktop/tauri/src/**, packages/design/src/**, packages/testing/** | — |
-| [[rules/tracker]] | creating, reading, claiming, or labelling a ticket, or deciding whether work is a ticket at all | — | — |
-| [[rules/version-control]] | branching, committing, opening a pull request, or landing work here | — | — |
-| [[rules/workstation]] | about to create, edit or delete anything on disk, creating a worktree, or writing a brief for an agent that will | — | — |
-
-## Contexts
-
-| Artifact | Load when | Paths | Owner |
-| --- | --- | --- | --- |
-| [[contexts/desktop/components]] | choosing a component to show data, show status, take an action, choose a value, disclose detail, interrupt or guide in the app | packages/design/src/lib/**, apps/desktop/src/lib/design/**, apps/desktop/src/**/*.svelte | — |
-| [[contexts/desktop/contract]] | the request touches contracts, payments, unit assignments, or any derived status | apps/desktop/src/lib/contract/**, apps/desktop/src/lib/payment/** | — |
-| [[contexts/desktop/feature]] | adding, removing or changing a feature, a record kind or a capability, on either side of the IPC boundary | apps/desktop/src/lib/app/**, apps/desktop/src/lib/feature/**, apps/desktop/tauri/src/lib.rs, apps/desktop/tauri/src/*/plugin.rs, apps/desktop/tauri/build.rs, apps/desktop/tauri/capabilities/default.json | — |
-| [[contexts/desktop/organization]] | the request touches an organization, its members, their roles and permissions, their vaults, or the account it lives on | apps/desktop/tauri/src/organization/**, apps/desktop/tauri/src/upgrade/**, apps/desktop/src/lib/organization/**, apps/desktop/src/lib/startup/machine.ts, apps/desktop/src/lib/startup/wall.ts | — |
-| [[contexts/desktop/persistence]] | the request touches the schema, migrations, or how queries reach SQLite | apps/desktop/src/lib/platform/database/**, apps/desktop/tauri/src/database/**, apps/desktop/tauri/src/persisted.rs, packages/workspace-migrations/** | — |
-| [[contexts/desktop/property]] | the request touches complexes or units | apps/desktop/src/lib/complex/** | — |
-| [[contexts/desktop/remote-sync]] | the request touches signing in, or the credential a workspace replicates under | apps/desktop/tauri/src/machine/**, apps/desktop/tauri/src/sync/**, apps/desktop/tauri/src/turso/**, apps/desktop/tauri/src/http.rs, apps/desktop/src/lib/sync/** | — |
-| [[contexts/desktop/tenant]] | the request touches tenants, identity, or phone numbers | apps/desktop/src/lib/tenant/** | — |
-| [[contexts/repository]] | a term, boundary, or constraint about this repository is in question, before reaching for a narrower context | — | — |
-
-## References
-
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[references/cargo]] | running, building, or testing the Rust crate in apps/desktop/tauri/ | — |
-| [[references/changesets]] | a user-visible change needs a changelog entry before it lands | — |
-| [[references/drizzle-kit]] | the database schema changed and a migration has to be generated | — |
-| [[references/eslint]] | linting, or a CI lint failure has to be reproduced locally | — |
-| [[references/git]] | inspecting history, diffing, or recovering where a concept moved | — |
-| [[references/github]] | working with issues, pull requests, or CI runs on GitHub | — |
-| [[references/graphite]] | branching, committing, or restacking — gt replaces git commit here | — |
-| [[references/node-test]] | running or writing the TypeScript test suite | — |
-| [[references/node]] | running this repository on Node — its pinned version, its scripts, or its built-in test runner | — |
-| [[references/pnpm]] | installing dependencies or running any repository script | — |
-| [[references/prettier]] | formatting, or a CI formatting failure has to be reproduced locally | — |
-| [[references/shadcn-svelte]] | adding or regenerating a design primitive | — |
-| [[references/stage]] | launching staging, writing a staged state, or photographing one | — |
-| [[references/svelte]] | building or running this Svelte or SvelteKit application | — |
-| [[references/tauri]] | building, running, or configuring the desktop shell | — |
-| [[references/turborepo]] | running a task across this monorepo's packages, or explaining why one was skipped | — |
-| [[references/turso]] | provisioning a workspace database, minting a token to sync with one, or reading what the desktop does to Turso | — |
-| [[references/typescript]] | type-checking this repository, or reading what its compiler is actually configured to enforce | — |
-| [[references/vite]] | building or serving this repository with Vite | — |
-| [[references/vitest]] | running or writing a component test | — |
+Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Skills
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[skills/domain]] | the words the problem is described in are doing the damage — a fuzzy term, or one word meaning three things | — |
-| [[skills/handoff]] | this session is ending or has run long, and the next session must pick the work up | — |
-| [[skills/help]] | the question is about AEP itself — what to reach for, and when | — |
-| [[skills/implement]] | a task exists and is ready to build | — |
-| [[skills/install]] | a repository has no .aep/ directory and should start running AEP | — |
-| [[skills/plan]] | a spec is settled and the technical approach is not yet decided | — |
-| [[skills/prose]] | writing a README, a pull request body, a changelog, or docs, or editing text that reads as though nobody wrote it | — |
-| [[skills/prototype]] | a technical or design question will not settle on paper and needs building to answer | — |
-| [[skills/prune]] | the .aep/ tree has accumulated stale, contradicted, or orphaned artifacts | — |
-| [[skills/refine]] | a spec exists but reads as ambiguous, under-constrained, or too agreeable | — |
-| [[skills/research]] | a decision turns on a fact that is not in this repository | — |
-| [[skills/review]] | work is finished and about to land, or a diff needs judging against what was asked | — |
-| [[skills/specify]] | a change is wanted and no effort describes it yet | — |
-| [[skills/survey]] | the question is where the codebase is costing you, rather than a specific change | — |
-| [[skills/tasks]] | a spec is accepted and needs to become executable work | — |
-| [[skills/tdd]] | building a behaviour test-first, or pinning a bug down before fixing it | — |
-| [[skills/update]] | the running AEP release differs from the one this repository declares, protocol files look wrong, or the repository still carries a 1.x or 2.x layout | — |
+- [[skills/catchup]]: the human asks where things are, what changed or what needs them, comes back after a while, or wants that report on a timer; also each beat of a heartbeat
+  - [[skills/catchup/timers]]: arming, changing or ending a heartbeat's timer, or a thread stopped at a usage limit, in the runtime you are in
+- [[skills/ci]]: a GitHub repository should get or update its CI/CD: the integration check, the pull request title lint, the label job and labeler, releases with changesets, dependency updates, the @claude workflow, or the repository's merge and workflow settings
+- [[skills/effort]]: a change is wanted that fits one pull request: a feature, a fix, a refactor, a UI change, or one effort from a vision's map
+  - [[skills/effort/footprint]]: an effort starts a server, a container or another program, or makes files outside its worktree, and when aep close or the Stop hook lists what an effort left on this machine
+  - [[skills/effort/helpers]]: deciding whether part of an effort should go to a sub-agent or a script, and briefing a sub-agent well
+  - [[skills/effort/landing]]: an effort's checks and review are done, and its branch is to become a pull request ready to merge, or merged where the spec says merge: auto
+  - [[skills/effort/levels]]: choosing the reasoning effort or the model tier a spec, a thread or a sub-agent runs at, or the work turns harder or easier mid-way
+  - [[skills/effort/runtimes]]: setting a level or a model, naming a thread, showing a visual, waiting on checks, or launching an agent on another provider, in the runtime you are in
+  - [[skills/effort/services]]: a test, a tool or a check needs a service outside this machine: a paid API, a model, email, SMS, payments, cloud, or anything with a quota
+  - [[skills/effort/sharpen]]: drafting an effort's spec, from a request, an issue or a vision's map, or a choice in it will not settle on paper: a technical question, or a novel design
+  - [[skills/effort/start]]: an effort is starting, from a description, an issue, or a vision's launch, before its spec is written
+  - [[skills/effort/tracker]]: tracker is github or gitlab in settings.md, and an effort or a vision opens, closes, or stops
+  - [[skills/effort/ui]]: an effort builds or changes user interface: screens, components, layout, visual style, interaction, or copy
+  - [[skills/effort/verify]]: verifying an effort's checks: writing a test, driving the real app for evidence, measuring something, or a check that keeps failing after fixes
+- [[skills/explain]]: the human asks what something means, how it works or what a change does, or did not follow an answer; or a plan, a change they will notice or options go to them
+  - [[skills/explain/components]]: drawing an idea for `/aep:explain`: the parts a page can have, each written out, to start from and change
+- [[skills/handoff]]: the work must move to another session, another runtime or another person, or the human asks for a handoff
+- [[skills/install]]: a repository has no .aep/ directory and should start running AEP, or a new repository should be created and set up
+- [[skills/labels]]: a repository's tracker should carry AEP's label set: a new repository, or one whose labels should be replaced by the set
+- [[skills/learn]]: you had to look something up about a tool, an area of the code, or the human's preferences, and the next agent should not have to look again
+  - [[skills/learn/home]]: reading or changing a setting or a standing preference, at home, for a project or for one person in it, or what AEP keeps in ~/.aep/
+  - [[skills/learn/models]]: choosing which model an agent runs on, writing or changing the human's model roster, or wondering why a spec never names a model
+  - [[skills/learn/product-docs]]: reading or updating a product document the human wrote: a specs.md, a design document, a technical design PDF, wireframes, or a brief
+  - [[skills/learn/roster]]: writing or reading the human's model roster in their settings, or reading why aep route picked a model
+  - [[skills/learn/routing]]: reading why aep route picked a model, or what runs when a model cannot
+- [[skills/manage]]: a repository already on AEP needs upgrading to the running release, an explanation of AEP, its stale files cleaned, its run costs measured, or runtime memory folded into AEP
+  - [[skills/manage/audit]]: instructions, rules or permissions have piled up in a repository or a person's settings, and the human wants to know what can go and what a tool should enforce instead
+  - [[skills/manage/fresh]]: the human wants a repository brought to this release as if it had started on it, rather than only what an older release left put right
+  - [[skills/manage/upgrade-4]]: upgrading a repository from AEP 4.x to 5
+  - [[skills/manage/upgrade]]: a repository on AEP 5 declares an older release, or the human asks whether everything is up to date: what to replace, what to show them, and how to update what they approve
+- [[skills/reframe]]: a new vision is being written, once, before its map; or the human asks to reframe a vision, a design or a description in the expert words of its field
+- [[skills/repo]]: a repository should get or update its own files: the pull request template, issue forms, CODEOWNERS, a licence, SECURITY or CONTRIBUTING, guardrails against acts nobody can undo, a README skeleton, or a starting project shape
+- [[skills/review]]: a finished effort, a branch, or a diff needs judging before it goes to the human, or the human asks for a review
+  - [[skills/review/survey]]: the question is where the codebase's architecture is costing time or causing bugs, rather than whether one change is right
+- [[skills/vision]]: the human wants something bigger than one pull request: a product, a feature set, a milestone, or a direction to pursue across several efforts
+  - [[skills/vision/claude-code]]: running /aep:vision in the Claude Code CLI or another runtime without T3 Code threads, to run each effort in its own session
+  - [[skills/vision/iteration]]: starting or growing the project's kit of debug and test tools, choosing between a unit test, an automated run and an agent driving the app, or making tools that several agents use at once
+  - [[skills/vision/orchestrating]]: a vision's efforts are launched, run in parallel, kept mergeable, or the vision is started or resumed with /aep:vision <slug> or /aep:vision #<parent issue>
+  - [[skills/vision/running]]: a vision is running: launching a thread at its level, deciding a product call under product: vision, showing or sharing the board, taking new direction, beating its heartbeat, or recovering after a host restart or a usage limit
+  - [[skills/vision/t3code]]: running /aep:vision under T3 Code, to launch each effort as its own thread and collect the results
+- [[skills/write]]: writing text people will read and keep: a README, docs, a pull request, a changelog, UI copy, a commit message, a code comment, or a report to the human
+  - [[skills/write/reports]]: reporting to the human: a heartbeat, a catch-up, a landed effort, a question, a block, a plan or an explainer
+  - [[skills/write/visuals]]: showing the human a status, progress, a plan or a comparison, in the chat, on a page, in a pull request or in an issue: which colour, bar, card, time or heading to use
 
 ## Agents
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[agents/implementer]] | a whole task is ready to build and the declared edges leave it gating none of the others | — |
-| [[agents/researcher]] | a decision depends on facts that are not in this repository, and the sources would otherwise be read in the orchestrator's context | — |
-| [[agents/reviewer-correctness]] | a diff needs judging on whether it does what was asked and actually works | — |
-| [[agents/reviewer-standards]] | a diff needs judging against what this repository documents about how code is written here | — |
+- [[agents/builder]]: a large, genuinely independent slice of an effort, with its own files and its own checks, is worth building in parallel
+- [[agents/reviewer]]: a finished change needs judging by someone who did not write it, against what was asked
+- [[agents/scout]]: a wide read-only question can be answered beside the work: searching a large codebase, reading many documents, or comparing libraries
 
 ## Templates
 
-| Artifact | Load when | Owner |
-| --- | --- | --- |
-| [[templates/agent.template]] | defining a new agent role that a skill will dispatch | — |
-| [[templates/agents.template]] | writing or extending a runtime's entrypoint, so it reaches AEP without restating it | — |
-| [[templates/context.template]] | adding orientation for an area of this repository | — |
-| [[templates/plan.template]] | writing an effort's plan.md, the technical approach behind a settled spec | — |
-| [[templates/protocol.template]] | auditing what the bootstrap must contain, or porting AEP to a runtime whose entrypoint differs | — |
-| [[templates/prototype.template]] | recording what a prototype answered, before deleting the code | — |
-| [[templates/reference.template]] | recording how a tool is actually operated in this repository | — |
-| [[templates/research.template]] | recording what an investigation established | — |
-| [[templates/rule.template]] | adding a rule this repository discovered about how work must be done here | — |
-| [[templates/skill.template]] | authoring a skill for the protocol, or a note beside a shipped one | — |
-| [[templates/spec.template]] | writing or extending an effort's spec.md | — |
-| [[templates/ticket.template]] | writing a local task under .aep/efforts/<effort>/tickets/ | — |
+- [[templates/agents.template]]: writing or extending a runtime's entrypoint file, so it reaches AEP without restating it
+- [[templates/context.template]]: adding orientation for an area of this repository
+- [[templates/drive.template]]: writing or repairing a project's drive page, the recipe agents follow to run the real app and capture evidence
+- [[templates/heartbeat.template]]: setting a heartbeat's timer, or saying what a beat also does in this project, for every project, or for one vision or effort
+- [[templates/issue.template]]: writing the body of an issue: a roadmap item, a vision's parent issue, or the issue an effort opens for
+- [[templates/product.template]]: writing the product's own vision, the optional page above the milestone visions
+- [[templates/pull-request.template]]: writing or finalising the body of an effort's pull request or merge request
+- [[templates/reference.template]]: recording how a tool behaves, pinned to the version it was verified on
+- [[templates/rule.template]]: adding something that must always be done in this repository
+- [[templates/service.template]]: writing the manual of an outside service this project calls: how to use it, what it costs and the limit the human set
+- [[templates/spec.template]]: writing an effort's spec.md
+- [[templates/vision.template]]: writing a vision file for /aep:vision
+
+## Rules
+
+- [[rules/api-layer]]: adding or changing a router, a domain module, a database client or transport, or anything crossing the Tauri IPC boundary
+- [[rules/credentials]]: a credential this application holds is being stored, refreshed, or handed to somebody
+- [[rules/data]]: a read, a write, a cached query, derived state, or undo is in question
+- [[rules/frontend]]: writing or changing Svelte components, routes, styles, or client state
+- [[rules/interface]]: a surface is being placed, built, or restyled — a screen, a block, a list row, a form, or a cell
+- [[rules/migrations]]: adding or changing a workspace migration or an organization's change of format
+- [[rules/module-layout]]: adding a module, a file, or a directory under src/ or tauri/src/, including throwaway prototype code
+- [[rules/staging]]: an effort's `# Needs you` holds a check the owner makes by looking at the interface, or an effort holding one is handed over
+- [[rules/testing]]: writing or changing a test, or deciding what a change must be tested at
+- [[rules/tracker]]: reading, triaging or labelling an issue somebody opened, or resolving a bare #number
+- [[rules/version-control]]: committing, branching, opening an effort, or preparing work to land
+- [[rules/workstation]]: about to create or delete anything on disk, choosing where a build writes, or writing a brief for an agent that will
+
+## Contexts
+
+- [[contexts/desktop/components]]: choosing a component to show data, show status, take an action, choose a value, disclose detail, interrupt or guide in the app
+- [[contexts/desktop/contract]]: the request touches contracts, payments, unit assignments, or any derived status
+- [[contexts/desktop/feature]]: adding, removing or changing a feature, a record kind or a capability, on either side of the IPC boundary
+- [[contexts/desktop/organization]]: the request touches an organization, its members, their roles and permissions, their vaults, or the account it lives on
+- [[contexts/desktop/persistence]]: the request touches the schema, migrations, or how queries reach SQLite
+- [[contexts/desktop/property]]: the request touches complexes or units
+- [[contexts/desktop/remote-sync]]: the request touches signing in, or the credential a workspace replicates under
+- [[contexts/desktop/tenant]]: the request touches tenants, identity, or phone numbers
+- [[contexts/repository]]: a term, boundary, or constraint about this repository is in question, before reaching for a narrower context
+
+## References
+
+- [[references/cargo]] (cargo 1.100.1): running, building, or testing the Rust crate in apps/desktop/tauri/
+- [[references/changesets]] (@changesets/cli 3.0.1): a user-visible change needs a changelog entry before it lands
+- [[references/drizzle-kit]] (drizzle-kit 0.31.10): the database schema changed and a migration has to be generated
+- [[references/eslint]] (eslint 10.9.0): linting, or a CI lint failure has to be reproduced locally
+- [[references/github]] (gh 2.106.1): reading or writing this repository's issues, pull requests, labels, checks or rules on GitHub
+- [[references/graphite]] (gt 1.8.6): stacking one effort on another, or repairing a stack, with gt
+- [[references/node-test]] (node 24): running or writing the TypeScript test suite
+- [[references/pnpm]] (pnpm 12.4.1): installing dependencies or running any repository script
+- [[references/prettier]] (prettier 3.9.6): formatting, or a CI formatting failure has to be reproduced locally
+- [[references/shadcn-svelte]] (shadcn-svelte 1.7.0): adding or regenerating a design primitive
+- [[references/stage]] (vite 8.2, sql.js 1.14): launching staging, writing a staged state, or photographing one
+- [[references/tauri]] (tauri 2.11.5, @tauri-apps/cli 2.11.4): building, running, or configuring the desktop shell
+- [[references/turborepo]] (turbo 2.10.11): running a task across this monorepo's packages, or explaining why one was skipped
+- [[references/turso]] (turso 0.8.0-pre.7): provisioning a workspace database, minting a token to sync with one, or reading what the desktop does to Turso
+- [[references/vitest]] (vitest 5.0.1): running or writing a component test
 
 ## Efforts
 
-| Effort | Status | Spec | Research | Prototypes | Tickets |
-| --- | --- | --- | --- | --- | --- |
-| 767-the-control-plane-says-when-its-token-expires | implemented | [[efforts/767-the-control-plane-says-when-its-token-expires/spec]] | 0 | 0 | 0 |
-| 773-the-design-system-becomes-a-package | implemented | [[efforts/773-the-design-system-becomes-a-package/spec]] | 3 | 1 | 1 |
-| 810-the-contract-record-reads-as-one-in-arabic | implemented | [[efforts/810-the-contract-record-reads-as-one-in-arabic/spec]] | 0 | 0 | 3 |
-| 811-the-gates-and-the-contract-follow-the-code-into-the-package | implemented | [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/spec]] | 0 | 0 | 6 |
-| 812-the-desktop-declares-what-it-uses | implemented | [[efforts/812-the-desktop-declares-what-it-uses/spec]] | 0 | 0 | 1 |
-| 819-an-organization-hosts-its-own-workspaces | implemented | [[efforts/819-an-organization-hosts-its-own-workspaces/spec]] | 1 | 1 | 28 |
-| 824-the-way-in-and-the-workspace-control-are-redesigned | implemented | [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/spec]] | 0 | 0 | 17 |
-| 826-the-organization-and-the-way-in-are-rethought | implemented | [[efforts/826-the-organization-and-the-way-in-are-rethought/spec]] | 2 | 1 | 22 |
-| 828-the-link-needs-a-code-and-the-settings-area-guides | implemented | [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/spec]] | 5 | 0 | 29 |
-| 832-the-interface-speaks-one-language-and-guides | implemented | [[efforts/832-the-interface-speaks-one-language-and-guides/spec]] | 3 | 4 | 43 |
-| 835-the-rent-is-receipted-scheduled-and-chased | implemented | [[efforts/835-the-rent-is-receipted-scheduled-and-chased/spec]] | 1 | 0 | 19 |
-| 838-permissions-are-a-role-and-an-override | implemented | [[efforts/838-permissions-are-a-role-and-an-override/spec]] | 2 | 0 | 60 |
-| 840-a-feature-plugs-in-and-lives-in-one-place | implemented | [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]] | 2 | 0 | 77 |
-| 843-the-way-in-and-the-workspace-control-read-as-apple-would | implemented | [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/spec]] | 1 | 1 | 22 |
-| 846-the-settings-and-the-record-cards-are-rethought | implemented | [[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]] | 7 | 1 | 55 |
-| 851-the-way-out-the-password-fields-and-the-organizations-name | implemented | [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/spec]] | 0 | 0 | 20 |
-| 854-bugs-and-edge-cases-across-the-app | implemented | [[efforts/854-bugs-and-edge-cases-across-the-app/spec]] | 3 | 0 | 41 |
-| 857-updating-never-locks-a-member-out | implemented | [[efforts/857-updating-never-locks-a-member-out/spec]] | 2 | 2 | 41 |
-| 861-the-app-never-shows-something-false | implemented | [[efforts/861-the-app-never-shows-something-false/spec]] | 0 | 0 | 33 |
-| a-contract-keeps-its-units-through-a-transfer | implemented | [[efforts/a-contract-keeps-its-units-through-a-transfer/spec]] | 0 | 0 | 0 |
-| a-record-card-carries-its-actions-twice | implemented | [[efforts/a-record-card-carries-its-actions-twice/spec]] | 0 | 0 | 0 |
-| a-workspace-follows-its-user | implemented | [[efforts/a-workspace-follows-its-user/spec]] | 3 | 1 | 0 |
-| answers-menus-and-scrollbars | implemented | [[efforts/answers-menus-and-scrollbars/spec]] | 0 | 0 | 0 |
-| capabilities-only-one-surface-got | implemented | [[efforts/capabilities-only-one-surface-got/spec]] | 1 | 3 | 0 |
-| contract-work-queue-and-directory | implemented | [[efforts/contract-work-queue-and-directory/spec]] | 0 | 1 | 0 |
-| counts-cards-and-confirmations | implemented | [[efforts/counts-cards-and-confirmations/spec]] | 0 | 2 | 0 |
-| dependency-backlog-consolidation | implemented | [[efforts/dependency-backlog-consolidation/spec]] | 1 | 0 | 0 |
-| drive-command-surface-cutover | implemented | [[efforts/drive-command-surface-cutover/spec]] | 1 | 0 | 0 |
-| form-presentation-spec | implemented | [[efforts/form-presentation-spec/spec]] | 0 | 1 | 0 |
-| integration-gate-cost | implemented | [[efforts/integration-gate-cost/spec]] | 0 | 0 | 0 |
-| interface-feedback-first-pass | implemented | [[efforts/interface-feedback-first-pass/spec]] | 0 | 0 | 0 |
-| list-presentation-spec | implemented | [[efforts/list-presentation-spec/spec]] | 0 | 0 | 0 |
-| national-identity-validation | implemented | [[efforts/national-identity-validation/spec]] | 0 | 0 | 0 |
-| permissions-cross-the-boundary-and-the-workspace-page-reads-as-one | implemented | [[efforts/permissions-cross-the-boundary-and-the-workspace-page-reads-as-one/spec]] | 0 | 0 | 0 |
-| record-surface-and-visual-vocabulary | implemented | [[efforts/record-surface-and-visual-vocabulary/spec]] | 0 | 1 | 0 |
-| record-vocabulary-and-missing-views | implemented | [[efforts/record-vocabulary-and-missing-views/spec]] | 0 | 1 | 0 |
-| records-rows-and-decisions | implemented | [[efforts/records-rows-and-decisions/spec]] | 0 | 1 | 0 |
-| reversible-work-and-quieter-surfaces | implemented | [[efforts/reversible-work-and-quieter-surfaces/spec]] | 0 | 0 | 0 |
-| settings-and-the-workspace-finish-what-they-offer | implemented | [[efforts/settings-and-the-workspace-finish-what-they-offer/spec]] | 0 | 1 | 0 |
-| shell-presentation-spec | implemented | [[efforts/shell-presentation-spec/spec]] | 0 | 0 | 0 |
-| sql-proxy-value-conversion | implemented | [[efforts/sql-proxy-value-conversion/spec]] | 0 | 0 | 0 |
-| surfaces-the-overhaul-left-behind | implemented | [[efforts/surfaces-the-overhaul-left-behind/spec]] | 0 | 0 | 0 |
-| the-control-plane-declares-what-it-accepts | implemented | [[efforts/the-control-plane-declares-what-it-accepts/spec]] | 0 | 1 | 0 |
-| the-control-plane-keeps-its-records-on-turso | implemented | [[efforts/the-control-plane-keeps-its-records-on-turso/spec]] | 0 | 0 | 0 |
-| the-landing-screen-is-figures-over-sections | implemented | [[efforts/the-landing-screen-is-figures-over-sections/spec]] | 0 | 1 | 0 |
-| the-repository-becomes-a-monorepo | implemented | [[efforts/the-repository-becomes-a-monorepo/spec]] | 2 | 0 | 0 |
-| the-shell-says-whose-workspace-this-is | implemented | [[efforts/the-shell-says-whose-workspace-this-is/spec]] | 0 | 0 | 0 |
-| ui-overhaul | implemented | [[efforts/ui-overhaul/spec]] | 3 | 0 | 0 |
-| work-the-surfaces-cannot-do | implemented | [[efforts/work-the-surfaces-cannot-do/spec]] | 1 | 1 | 0 |
-
-## Tickets
-
-Every task of every effort. The tracker carries the effort, never its tasks.
-
-| Ticket | Effort | Status | Blocked by |
-| --- | --- | --- | --- |
-| [[efforts/773-the-design-system-becomes-a-package/tickets/01-a-second-consumer-proves-the-package-needs-no-change]] docs(design): a second consumer proves the package needs no change | 773-the-design-system-becomes-a-package | resolved | — |
-| [[efforts/810-the-contract-record-reads-as-one-in-arabic/tickets/01-the-unit-pane-counts-in-the-readers-digits]] fix(contract): the unit pane counts in the reader's digits | 810-the-contract-record-reads-as-one-in-arabic | resolved | — |
-| [[efforts/810-the-contract-record-reads-as-one-in-arabic/tickets/02-the-contract-record-draws-its-phone-through-the-cell]] fix(contract): the contract record draws its phone through the cell that states the rule | 810-the-contract-record-reads-as-one-in-arabic | resolved | — |
-| [[efforts/810-the-contract-record-reads-as-one-in-arabic/tickets/04-a-new-session-does-not-inherit-a-lapsed-replica-window]] fix(sync): a new session does not inherit the replica window of the one before it | 810-the-contract-record-reads-as-one-in-arabic | resolved | — |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/01-the-lint-gate-judges-navigation-in-the-package]] fix(tools): the lint gate judges navigation in the design package | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | — |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/02-the-callout-carries-the-slot-attribute]] fix(design): the callout carries the slot attribute every other primitive carries | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | — |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/03-a-record-that-is-loading-says-so-about-the-record]] fix(desktop): a record that is still loading says so about the record | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | — |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/04-the-package-can-test-a-component-that-navigates]] test(design): the package can test a component that navigates | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | 03 |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/05-the-screen-with-no-boundary-above-it-is-held-shut-by-a-test]] test(desktop): the screen with no boundary above it is held shut by a test rather than by three comments | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | — |
-| [[efforts/811-the-gates-and-the-contract-follow-the-code-into-the-package/tickets/06-a-test-holds-the-phone-rule-shut]] test(contract): a test holds the phone rule shut | 811-the-gates-and-the-contract-follow-the-code-into-the-package | resolved | 05 |
-| [[efforts/812-the-desktop-declares-what-it-uses/tickets/01-four-devdependencies-nothing-imports-are-removed]] chore(desktop): four devDependencies nothing has ever imported are removed | 812-the-desktop-declares-what-it-uses | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/01-the-live-remote-rule-admits-this-efforts-tests-by-name]] docs(aep): the live remote rule admits this effort's tests by name | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/02-the-oauth-core-stops-being-googles]] refactor(sync): the OAuth core stops being Google's | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/03-the-application-asks-turso-for-the-authority-it-needs]] feat(sync): the application asks Turso for the authority it needs | 819-an-organization-hosts-its-own-workspaces | resolved | 02 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/04-one-real-consent-settles-what-no-probe-could]] spike(sync): one real consent settles what no probe could | 819-an-organization-hosts-its-own-workspaces | resolved | 01, 03 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/05-the-platform-api-client-moves-into-rust]] feat(sync): the Platform API client moves into Rust | 819-an-organization-hosts-its-own-workspaces | resolved | 01, 21 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/06-the-vault-is-a-key-schedule-and-nothing-else]] feat(organization): the vault is a key schedule and nothing else | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/07-authority-is-signed-along-a-chain]] feat(organization): authority is signed along a chain | 819-an-organization-hosts-its-own-workspaces | resolved | 06 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/08-the-organization-database-is-a-replica]] feat(organization): the organization database is a replica | 819-an-organization-hosts-its-own-workspaces | resolved | 05, 06, 07 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/09-a-first-run-creates-an-organization-and-types-nothing]] feat(organization): a first run creates an organization and types nothing | 819-an-organization-hosts-its-own-workspaces | resolved | 04, 08 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/10-a-password-unlocks-a-vault-offline-in-any-organization]] feat(organization): a password unlocks a vault, offline, in any organization | 819-an-organization-hosts-its-own-workspaces | resolved | 09 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/11-an-administrator-invites-a-member]] feat(organization): an administrator invites a member | 819-an-organization-hosts-its-own-workspaces | resolved | 10 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/12-a-member-joins-by-opening-a-link]] feat(organization): a member joins by opening a link | 819-an-organization-hosts-its-own-workspaces | resolved | 11 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/13-a-member-changes-their-password-and-an-administrator-resets-one]] feat(organization): a member changes their password and an administrator resets one | 819-an-organization-hosts-its-own-workspaces | resolved | 12 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/14-an-owner-creates-a-workspace-and-grants-it]] feat(organization): an owner creates a workspace and grants it | 819-an-organization-hosts-its-own-workspaces | resolved | 10 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/15-removal-has-two-speeds]] feat(organization): removal has two speeds | 819-an-organization-hosts-its-own-workspaces | resolved | 14 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/16-a-migration-reaches-a-workspace-under-a-lease]] feat(organization): a migration reaches a workspace under a lease | 819-an-organization-hosts-its-own-workspaces | resolved | 14 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/17-a-refusal-from-the-account-is-explained-as-the-accounts]] feat(organization): a refusal from the account is explained as the account's | 819-an-organization-hosts-its-own-workspaces | resolved | 14 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/18-a-second-machine-restores-the-organization]] test(organization): a second machine restores the organization | 819-an-organization-hosts-its-own-workspaces | resolved | 12 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/19-the-control-plane-and-google-sign-in-are-retired]] chore(desktop): the control plane and Google sign-in are retired | 819-an-organization-hosts-its-own-workspaces | resolved | 13, 15, 16, 17, 18 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/20-the-consent-carries-its-resource-and-can-be-given-up]] fix(sync): the consent carries its resource and can be given up | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/21-the-organization-slug-is-discovered-once]] feat(sync): the organization slug is discovered once | 819-an-organization-hosts-its-own-workspaces | resolved | 20, 22 |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/22-the-live-remote-rule-catches-up-with-the-amended-plan]] docs(aep): the live remote rule catches up with the amended plan | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/23-authority-survives-a-reset-and-ends-at-a-removal]] fix(organization): authority survives a reset and ends at a removal | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/24-credentials-renew-and-never-for-a-removed-member]] fix(organization): credentials renew before they lapse, and never for a removed member | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/25-a-credential-refusal-is-shown]] fix(desktop): a credential refusal is shown rather than read as synced | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/26-the-schema-guard-reads-a-pulled-row]] fix(organization): the schema guard reads a pulled row, and the loopback closes cleanly | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/27-the-organizations-own-link-can-be-read-again]] fix(organization): the organization's own link can be read again | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/819-an-organization-hosts-its-own-workspaces/tickets/28-removal-survives-a-replayed-row]] fix(organization): removal durably ends access, against a replayed row | 819-an-organization-hosts-its-own-workspaces | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/01-the-workspace-form-is-one-definition]] refactor(organization): the workspace form is one definition | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/02-the-walk-ends-inside-the-first-workspace]] feat(organization): the walk ends inside the first workspace | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 01 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/03-the-join-screen-turns-back]] feat(organization): the join screen turns back | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/04-the-wall-carries-the-vocabulary]] refactor(layout): the wall carries the vocabulary | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/05-the-rail-switches-workspaces]] feat(layout): the rail switches workspaces | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/06-invite-and-new-workspace-are-dialogs]] feat(organization): invite and new workspace are dialogs | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 01, 05 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/07-the-vocabulary-is-swept]] refactor(organization): the vocabulary is swept | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 02, 03, 04, 05, 06 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/08-the-input-group-matches-the-owned-input]] refactor(design): the input group matches the owned input | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/09-an-account-is-a-username]] feat(organization): an account is a username | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | — |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/10-a-machine-holds-one-organization]] feat(organization): a machine holds one organization | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 09 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/11-signing-in-is-username-and-password]] feat(organization): signing in is username and password | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 09, 10 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/12-an-account-can-be-renamed]] feat(organization): an account can be renamed | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 09 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/13-the-connect-screen]] feat(organization): the link screen connects | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 10 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/14-the-wall-asks-for-a-username]] feat(layout): the wall asks for a username | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 11 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/15-accounts-are-made-with-a-username]] feat(organization): accounts are made with a username | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 09, 11 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/16-the-avatar-is-two-letters-of-the-username]] feat(layout): the avatar is two letters of the username | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 09 |
-| [[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/tickets/17-the-way-in-is-walked-on-a-clean-machine]] refactor(organization): the way in is walked on a clean machine | 824-the-way-in-and-the-workspace-control-are-redesigned | resolved | 12, 13, 14, 15, 16 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/01-the-permission-table-is-seven-acts]] refactor(organization): the permission table is seven acts | 826-the-organization-and-the-way-in-are-rethought | resolved | — |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/02-the-credential-store-is-one-module]] refactor(sync): the credential store is one module | 826-the-organization-and-the-way-in-are-rethought | resolved | — |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/03-an-invitation-is-one-link]] feat(organization): an invitation is one link | 826-the-organization-and-the-way-in-are-rethought | resolved | 01 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/04-a-members-role-and-workspaces-change-from-their-row]] feat(organization): a member's role, permissions and workspaces change from their row | 826-the-organization-and-the-way-in-are-rethought | resolved | 01, 03 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/05-a-signed-in-machine-stays-signed-in]] feat(organization): a signed-in machine stays signed in | 826-the-organization-and-the-way-in-are-rethought | resolved | 02, 03 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/06-the-connect-screen-takes-either-link]] feat(organization): the connect screen takes either link, and the wall points at it | 826-the-organization-and-the-way-in-are-rethought | resolved | 03, 05 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/07-the-walk-says-what-the-consent-covers]] feat(organization): the walk says what the consent covers | 826-the-organization-and-the-way-in-are-rethought | resolved | — |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/08-the-settings-area-is-seen-on-screen-before-it-is-built]] spike(design): the settings area is seen on screen before it is built | 826-the-organization-and-the-way-in-are-rethought | resolved | — |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/09-one-settings-area-replaces-four-pages]] feat(settings): one settings area replaces four pages | 826-the-organization-and-the-way-in-are-rethought | resolved | 05, 08 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/10-the-members-section-is-one-list]] feat(organization): the members section is one list | 826-the-organization-and-the-way-in-are-rethought | resolved | 04, 08, 09 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/11-the-workspaces-and-sync-sections]] feat(organization): the workspaces and sync sections | 826-the-organization-and-the-way-in-are-rethought | resolved | 04, 08, 09 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/12-the-vocabulary-is-swept-and-the-contexts-corrected]] refactor(organization): the vocabulary is swept and the contexts corrected | 826-the-organization-and-the-way-in-are-rethought | resolved | 06, 07, 10, 11, 13, 14, 15 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/13-one-group-holds-one-organization]] feat(organization): one Turso group holds one organization | 826-the-organization-and-the-way-in-are-rethought | resolved | 07 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/14-a-member-is-signed-out-of-every-machine]] feat(organization): a member is signed out of every machine | 826-the-organization-and-the-way-in-are-rethought | resolved | 04, 05, 09, 10 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/15-the-invitation-link-is-confirmed-by-a-code]] feat(organization): the invitation link is confirmed by a code | 826-the-organization-and-the-way-in-are-rethought | resolved | 03, 06, 10 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/16-the-review-findings-on-the-epoch-and-the-gates]] fix(organization): the session epoch survives a stale write and a narrowed session is refused | 826-the-organization-and-the-way-in-are-rethought | resolved | 12, 14 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/17-the-first-create-names-its-group]] feat(organization): the first create names its group | 826-the-organization-and-the-way-in-are-rethought | resolved | 07, 13 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/18-the-walk-asks-for-the-group-only-when-turso-needs-it]] fix(organization): the walk asks for the group only when turso needs it, and hands over at once | 826-the-organization-and-the-way-in-are-rethought | resolved | 17 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/19-the-account-menu-holds-settings-and-the-way-out]] fix(layout): the account menu holds settings and sign out | 826-the-organization-and-the-way-in-are-rethought | resolved | 08 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/20-the-wall-is-minimal-and-guides]] fix(layout): the sign-in wall is minimal, names the organization, and guides | 826-the-organization-and-the-way-in-are-rethought | resolved | 05, 06 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/21-the-first-run-learns-its-group-on-its-own]] fix(organization): the first run learns its group's name on its own | 826-the-organization-and-the-way-in-are-rethought | resolved | 18 |
-| [[efforts/826-the-organization-and-the-way-in-are-rethought/tickets/22-the-group-is-asked-once-and-said-plainly]] fix(organization): the group is asked once, and said plainly | 826-the-organization-and-the-way-in-are-rethought | resolved | 21 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/01-the-account-menus-rows-are-cased-alike]] fix(layout): the account menu's rows are cased alike | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/02-the-workspace-menu-is-the-workspace-and-the-switch]] feat(layout): the workspace menu is the workspace and the switch | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/03-a-link-carries-one-sealed-payload]] feat(organization): a link carries one sealed payload | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/04-a-member-connects-their-own-next-machine]] feat(organization): a member connects their own next machine | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 03 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/05-the-connect-screen-judges-after-the-code]] feat(organization): the connect screen judges after the code | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 04 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/06-the-you-section-states-facts-and-writes-on-the-form-surface]] feat(settings): the you section states facts and writes on the form surface | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 03, 04 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/07-the-members-section-says-what-it-is-for-and-every-act-is-visible]] feat(settings): the members section says what it is for and every act is visible | 828-the-link-needs-a-code-and-the-settings-area-guides | obsolete | 03 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/08-the-workspaces-section-says-what-it-is-for-and-every-act-is-visible]] feat(settings): the workspaces section says what it is for and every act is visible | 828-the-link-needs-a-code-and-the-settings-area-guides | obsolete | 07 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/09-every-connected-machine-is-registered]] feat(organization): every connected machine is registered | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/10-the-account-connects-to-the-held-organization]] feat(organization): the account connects to the organization the group holds | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 09 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/11-the-way-in-is-an-account-or-a-link-and-a-code]] feat(organization): the way in is an account or a link and a code | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/12-the-organizations-own-link-retires]] feat(organization): the organization's own link retires | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 10, 11 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/13-the-owner-deletes-the-organization]] feat(organization): the owner deletes the organization | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 12 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/14-a-link-admits-a-machine-to-an-account]] feat(organization): a link admits a machine to an account | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 13 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/15-the-members-section-is-a-directory-of-accounts]] feat(settings): the members section is a directory of accounts | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 14 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/16-the-workspaces-section-is-a-directory-of-workspaces]] feat(settings): the workspaces section is a directory of workspaces | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 15 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/17-ownership-is-transferred-by-the-owner]] feat(organization): ownership is transferred by the owner | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 15 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/18-the-dead-surface-goes-and-the-arabic-sweep-exists]] chore(organization): the dead surface goes and the Arabic sweep exists | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/19-what-the-branch-falsified-is-corrected]] docs(organization): what the branch falsified is corrected | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/20-the-reviews-correctness-findings-are-fixed]] fix(organization): the review's correctness findings are fixed | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/21-the-reviews-standards-findings-are-fixed]] chore(organization): the review's standards findings are fixed | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 22 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/22-ownership-is-handed-over-in-two-acts]] feat(organization): ownership is handed over in two acts, and the directory re-keys | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 20 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/23-a-members-role-permissions-and-workspaces-are-one-sheet]] feat(settings): a member's role, permissions and workspaces are one sheet | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 21 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/24-the-organization-schema-completes-itself-after-a-pull]] fix(organization): the organization schema completes itself after a pull | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/25-the-settings-area-has-four-sections]] feat(settings): the settings area has four sections | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 23 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/26-the-sync-block-says-a-fact]] feat(settings): the sync block says a fact | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 25 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/27-the-handover-holds-at-its-seams]] fix(organization): the handover holds at its seams | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/28-what-the-last-six-tickets-falsified-is-corrected]] docs(organization): what the last six tickets falsified is corrected | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | 27 |
-| [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/tickets/29-an-account-is-held-on-many-machines]] feat(organization): an account is held on as many machines as it is signed in on | 828-the-link-needs-a-code-and-the-settings-area-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/01-two-appearances-follow-the-system]] feat(design): two appearances follow the system, with an override in settings | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/02-readex-pro-and-one-type-scale]] feat(design): Readex Pro and one type scale | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/03-one-icon-family-and-the-mirror-list]] refactor(desktop): one icon family, and a written list of what mirrors | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/04-named-shape-and-elevation]] feat(design): named shape and elevation | 832-the-interface-speaks-one-language-and-guides | resolved | 01 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/05-a-motion-vocabulary]] feat(design): a motion vocabulary | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/06-directories-move-with-view-transitions]] feat(desktop): directories move with view transitions | 832-the-interface-speaks-one-language-and-guides | resolved | 05 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/07-western-digits-in-both-locales]] fix(i18n): figures use Western digits in both locales | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/08-the-units-tab-shows-every-held-unit]] fix(contract): the units tab shows every unit the contract holds | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/09-contract-acts-are-declared-once]] refactor(contract): a contract's acts are declared once, and one host runs them | 832-the-interface-speaks-one-language-and-guides | resolved | 03 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/10-the-other-concepts-acts]] refactor(desktop): tenant, complex, unit and payment acts are declared once | 832-the-interface-speaks-one-language-and-guides | resolved | 09 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/11-member-and-workspace-acts]] refactor(organization): member and workspace acts are declared once | 832-the-interface-speaks-one-language-and-guides | resolved | 09 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/12-one-create-control-and-key]] feat(desktop): one create control, one create key | 832-the-interface-speaks-one-language-and-guides | resolved | 10 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/13-delete-offers-undo]] feat(desktop): an ordinary delete offers undo, and a confirmation names its act | 832-the-interface-speaks-one-language-and-guides | resolved | 10, 11 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/14-one-search-and-the-palette-everywhere]] feat(desktop): one search, and the command menu on every screen | 832-the-interface-speaks-one-language-and-guides | resolved | 11 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/15-one-loading-and-feedback]] feat(design): one loading treatment, and feedback through one path | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/16-empty-states-lead]] feat(desktop): empty states say what comes next | 832-the-interface-speaks-one-language-and-guides | resolved | 12 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/17-navigation-holds]] feat(desktop): navigation holds | 832-the-interface-speaks-one-language-and-guides | resolved | 10 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/18-forms-take-one-weight-and-the-right-control]] feat(desktop): forms take one weight per concept, and each field its control | 832-the-interface-speaks-one-language-and-guides | resolved | 10 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/19-router-refusals-travel-as-codes]] feat(api): router refusals travel as codes | 832-the-interface-speaks-one-language-and-guides | resolved | 18 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/20-rust-refusals-carry-reasons]] feat(organization): refusals from the shell carry reasons, and Turso's text sits behind details | 832-the-interface-speaks-one-language-and-guides | resolved | 19 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/21-the-interface-guides]] feat(desktop): the interface fills what it can and lands where the next step is | 832-the-interface-speaks-one-language-and-guides | resolved | 13, 18 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/22-onboarding-in-two-steps]] feat(organization): creating an organization is two steps and one loading pass | 832-the-interface-speaks-one-language-and-guides | resolved | 17, 20 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/23-joining-is-one-loading-pass]] feat(organization): joining reaches the application in one loading pass | 832-the-interface-speaks-one-language-and-guides | resolved | 22 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/24-a-contract-is-created-with-its-units]] feat(contract): a contract is created with its units | 832-the-interface-speaks-one-language-and-guides | resolved | 08, 18, 19 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/25-a-contract-starts-where-the-user-is]] feat(contract): a contract starts from a tenant or a unit | 832-the-interface-speaks-one-language-and-guides | resolved | 24 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/26-short-copy]] docs(i18n): the words are short and plain | 832-the-interface-speaks-one-language-and-guides | resolved | 21, 23, 25 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/27-the-walk]] test(desktop): every route walked in both directions and both appearances | 832-the-interface-speaks-one-language-and-guides | resolved | 02, 04, 06, 07, 14, 15, 16, 26, 28, 29, 30, 31, 32 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/28-the-last-words-read-right]] docs(i18n): counts, create labels and titles read right in both locales | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/29-direction-and-legibility-hold]] fix(desktop): direction and legibility hold in both reading directions | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/30-every-set-behaves-alike]] fix(desktop): every set and every missing page behaves alike | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/31-the-catalogue-holds-every-act]] docs(desktop): the catalogue holds every act, and every difference is resolved or excepted | 832-the-interface-speaks-one-language-and-guides | resolved | 28, 29, 30, 32 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/32-few-options-take-a-segmented-control]] feat(organization): a choice of four or fewer takes a segmented control | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/33-the-last-inconsistencies]] fix(desktop): the last inconsistencies the walk and the catalogue found | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/34-members-and-workspaces-in-the-command-menu]] feat(organization): the command menu reaches member and workspace acts | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/35-every-failure-reads-in-the-readers-language]] fix(api): every failure reads in the reader's language | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/36-every-trail-runs-through-its-parent]] fix(desktop): every record's trail runs through its parent, and the context says what is there | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/37-the-machines-words-stay-behind-details]] fix(desktop): the shell's own words stay behind details | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/38-deletes-and-refusals-hold-together]] fix(contract): a contract with its units deletes at once, and every refusal is heard | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/39-errors-landing-and-motion-stay-contained]] fix(desktop): the error page, landing and list motion each stay in their own lane | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/40-the-tree-follows-its-own-layout]] refactor(desktop): the tree follows its own layout rules | 832-the-interface-speaks-one-language-and-guides | resolved | 38, 39 |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/41-undo-restores-what-was-deleted]] fix(contract): undoing a delete restores exactly what was deleted | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/42-the-member-sheets-read-as-one]] fix(organization): the new member sheet reads like the edit sheet, and every segment keeps its padding | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/832-the-interface-speaks-one-language-and-guides/tickets/43-the-dashboard-rings-sit-on-one-line]] fix(desktop): the dashboard's two rings sit on one line | 832-the-interface-speaks-one-language-and-guides | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/01-payments-cover-cycles-oldest-first]] feat(contract): payments cover cycles oldest first | 835-the-rent-is-receipted-scheduled-and-chased | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/02-a-payment-keeps-a-history]] feat(payment): a payment keeps a history | 835-the-rent-is-receipted-scheduled-and-chased | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/03-a-payment-says-how-it-was-paid]] feat(payment): a payment says how it was paid | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 02 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/04-a-contract-shows-its-schedule]] feat(contract): a contract shows its schedule | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 01 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/05-the-schedule-prints]] feat(desktop): the schedule prints | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 04 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/06-every-payment-has-a-receipt]] feat(payment): every payment has a receipt | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 01, 03, 05 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/07-what-falls-due-this-week-is-on-the-landing-screen]] feat(contract): what falls due this week is on the landing screen | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 01 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/08-a-tenant-is-reminded-on-whatsapp]] feat(contract): a tenant is reminded on WhatsApp | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 07 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/09-the-contract-context-names-payment-details-and-the-reminder]] docs(desktop): the contract context names payment details and the reminder | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 03, 08 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/10-windows-prints-without-the-browser-preview]] feat(desktop): Windows prints and saves a PDF without the browser preview | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 06 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/11-printing-opens-the-applications-own-preview]] feat(desktop): printing opens the application's own preview | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 10 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/12-remind-tenant-shows-the-message-first]] feat(contract): remind tenant shows the message first | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 11 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/13-the-organization-heads-its-pages]] feat(desktop): the organization heads its printed pages | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 11 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/14-an-organization-keeps-one-mark]] feat(organization): an organization keeps one mark | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 13 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/15-the-mark-is-set-in-settings-and-printed]] feat(desktop): the mark is set in settings and printed | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 14 |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/16-a-record-card-is-tinted-not-lifted]] fix(design): a record card is tinted under the pointer, not lifted | 835-the-rent-is-receipted-scheduled-and-chased | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/17-the-reminder-names-the-contract]] feat(contract): the reminder names the contract | 835-the-rent-is-receipted-scheduled-and-chased | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/18-the-preview-closes-before-the-page-prints]] fix(desktop): the preview closes before the page prints | 835-the-rent-is-receipted-scheduled-and-chased | resolved | — |
-| [[efforts/835-the-rent-is-receipted-scheduled-and-chased/tickets/19-windows-prints-from-a-window-of-its-own]] fix(desktop): Windows prints from a window of its own | 835-the-rent-is-receipted-scheduled-and-chased | resolved | 18 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/01-one-vocabulary-of-flags-and-roles]] feat(organization): one vocabulary of flags, roles and the effective computation | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/02-an-old-organization-is-refused-by-name]] feat(organization): an organization carries a format, and one from another version is refused by name | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/03-certificates-are-delegated]] feat(organization): certificates are delegated and carry a ceiling and a rank | 838-permissions-are-a-role-and-an-override | resolved | 01, 02 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/04-members-and-roles-are-rows-the-chain-signs]] feat(organization): members and roles are rows the chain signs | 838-permissions-are-a-role-and-an-override | resolved | 03 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/05-invitation-reset-and-removal-run-on-the-chain]] refactor(organization): invitation, reset and removal run on the delegated chain | 838-permissions-are-a-role-and-an-override | resolved | 04 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/06-grants-workspaces-mark-and-handover-run-on-the-chain]] refactor(organization): grants, workspaces, the mark and the handover run on the delegated chain | 838-permissions-are-a-role-and-an-override | resolved | 04 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/07-a-manager-shapes-roles-below-their-rank]] feat(organization): a manager shapes roles and assigns them below their rank | 838-permissions-are-a-role-and-an-override | resolved | 05, 06 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/08-effective-permissions-cross-the-boundary]] feat(desktop): effective permissions and roles cross the boundary | 838-permissions-are-a-role-and-an-override | resolved | 07 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/09-every-record-procedure-names-its-flag]] feat(desktop): every record procedure names its flag | 838-permissions-are-a-role-and-an-override | resolved | 08 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/10-the-interface-offers-only-permitted-record-acts]] feat(desktop): the interface offers only the record acts a member may perform | 838-permissions-are-a-role-and-an-override | resolved | 09 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/11-roles-are-defined-in-settings-and-set-on-a-card]] feat(organization): roles are defined in settings and set on a member's card | 838-permissions-are-a-role-and-an-override | resolved | 08 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/12-the-context-describes-the-new-chain]] docs(organization): the context describes the new chain, and the changeset says it breaks | 838-permissions-are-a-role-and-an-override | resolved | 10, 11 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/13-a-kind-not-viewable-is-absent-from-every-other-kinds-results]] feat(desktop): a record kind the member cannot view is absent from every other kind's results | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/14-a-role-and-an-override-are-set-as-one-act]] fix(organization): a role and an override set together are one act | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/15-the-old-role-word-retires]] refactor(organization): the old role word retires | 838-permissions-are-a-role-and-an-override | resolved | 14 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/16-the-rules-and-comments-follow-the-flags]] docs(desktop): the rules and the comments follow the flags | 838-permissions-are-a-role-and-an-override | resolved | 13, 14, 15 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/17-every-organization-mutation-names-its-flag]] fix(desktop): every organization mutation names its flag | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/18-a-signed-row-never-reaches-wider-than-its-certificate]] fix(organization): a signed row never reaches wider than its certificate | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/19-the-roles-block-and-the-tests-follow-the-rules]] fix(desktop): the roles block and its tests follow the rules | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/20-two-machines-acting-together-never-brick-the-directory]] fix(organization): two machines acting together never brick the directory | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/21-the-unused-workspace-gate-is-deleted]] refactor(desktop): the unused workspace gate is deleted | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/22-an-older-organization-is-upgraded-by-its-owner]] feat(organization): an older organization is upgraded by its owner | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/23-the-upgrade-happens-once-online-and-every-machine-follows-it]] fix(organization): the upgrade happens once, online, and every machine follows it | 838-permissions-are-a-role-and-an-override | resolved | 22 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/24-the-upgrade-shares-the-stores-readers-and-signers]] refactor(organization): the upgrade shares the store's readers and signers | 838-permissions-are-a-role-and-an-override | resolved | 23 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/25-an-upgraded-organization-is-never-upgraded-again]] fix(organization): an upgraded organization is never upgraded again | 838-permissions-are-a-role-and-an-override | resolved | 24 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/26-each-format-change-is-a-file-of-its-own]] refactor(organization): each format change is a file of its own | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/27-a-copy-is-taken-before-the-organization-changes-format]] feat(organization): a copy is taken before the organization changes format | 838-permissions-are-a-role-and-an-override | resolved | 26 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/28-a-copy-is-taken-before-a-workspace-migration]] feat(organization): a copy is taken before a workspace migration | 838-permissions-are-a-role-and-an-override | resolved | 27 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/29-the-format-runner-heals-as-before-and-finds-the-owner-in-any-format]] fix(organization): the format runner heals as before and finds the owner in any format | 838-permissions-are-a-role-and-an-override | resolved | 28 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/30-a-copy-is-whole-stands-and-says-what-failed]] fix(organization): a copy is whole, stands, and says what failed | 838-permissions-are-a-role-and-an-override | resolved | 28 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/31-review-round-two-is-settled]] fix(organization): review round two of the copy and the runner is settled | 838-permissions-are-a-role-and-an-override | resolved | 29, 30 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/32-a-workspace-migration-commits-whole-and-checked]] fix(organization): a workspace migration commits whole, checked, with its version inside | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/33-a-change-of-format-is-checked-before-it-commits]] fix(organization): a change of format is checked before it commits | 838-permissions-are-a-role-and-an-override | resolved | 32 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/34-every-shipped-version-is-migrated-in-the-tests]] test(organization): every shipped version is migrated in the tests | 838-permissions-are-a-role-and-an-override | resolved | 32 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/35-a-corrupt-replica-is-rebuilt-from-its-remote]] fix(desktop): a corrupt replica is rebuilt from its remote | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/36-the-records-of-an-earlier-version-are-read-as-an-export]] feat(desktop): the records of an earlier version are read as an export | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/37-the-way-in-offers-to-bring-the-earlier-records]] feat(desktop): the way in offers to bring the earlier records | 838-permissions-are-a-role-and-an-override | resolved | 36 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/38-the-check-compares-structure-not-text]] fix(organization): the check before a change commits compares structure, not text | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/39-damage-found-later-is-set-aside-at-the-next-open]] fix(desktop): damage found after the open is set aside at the next open | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/40-the-earlier-records-say-what-they-do]] fix(desktop): the earlier records say what they do | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/41-review-round-two-of-the-whole-checked-change-is-settled]] fix(organization): review round two of the whole, checked change is settled | 838-permissions-are-a-role-and-an-override | resolved | 38, 39, 40 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/42-writing-needs-viewing-and-a-new-role-clears-the-override]] feat(organization): writing a record needs viewing it, and a new role clears the override | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/43-permissions-are-switches]] feat(desktop): permissions are switches, and a custom member resets to their role | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/44-a-roles-card-says-what-the-role-can-do]] feat(desktop): a roles card says what the role can do | 838-permissions-are-a-role-and-an-override | resolved | 43 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/45-the-switches-foresee-what-a-save-refuses]] fix(desktop): the switches save what they show and foresee what a save refuses | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/46-the-switches-follow-the-repository]] fix(desktop): the switches and cards follow the repository's rules | 838-permissions-are-a-role-and-an-override | resolved | 45 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/47-review-round-two-of-the-switches-is-settled]] fix(desktop): review round two of the switches is settled | 838-permissions-are-a-role-and-an-override | resolved | 45, 46 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/48-a-workspace-is-in-or-out-with-a-lock]] feat(desktop): a workspace is in or out, with a lock to read-only | 838-permissions-are-a-role-and-an-override | resolved | — |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/49-a-workspaces-people-are-in-or-out-with-a-lock]] feat(desktop): a workspace's people are in or out, with a lock to read-only | 838-permissions-are-a-role-and-an-override | resolved | 48 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/50-the-workspace-switches-say-what-they-can-do]] fix(desktop): the workspace switches offer only what they can do, and say it | 838-permissions-are-a-role-and-an-override | resolved | 49 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/51-review-round-two-of-the-workspace-switches-is-settled]] fix(desktop): review round two of the workspace switches is settled | 838-permissions-are-a-role-and-an-override | resolved | 50 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/52-a-hunt-for-faults-closes-the-gaps-it-found]] fix(desktop): a hunt for faults closes the gaps it found | 838-permissions-are-a-role-and-an-override | resolved | 51 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/53-a-workspace-carries-its-own-override]] feat(organization): a workspace carries its own override | 838-permissions-are-a-role-and-an-override | resolved | 52 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/54-a-member-is-tailored-per-workspace-and-the-lock-goes]] feat(desktop): a member is tailored per workspace, and the lock goes | 838-permissions-are-a-role-and-an-override | resolved | 53 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/55-what-is-tailored-is-pinned]] fix(organization): what is tailored in a workspace is pinned | 838-permissions-are-a-role-and-an-override | resolved | 54 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/56-review-round-two-of-the-workspace-layer-is-settled]] fix(organization): review round two of the workspace layer is settled | 838-permissions-are-a-role-and-an-override | resolved | 55 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/57-permissions-are-groups-that-fold]] feat(desktop): permissions are groups that fold, and a workspace is access with its permissions beneath | 838-permissions-are-a-role-and-an-override | resolved | 56 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/58-a-roles-card-says-little]] feat(desktop): a roles card says little | 838-permissions-are-a-role-and-an-override | resolved | 56 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/59-each-layer-is-titled-by-its-scope]] fix(desktop): each layer on a member's sheet is titled by its scope | 838-permissions-are-a-role-and-an-override | resolved | 57, 58 |
-| [[efforts/838-permissions-are-a-role-and-an-override/tickets/60-a-hunt-for-faults-in-the-workspace-layer]] fix(organization): a hunt for faults in the workspace layer closes what it found | 838-permissions-are-a-role-and-an-override | resolved | 59 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/01-the-frontend-layers-are-checked]] test(desktop): the frontend layers are checked against a baseline that only shrinks | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/02-the-crate-modules-are-checked]] test(tauri): the crate's modules are checked for cycles against a baseline | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 60 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/03-names-are-checked]] test: file and directory names are checked | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 60 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/04-unused-primitives-leave-the-design-package]] chore(design): the primitive families nothing imports are removed | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/05-turso-platform-is-removed]] chore: the turso-platform package is removed | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/06-dead-frontend-code-and-stale-config-are-removed]] chore(desktop): dead frontend code and stale configuration are removed | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/07-dead-rust-and-retired-vocabulary-are-removed]] chore(tauri): dead Rust items and the retired vocabulary are removed | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 02 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/08-permission-is-a-capability]] refactor(desktop): permission is a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/09-date-is-a-capability]] refactor(desktop): dates and periods are one capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/10-history-is-a-capability]] refactor(desktop): history is a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 08 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/11-notification-is-a-capability]] refactor(desktop): notifications are a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/12-shortcut-is-a-capability]] refactor(desktop): shortcuts are a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/13-mutation-is-a-capability]] refactor(desktop): mutation and the query cache are a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 10 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/14-undo-is-a-capability]] refactor(desktop): undo and redo are one capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 12, 13 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/15-record-acts-are-a-capability]] refactor(desktop): record acts are a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 08 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/16-forms-are-a-capability]] refactor(desktop): forms are a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/17-the-list-is-a-capability]] refactor(desktop): the list is a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 12 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/18-create-is-a-capability]] refactor(desktop): create is a capability | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 12 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/19-platform-imports-no-feature]] refactor(desktop): the platform imports no feature | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 08 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/20-refusals-and-search-have-one-path]] refactor(desktop): refusals and record search each have one path | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 01 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/21-the-composition-root-lists-every-feature]] refactor(desktop): one composition root lists every feature | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 13, 15 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/22-the-router-tree-is-flat]] refactor(desktop): every router mounts at the root | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/23-organization-owns-its-host-port]] refactor(desktop): the organization owns its host port | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/24-every-crossing-feature-owns-its-host-port]] refactor(desktop): every feature that crosses to Rust owns its host port | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 23 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/25-cache-prefixes-come-from-declarations]] refactor(desktop): cache prefixes come from what features declare | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/26-transfer-is-a-capability]] refactor(desktop): import and export are a capability built from declarations | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/27-the-frame-mounts-what-surfaces-declare]] refactor(desktop): the frame mounts the hosts features declare | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/28-navigation-is-read-from-surfaces]] refactor(desktop): navigation is read from surfaces | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 27 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/29-the-command-menu-is-a-capability]] refactor(desktop): the command menu is a capability built from surfaces | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 27, 15, 18 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/30-record-pages-render-contributed-sections]] refactor(desktop): record pages render the sections other features contribute | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 27 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/31-settings-renders-contributed-sections]] refactor(desktop): settings renders the sections features contribute | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 27 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/32-the-shell-holds-only-the-shell]] refactor(desktop): the shell holds only the shell | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 27 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/33-startup-is-its-own-feature]] refactor(desktop): startup is a feature of its own | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 32 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/34-routes-delegate]] refactor(desktop): the four fat routes delegate | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 33 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/35-record-features-carry-their-strings]] refactor(desktop): the record features carry their own strings | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 21 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/36-every-feature-carries-its-strings]] refactor(desktop): every other feature and capability carries its own strings | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 35 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/37-organization-groups-its-sub-concepts]] refactor(desktop): the organization groups its sub-concepts | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 30, 31 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/38-settings-holds-only-settings]] refactor(desktop): settings holds only settings | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 22 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/39-contract-groups-its-sub-concepts]] refactor(desktop): the contract groups its sub-concepts | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 30 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/40-the-remaining-oversized-files-are-split]] refactor(desktop): the remaining oversized files are split | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 38, 39 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/41-every-feature-has-one-shape]] refactor(desktop): every feature and capability has one shape and an entry | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 40 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/42-test-scaffolding-is-shared]] test(desktop): each runner has one shared harness | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 41 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/43-the-clock-is-a-port]] refactor(tauri): the clock is a port | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 02 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/44-credentials-are-a-port]] refactor(tauri): the credential store is a port | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 02 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/45-turso-is-its-own-module]] refactor(tauri): Turso is a module of its own | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 02 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/46-the-machine-record-leaves-sync]] refactor(tauri): the machine record leaves sync, and the cycle breaks | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 45 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/47-the-shell-has-one-error-type]] refactor(tauri): the shell has one error type and one scratch helper | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 46 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/48-the-upgrade-paths-are-isolated]] refactor(tauri): the upgrade paths for older installs are one module | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 47 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/49-the-organization-acts-through-one-helper]] refactor(tauri): organization commands act through one helper | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 48 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/50-the-organization-store-is-partitioned]] refactor(tauri): the organization store is partitioned by sub-concept | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 49 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/51-organization-commands-live-with-their-sub-concept]] refactor(tauri): organization commands live with their sub-concept | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 50 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/52-the-remaining-rust-files-are-split]] refactor(tauri): the remaining oversized Rust files are split | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 51 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/53-the-first-features-become-plugins]] refactor(tauri): the plugin machinery lands with diagnostics, window and settings | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 52, 24 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/54-the-small-features-become-plugins]] refactor(tauri): database, print, update, transfer and startup become plugins | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 53 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/55-sync-becomes-a-plugin]] refactor(tauri): sync becomes a plugin | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 54 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/56-the-organization-becomes-a-plugin]] refactor(tauri): the organization becomes a plugin | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 55 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/57-lib-composes-plugins-and-state-goes]] refactor(tauri): lib.rs composes plugins and nothing else | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 56 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/58-the-tree-and-its-description-agree]] docs(aep): the tree and its description agree | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 57, 41 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/59-the-feature-context-is-written]] docs(aep): the feature context says how features are handled | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 58, 63 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/60-the-crate-builds-on-windows]] build(tauri): the crate builds on Windows against the webview it links | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/61-shared-components-go-through-ui]] refactor(desktop): a capability's shared components are reached through its ui entry | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 17, 18 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/62-reverse-needs-are-contributions]] refactor(desktop): a feature's reverse needs are contributions, and the record cycles break | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 30 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/63-a-new-kind-touches-only-the-allowed-set]] refactor(desktop): adding a record kind touches only what the spec allows | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 58 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/64-the-upgrade-steps-say-what-they-do]] refactor(tauri): the upgrade steps are named for what they do | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/65-the-rules-say-what-the-code-does]] docs(aep): the rules say what the code does | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/66-the-window-plugin-is-ours]] fix(tauri): the application's window plugin is not replaced by Tauri's own | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/67-the-order-of-things-is-restored]] fix(desktop): the settings reads and the palette start where they did | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/68-type-imports-follow-the-entries]] refactor(desktop): type imports go through entries, and the refusal list lives in the composition root | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/69-names-and-comments-say-what-the-code-is]] refactor(desktop): names and comments say what the code is | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | 66, 67, 68 |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/70-what-review-two-found-is-fixed]] fix(desktop): what review round two found is fixed | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/71-the-window-shows]] fix(tauri): the window shows, and its controls answer | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/72-the-ending-soon-field-can-be-emptied]] fix(desktop): the ending-soon field can be emptied | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/73-a-refused-delete-closes-as-it-was]] fix(design): a refused delete closes as it was | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/74-a-complex-is-deleted-with-its-units]] feat(desktop): a complex whose units no contract holds is deleted with its units | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/75-a-complex-is-deleted-once]] fix(desktop): a complex is deleted once, and asked about on what it has now | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/76-a-complex-form-keeps-what-was-typed]] fix(desktop): a complex's form keeps what was typed, and needs a name | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/tickets/77-create-asks-for-plus]] fix(desktop): create asks for + where a unit is still in the entry | 840-a-feature-plugs-in-and-lives-in-one-place | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/01-the-look-is-judged-on-screen]] docs(desktop): the look of the way in and the workspace menu is judged on screen | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/02-the-way-in-surface]] feat(design): the way in has a surface of its own | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 01 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/03-the-way-in-fills-the-window]] feat(desktop): the way in fills the window | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 02 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/04-language-and-appearance-on-the-way-in]] feat(desktop): language and appearance are one quiet control on the way in | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 03 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/05-the-welcome-and-the-wall]] feat(desktop): the welcome introduces rentable and the wall asks for one thing | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 04 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/06-the-first-run]] feat(desktop): the first run is one surface that changes step | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 05 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/07-the-join]] feat(desktop): the join is one surface that changes step | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 06 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/08-no-workspace-and-the-arrival]] feat(desktop): the no-workspace screen and the arrival belong to the way in | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 07 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/09-the-workspace-control]] feat(desktop): the workspace control names where you are and checks it | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 01 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/10-a-switch-keeps-the-window]] feat(desktop): a workspace switch loads the page, not the application | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 09 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/11-the-four-way-walk]] test(desktop): every touched screen is walked in both languages and both appearances | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | 08, 10 |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/12-the-workspace-control-opens-with-space]] test(desktop): the workspace control opens with Space as well as Enter | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/13-the-consent-is-named-as-the-way-in-names-it]] docs(desktop): the remote-sync context names the consent as the way in now does | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/14-way-in-motion]] fix(design): the way in's motion runs the right way and its measures are the rule's | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/15-foot-applies]] fix(desktop): the foot control offers only what applies, and the wall keeps its focus | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/16-stale-words]] refactor(desktop): what this effort retired leaves no word or wiring behind | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/17-plan-records]] docs(desktop): the plan records what was built where the build departed from it | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/18-round-two]] fix(desktop): what review round two found is closed | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/19-human-calls]] fix(desktop): the password is selected after a failed sign-in, and an unknown switch is refused | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/20-walk-fixes]] fix(desktop): what the human's walk found is fixed | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/21-centred]] fix(desktop): the loading and the way in's lone sentences sit in the middle | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/tickets/22-first-of-month]] test(desktop): the period tests pass on the first of a month | 843-the-way-in-and-the-workspace-control-read-as-apple-would | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/01-the-settings-group-and-row]] feat(design): the settings group and row, and the section switch carries icons | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/02-general-on-the-groups]] feat(desktop): the general section reads as grouped rows | 846-the-settings-and-the-record-cards-are-rethought | resolved | 01 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/03-account-on-the-groups]] feat(desktop): the account section reads as sign-in and security | 846-the-settings-and-the-record-cards-are-rethought | resolved | 01 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/04-sync-shows-its-state]] feat(desktop): sync shows its state at a glance | 846-the-settings-and-the-record-cards-are-rethought | resolved | 01 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/05-turso-and-the-mark-as-rows]] feat(desktop): the Turso account reads as a connection, and the mark as a row | 846-the-settings-and-the-record-cards-are-rethought | resolved | 04 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/06-leaving-tells-owner-and-member-apart]] feat(desktop): leaving tells owner and member apart | 846-the-settings-and-the-record-cards-are-rethought | resolved | 05 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/07-a-workspace-card-says-more]] feat(desktop): a workspace card says it is open, who holds it and what you may do | 846-the-settings-and-the-record-cards-are-rethought | resolved | 01 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/08-machines-are-named-and-ended-alone]] feat(desktop): a machine is named, listed, and signed out on its own | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/09-the-account-lists-machines]] feat(desktop): the account section lists your machines | 846-the-settings-and-the-record-cards-are-rethought | resolved | 03, 08 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/10-ending-soon-on-the-dashboard]] feat(desktop): ending soon is set from the dashboard | 846-the-settings-and-the-record-cards-are-rethought | resolved | 02 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/11-a-workspace-is-reached-over-turso]] feat(desktop): a workspace that is not open is reached over Turso | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/12-transfer-takes-a-workspace]] feat(desktop): the transfer procedures take a workspace | 846-the-settings-and-the-record-cards-are-rethought | resolved | 11 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/13-a-workspace-file-moves-from-its-card]] feat(desktop): a workspace's file moves from its card | 846-the-settings-and-the-record-cards-are-rethought | resolved | 07, 12 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/14-the-list-lays-tiles-in-a-grid]] feat(desktop): the list shell lays tiles in a grid | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/15-the-cards-are-judged-on-real-data]] chore(desktop): the four cards are judged on real data | 846-the-settings-and-the-record-cards-are-rethought | resolved | 14 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/16-tenants-as-tiles]] feat(desktop): tenants are a grid of cards | 846-the-settings-and-the-record-cards-are-rethought | resolved | 15 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/17-complexes-and-units-as-tiles]] feat(desktop): complexes are a grid of cards, and units keep their rows | 846-the-settings-and-the-record-cards-are-rethought | resolved | 15 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/18-contracts-as-tiles]] feat(desktop): contracts are a grid of cards that name their units | 846-the-settings-and-the-record-cards-are-rethought | resolved | 15 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/19-the-ledger-says-how-it-was-paid]] feat(desktop): the ledger says how each payment was made | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/20-the-human-checks]] chore(desktop): the human checks | 846-the-settings-and-the-record-cards-are-rethought | obsolete | 06, 09, 10, 13, 16, 17, 18, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/21-the-settings-sections-are-grids-of-cards]] feat(desktop): a settings section is a grid of cards, and its detail folds | 846-the-settings-and-the-record-cards-are-rethought | resolved | 06, 09, 10, 13, 22 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/22-a-context-says-which-component-shows-what]] docs(aep): a context says which component shows what | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/23-a-machine-is-signed-out-from-its-menu]] feat(desktop): a machine is signed out from its row's menu | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/24-a-signed-out-machine-cannot-act]] fix(desktop): a machine signed out on its own cannot act before its next heartbeat | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/25-a-closed-workspaces-units-export-their-derived-status]] fix(desktop): a workspace that is not open exports its units' derived status | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/26-every-ending-act-says-what-brings-it-back]] fix(desktop): every ending act's confirmation says what brings it back | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/27-the-rules-and-contexts-say-what-was-built]] docs(aep): the rules, contexts and references say what was built | 846-the-settings-and-the-record-cards-are-rethought | resolved | 23, 24, 25, 26 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/28-the-act-gate-knows-its-machine-and-member]] fix(desktop): the act gate knows its machine and its member | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/29-a-settings-row-carries-its-own-menu]] fix(design): a settings row carries its own menu | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/30-a-sign-in-reads-the-count-it-has-pulled]] fix(desktop): a sign-in reads the sign-out count it has just pulled | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/31-the-settings-cards-stand-in-one-column]] feat(desktop): the settings cards stand in one column, and only an act is red | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/32-members-are-a-grid-of-cards]] feat(desktop): members are a grid of cards that say more | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/33-a-workspace-card-says-more-and-looks-better]] feat(desktop): a workspace card says more and looks better | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/34-the-icons-move-and-the-seal-is-its-own-control]] feat(desktop): the update and folder icons move, and the seal is its own control | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/35-the-plan-and-rules-follow-the-walk]] docs(aep): the plan and the rules follow the human's walk | 846-the-settings-and-the-record-cards-are-rethought | resolved | 34 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/36-the-organization-stamp-is-removed-from-its-picture]] feat(desktop): the organization stamp is removed from its own picture | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/37-a-member-card-shows-four-tinted-fields]] feat(desktop): a member card shows its facts as four tinted fields | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/38-leaving-holds-the-turso-account]] feat(desktop): leaving holds the Turso account, and a button says its act without a repeated glyph | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/39-roles-are-cards-like-the-members]] feat(desktop): roles are cards like the members, in their order | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/40-every-dangerous-act-asks-first]] feat(desktop): every dangerous act asks first | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/41-a-card-field-is-one-cell]] refactor(desktop): a card's tinted field is one cell | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/42-the-tenant-card-takes-tinted-fields]] feat(desktop): the tenant card takes tinted fields | 846-the-settings-and-the-record-cards-are-rethought | resolved | 41 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/43-the-complex-card-takes-tinted-fields]] feat(desktop): the complex card takes tinted fields | 846-the-settings-and-the-record-cards-are-rethought | resolved | 41 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/44-the-contract-card-takes-tinted-fields]] feat(desktop): the contract card takes tinted fields | 846-the-settings-and-the-record-cards-are-rethought | resolved | 41 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/45-the-workspace-card-takes-tinted-fields]] feat(desktop): the workspace card takes tinted fields | 846-the-settings-and-the-record-cards-are-rethought | resolved | 41 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/46-the-machines-are-one-card]] feat(desktop): the account's machines are one card, and its acts sit quietly in the headers | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/47-the-stamp-sits-beside-its-name]] feat(desktop): the organization stamp sits beside its name, its controls drawn with care | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/48-a-workspace-card-counts-its-members]] feat(desktop): a workspace card counts its members without a stack of initials | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/49-a-workspace-has-a-page]] feat(desktop): a workspace's members are managed on a page of its own | 846-the-settings-and-the-record-cards-are-rethought | resolved | 48 |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/50-a-workspace-page-adds-by-search]] feat(desktop): a workspace page adds a member by search and shows its members as cards | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/51-a-workspaces-members-are-a-directory]] feat(desktop): a workspace's members are a directory, added in a sheet and edited in one | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/52-members-are-added-from-a-checklist]] feat(desktop): members are added to a workspace from one checklist | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/53-directories-show-four-cards]] feat(desktop): the settings directories show a few rows of cards and scroll | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/54-the-seed-fills-the-organization]] chore(desktop): the seed fills the organization with roles, members and workspaces | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/846-the-settings-and-the-record-cards-are-rethought/tickets/55-the-workspace-menu-scrolls]] feat(desktop): the workspace menu scrolls past a few workspaces | 846-the-settings-and-the-record-cards-are-rethought | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/01-every-password-field-has-an-eye]] feat(desktop): every password field shows its contents while an eye is held | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/02-the-owner-confirms-the-first-password]] feat(organization): the owner types the first password twice | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 01 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/03-a-spent-link-records-nothing]] fix(organization): a spent link is refused before anything is recorded | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/04-the-maker-chooses-how-long-a-link-lasts]] feat(organization): the maker of a link chooses how long it lasts | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 03 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/05-the-record-holds-a-list]] refactor(sync): the machine's record holds a list of organizations | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/06-each-organization-keeps-its-turso-consent]] refactor(turso): each organization keeps its own Turso consent | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 04, 05 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/07-a-machine-holds-several-organizations]] feat(organization): a machine holds several organizations, one open at a time | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 03, 06 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/08-the-wall-switches-organizations]] feat(desktop): the wall switches between organizations | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 07 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/09-the-organization-name-is-signed]] feat(organization): the organization's name is signed by the owner | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 05 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/10-the-owner-renames-the-organization]] feat(organization): the owner renames the organization | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 08, 09 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/11-the-contexts-say-several-organizations]] docs(desktop): the contexts say a machine holds several organizations | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 10 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/12-the-group-field-keeps-the-form]] fix(organization): asking for the Turso group keeps what the owner typed | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 02 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/13-a-new-member-starts-locked]] feat(organization): a new member starts locked until an owner or a manager unlocks them | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 09 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/14-the-locked-badge-and-the-unlock]] feat(desktop): a locked member views only, wears a badge, and is unlocked from their card | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | 13 |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/15-the-disconnect-names-the-turso-consent-only-where-held]] fix(organization): the settings disconnect names the Turso consent only where this machine holds it | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/16-a-locked-member-without-a-workspace-is-told]] fix(desktop): a locked member with no workspace is told the account is locked | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/17-an-existing-install-updates-whole]] test(organization): an install from the current release updates whole, with nothing typed and nothing pulled again | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/18-a-machine-link-keeps-its-members-lock]] fix(organization): a machine added by a machine link keeps its member's lock | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/19-a-pending-consent-survives-a-restart]] fix(sync): a setup interrupted by a restart keeps its Turso consent's details | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/tickets/20-the-existing-step-keeps-what-was-typed]] fix(organization): the owner's connect to an existing organization keeps what they typed | 851-the-way-out-the-password-fields-and-the-organizations-name | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/01-undo-is-forgotten-when-the-workspace-changes]] fix(desktop): undo is forgotten when the workspace or session changes | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/02-undo-stands-down-under-a-cover]] fix(desktop): undo and redo stand down while something covers the page | 854-bugs-and-edge-cases-across-the-app | resolved | 01 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/03-shortcuts-answer-the-character-first]] fix(design): shortcuts answer the character the layout produces | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/04-undo-refuses-what-is-gone]] fix(desktop): undo refuses what is gone and redo remembers what it removed | 854-bugs-and-edge-cases-across-the-app | resolved | 01 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/05-renewal-and-units-write-history]] fix(desktop): renewing a contract and changing its units write history | 854-bugs-and-edge-cases-across-the-app | resolved | 04 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/06-rank-compares-money-with-tolerance]] fix(desktop): a contract paid in full never ranks owing or overdue | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/07-restore-refuses-a-taken-unit]] fix(desktop): restoring a terminated contract refuses a unit taken since | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/08-import-identities-per-column]] fix(desktop): tenant import treats national id and phone as unique on their own | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/09-contract-import-keeps-status-and-units-free]] fix(desktop): contract import keeps terminated contracts and never double-books a unit | 854-bugs-and-edge-cases-across-the-app | resolved | 07, 08 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/10-contract-references-are-unique]] fix(desktop): every contract has a reference only it answers to | 854-bugs-and-edge-cases-across-the-app | resolved | 09 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/11-arabic-indic-digits-are-read]] fix(desktop): phone, national id, amount and cost accept Arabic-Indic digits | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/12-record-pages-follow-their-address]] fix(desktop): record pages follow their address | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/13-the-way-in-fails-visibly]] fix(desktop): the way in shows its failures and keeps the workspace name | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/14-the-update-download-outlives-the-tab]] fix(desktop): an update download survives leaving the settings tab | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/15-replica-sync-is-bounded]] fix(desktop): replica sync gives up on a silent network and frees the database | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/16-the-consent-callback-keeps-listening]] fix(desktop): the Turso consent keeps listening and trusts only its own callback | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/17-persisted-records-recover]] fix(desktop): a damaged settings or sync file no longer stops the app | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/18-a-pending-update-no-longer-blocks]] fix(desktop): a failed update can be retried | 854-bugs-and-edge-cases-across-the-app | resolved | 17 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/19-a-failing-credential-store-says-so]] fix(desktop): a failing credential store is not reported as not connected | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/20-payments-carry-a-direction]] feat(desktop): payments carry a direction | 854-bugs-and-edge-cases-across-the-app | resolved | 11 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/21-paid-is-net-of-refunds]] feat(desktop): what a contract counts as paid is net of refunds | 854-bugs-and-edge-cases-across-the-app | resolved | 20 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/22-refunds-are-recorded-within-their-limit]] feat(desktop): refunds are recorded within their limit | 854-bugs-and-edge-cases-across-the-app | resolved | 21 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/23-the-landing-page-shows-money-returned]] feat(desktop): the landing page shows money returned | 854-bugs-and-edge-cases-across-the-app | resolved | 20 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/24-refunds-in-the-ledger]] feat(desktop): refunds are recorded from the ledger and locked rows explain themselves | 854-bugs-and-edge-cases-across-the-app | resolved | 22 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/25-a-refund-prints-a-voucher]] feat(desktop): a refund prints a payment voucher | 854-bugs-and-edge-cases-across-the-app | resolved | 22, 24 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/26-export-then-import-gives-back-the-same-state]] feat(desktop): export then import gives back the same state | 854-bugs-and-edge-cases-across-the-app | resolved | 09, 10, 22 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/27-setup-reports-a-failing-credential-store]] fix(desktop): organization setup reports a failing credential store, not "not connected" | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/28-an-import-weighs-refunds-against-their-limit]] fix(desktop): an imported refund is held to the same limit as one recorded by hand | 854-bugs-and-edge-cases-across-the-app | obsolete | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/29-a-sync-file-gone-comes-back-from-its-copy]] fix(desktop): a settings or sync file that has gone comes back from its last good copy | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/30-a-gate-that-never-opens-is-bounded]] fix(desktop): a database the sync engine never releases is bounded and logged | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/31-a-ledger-export-reads-back]] fix(desktop): a contract's payments ledger exported to a file imports back | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/32-the-contexts-say-what-is-true]] docs(desktop): the contexts and rules say what the effort made true | 854-bugs-and-edge-cases-across-the-app | resolved | 27, 28, 29, 30, 31 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/33-a-refund-is-judged-by-one-rule]] fix(desktop): a refund is judged by one rule wherever it is written | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/34-the-rules-name-what-the-effort-added]] docs(desktop): the rules name what the effort added | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/35-the-ledger-file-is-the-payments-sheet]] fix(desktop): a contract's ledger file is written by the payments sheet | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/36-the-app-says-why-it-cannot-start]] fix(desktop): the app says plainly, in both languages, why it cannot start | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/37-a-reference-shows-only-what-the-reader-may-see]] fix(desktop): a contract's reference and an import's collisions show only what they should | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/38-a-stopped-launch-names-its-file-every-time]] fix(desktop): a stopped launch names its file every time, and a failed commit leaves nothing open | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/39-the-last-words-match-the-code]] docs(desktop): the last contexts and rules match the code | 854-bugs-and-edge-cases-across-the-app | resolved | 37, 38 |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/40-undoing-a-refund-change-puts-back-what-was-recorded]] fix(desktop): undoing a refund's change puts back what was recorded | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/854-bugs-and-edge-cases-across-the-app/tickets/41-the-refund-is-the-bars-create]] feat(desktop): a refund is a tab of the payment form, opened from the bar's plus | 854-bugs-and-edge-cases-across-the-app | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/01-every-step-declares-its-kind-and-floors]] refactor(upgrade): every step declares its kind and floors | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/02-each-machine-records-what-it-runs]] feat(organization): each machine records what it runs | 857-updating-never-locks-a-member-out | resolved | 01 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/03-additions-arrive-on-their-own]] feat(organization): additions arrive on their own | 857-updating-never-locks-a-member-out | resolved | 01, 04 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/04-the-floors-are-judged-at-every-way-in]] fix(organization): the floors are judged at every way in, after a pull | 857-updating-never-locks-a-member-out | resolved | 01 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/05-a-machine-below-the-write-floor-is-read-only]] feat(database): a machine below the write floor is read-only | 857-updating-never-locks-a-member-out | resolved | 04 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/06-the-upgrade-data-permission]] feat(permission): the upgrade data permission | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/07-the-upgrade-is-run-on-purpose]] feat(organization): the upgrade is run on purpose | 857-updating-never-locks-a-member-out | resolved | 01, 02, 03, 06, 15 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/08-the-upgrade-sheet-and-the-gated-capability]] feat(organization): the upgrade sheet, and a capability waits for its upgrade | 857-updating-never-locks-a-member-out | resolved | 07 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/09-the-updater-runs-in-rust]] feat(update): the updater runs in Rust and installs at quit | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/10-one-update-action-everywhere]] feat(update): one update action, and the app looks for updates itself | 857-updating-never-locks-a-member-out | resolved | 09 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/11-a-held-machine-meets-the-update-screen]] feat(startup): an organization that cannot open returns to the switcher with its reason | 857-updating-never-locks-a-member-out | resolved | 04, 10 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/12-the-running-app-follows-a-raise]] feat(sync): the running app follows a floor raise | 857-updating-never-locks-a-member-out | resolved | 05, 10, 11 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/13-unsent-changes-survive-an-upgrade]] fix(sync): unsent changes survive an upgrade | 857-updating-never-locks-a-member-out | resolved | 07 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/14-every-shipped-version-carries-across]] test(upgrade): every shipped version carries across | 857-updating-never-locks-a-member-out | resolved | 03, 04, 07 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/15-a-new-permission-reaches-existing-certificates]] feat(organization): a new permission reaches existing certificates | 857-updating-never-locks-a-member-out | resolved | 06 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/16-both-verdicts-cross-and-the-app-follows-each]] fix(organization): both verdicts cross, and the app follows each | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/17-a-link-refused-for-its-version-offers-the-update]] feat(organization): a link refused for its version offers the update | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/18-the-app-looks-for-an-update-whenever-it-is-held]] feat(update): the app looks for an update whenever it is held | 857-updating-never-locks-a-member-out | resolved | 16 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/19-the-organizations-upgrade-holds-every-other-write]] fix(organization): the organization's upgrade holds every other write | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/20-unsent-organization-changes-survive-an-upgrade]] fix(sync): unsent organization changes survive an upgrade | 857-updating-never-locks-a-member-out | resolved | 19 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/21-new-data-is-born-with-its-floor-record]] fix(upgrade): new data is born with its floor record | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/22-a-format-step-that-re-signs-nothing-is-a-managers]] feat(upgrade): a format step that re-signs nothing is a manager's to run | 857-updating-never-locks-a-member-out | resolved | 19 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/23-the-rules-and-contexts-the-effort-moved]] docs: the rules and contexts the effort moved | 857-updating-never-locks-a-member-out | resolved | 16, 17 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/24-the-organizations-upgrade-runs-on-turso]] fix(organization): the organization's upgrade runs on Turso in one transaction | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/25-a-refusal-signs-out-only-what-it-is-about]] fix(startup): a refusal signs out only what it is about | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/26-only-an-upgrade-holds-a-replica]] fix(sync): only an upgrade's refusal holds a replica | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/27-a-verdict-is-judged-once-and-fails-closed]] fix(organization): a verdict is judged with its pull and never guesses | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/28-connect-preview-and-lease-keep-what-0-20-did]] fix(organization): connect, the preview and the lease keep what 0.20 did | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/29-the-update-feature-owns-its-words-and-types]] refactor(update): the update feature owns its words, and one type each | 857-updating-never-locks-a-member-out | resolved | 25, 27 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/30-the-launch-judges-its-pull-before-anything-writes]] fix(organization): the launch judges its pull before anything writes | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/31-a-workspace-hold-stays-a-workspaces]] fix(organization): a workspace's hold stays the workspace's, and saves wait only for a pull | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/32-the-docs-say-what-a-refusal-does-now]] docs: the rules and contexts say what a refusal does now | 857-updating-never-locks-a-member-out | resolved | 31 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/33-the-shared-database-refuses-no-duplicate]] fix(database): the shared database refuses no duplicate | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/34-uniqueness-is-checked-when-saving]] fix(records): uniqueness is checked when saving, with today's words | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/35-identical-records-heal-into-one]] feat(records): identical records made apart heal into one | 857-updating-never-locks-a-member-out | resolved | 33, 34, 38 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/36-the-tolowercase-crash]] fix(desktop): the interface no longer crashes reading toLowerCase | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/37-a-step-a-reader-does-not-need-holds-no-reader]] fix(organization): a step a reader does not need holds no reader | 857-updating-never-locks-a-member-out | resolved | 33 |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/38-the-save-check-looks-only-at-a-changed-value]] fix(records): the save check looks only at a value the person changed | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/39-the-heal-never-hides-or-doubles-a-record]] fix(records): the heal never hides, doubles or misreads a record | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/40-a-full-access-machine-brings-every-workspace-up]] fix(organization): a full-access machine brings every workspace up, so readers barely wait | 857-updating-never-locks-a-member-out | resolved | — |
-| [[efforts/857-updating-never-locks-a-member-out/tickets/41-the-words-say-what-the-duplicate-fix-did]] docs: the rules, contexts and comments say what the duplicate fix did | 857-updating-never-locks-a-member-out | resolved | 39, 40 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/01-labels-on-fills-read-in-both-appearances]] fix(design): labels on fills read in both appearances | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/02-error-toasts-stay-and-mirror]] fix(desktop): error toasts stay until closed and mirror in Arabic | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/03-a-failed-list-read-says-it-failed]] fix(desktop): a failed list read says it failed | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/04-a-failed-record-read-says-it-failed]] fix(desktop): a failed record read says it failed | 861-the-app-never-shows-something-false | resolved | 03 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/05-the-landing-screen-states-no-figure-it-does-not-know]] fix(desktop): the landing screen states no figure it does not know | 861-the-app-never-shows-something-false | resolved | 03 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/06-the-form-surface-asks-before-discarding]] fix(design): the form surface asks before discarding changes | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/07-the-schema-forms-report-their-changes]] fix(desktop): the schema forms report their changes | 861-the-app-never-shows-something-false | resolved | 06 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/08-the-other-forms-report-their-changes]] fix(desktop): the forms without a schema report their changes | 861-the-app-never-shows-something-false | resolved | 06 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/09-a-contract-can-name-what-it-renews]] feat(desktop): a contract can name the contract it renews | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/10-merging-copies-keeps-the-renewal-link]] fix(desktop): merging copies keeps the renewal link | 861-the-app-never-shows-something-false | resolved | 09 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/11-renewing-records-the-link-and-may-change-the-rent]] feat(desktop): renewing records the link and may change the rent | 861-the-app-never-shows-something-false | resolved | 09 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/12-reconcile-links-the-renewals-it-did-not-record]] feat(desktop): reconcile links the renewals it did not record | 861-the-app-never-shows-something-false | resolved | 09 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/13-a-renewed-contract-is-not-up-for-renewal]] fix(desktop): a renewed contract is not up for renewal | 861-the-app-never-shows-something-false | resolved | 09, 11 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/14-an-export-carries-the-renewal-link]] feat(desktop): an export carries the renewal link | 861-the-app-never-shows-something-false | resolved | 09, 12 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/15-try-again-shows-it-is-trying]] fix(design): try again shows that it is trying | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/16-the-money-card-links-only-where-the-member-may-go]] fix(desktop): the money card links only where the member may go | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/17-the-interface-rule-names-how-a-form-reports-its-changes]] docs(aep): the interface rule names how a form reports its changes | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/18-copies-pair-when-one-alone-names-what-it-renews]] fix(desktop): copies pair when one alone names what it renews | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/19-a-failed-list-offers-no-create-and-no-export]] fix(desktop): a failed list offers no create and no export | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/20-an-import-writes-only-a-renewal-link-that-can-stand]] fix(desktop): an import writes only a renewal link that can stand | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/21-a-failed-members-read-on-the-workspace-page-says-it-failed]] fix(desktop): a failed members read on the workspace page says it failed | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/22-the-band-never-shows-another-periods-figures]] fix(desktop): the figure band never shows another period's figures | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/23-an-edit-keeps-a-renewal-after-what-it-renews]] fix(desktop): an edit keeps a renewal after the contract it renews | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/24-a-toast-reads-on-its-wash-in-both-appearances]] fix(design): a toast reads on its wash in both appearances | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/25-the-interface-runs-staged-on-mock-data]] feat(desktop): the interface runs staged on mock data, with no shell behind it | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/26-a-staged-state-is-stepped-through-on-a-bar]] feat(desktop): a staged state is described once and stepped through on a bar | 861-the-app-never-shows-something-false | resolved | 25 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/27-every-effort-hands-its-on-screen-checks-over-staged]] docs(aep): every effort hands its on-screen checks over staged | 861-the-app-never-shows-something-false | resolved | 26 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/28-this-efforts-on-screen-checks-are-staged]] docs(861-the-app-never-shows-something-false): this effort's on-screen checks are staged | 861-the-app-never-shows-something-false | resolved | 27 |
-| [[efforts/861-the-app-never-shows-something-false/tickets/29-a-date-picker-reads-in-arabic-and-a-chosen-day-is-round]] fix(design): a date picker names each weekday in Arabic, and a chosen day is round at the edges | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/30-an-error-toast-closes-from-its-x-over-an-open-form]] fix(design): an error toast closes from its X over an open form | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/31-staging-opens-in-the-desktop-window]] feat(desktop): staging opens in the desktop window | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/32-a-landing-with-nothing-for-the-role-says-so]] feat(desktop): a landing screen with nothing the reader may view says so | 861-the-app-never-shows-something-false | resolved | — |
-| [[efforts/861-the-app-never-shows-something-false/tickets/33-a-toasts-action-is-drawn-in-its-tone]] fix(design): a toast's action is drawn in the toast's tone | 861-the-app-never-shows-something-false | resolved | — |
+- 50 implemented, under efforts/

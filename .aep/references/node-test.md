@@ -1,5 +1,7 @@
 ---
 use-when: "running or writing the TypeScript test suite"
+version: node 24
+source: the code and configuration, read on 2026-12-22
 ---
 
 # node:test (TypeScript tests)
@@ -11,9 +13,6 @@ what says which of the two a test belongs to.
 Tests are `.test.ts`, under a `tests/` directory beside the code they cover, and they import `.ts`
 source directly — so they only run under `tsx`, which is what resolves the `$lib` alias and the
 TypeScript imports. Running them with bare `node --test` fails on the first import.
-
-They were `.test.mjs` beside their subject until #559 (2026-08-18); a path in an older document
-that still reads that way is stale rather than a second convention.
 
 Docs: <https://nodejs.org/api/test.html>. Fetch for filtering or concurrency — neither of
 which this repository currently uses.
@@ -35,7 +34,7 @@ This is the command to use while working. `--import tsx` is not optional.
 ## Mocking a module
 
 ```bash
-node --import tsx --test --experimental-test-module-mocks src/lib/error/tests/toast.test.ts
+node --import tsx --test --experimental-test-module-mocks src/lib/<area>/tests/<name>.test.ts
 ```
 
 `mock.module()` is behind `--experimental-test-module-mocks` — without it the call throws

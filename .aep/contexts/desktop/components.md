@@ -254,7 +254,7 @@ against.
 ## Gaps
 
 The package holds no radio group, accordion, tab panel, hover card, toggletip, alert-dialog
-primitive, table, slider, pagination or scroll area. Where a need would reach for one, the
+primitive, table, pagination or scroll area. Where a need would reach for one, the
 repository answers with what it holds: a toggle group for one choice among few, collapsibles for
 folding groups, the section switch for a page's sections, a dialog under the confirming blocks,
 record cards for a list, and the platform's own overflow for a bounded list (the settings

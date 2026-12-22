@@ -1,14 +1,14 @@
 ---
 status: implemented
+title: Form presentation spec
 ---
 
-# feat: forms get one surface, and it answers the window
+# Outcome
 
-Closes the last entry on [#211](https://github.com/saud-alnasser/rentable/issues/211)'s *Not yet
-specified* list — *"The forms, in detail"* — and answers the question left open on #250's
-blocked note: whether a concept's surfaces diverge per operation as well as per concept.
+One form surface, owned by the design system, that presents itself according to the window and
+the form's own weight — and a form supplies fields, never a container.
 
-## Problem
+# Context
 
 **The field layer is already right and is not the problem.** `design/primitive/form/` wraps
 formsnap over `sveltekit-superforms` and `zod`, and all four concept forms import it.
@@ -32,12 +32,7 @@ imported. A 4-field complex form occupies a full-height sheet as readily as the 
 contract form occupies a 672px dialog, and neither changes when the window does. The supported
 range starts at 640×480, where a centred dialog with a 702-line form inside it has nowhere to go.
 
-## Goal
-
-One form surface, owned by the design system, that presents itself according to the window and
-the form's own weight — and a form supplies fields, never a container.
-
-## Constraints
+# Constraints
 
 - **The surface is one component, not two swapped.** `sheet-content.svelte` and
   `dialog-content.svelte` both wrap `Dialog` from bits-ui; a sheet here is a dialog with
@@ -54,6 +49,32 @@ the form's own weight — and a form supplies fields, never a container.
 - **The field layer is not rewritten.** formsnap, superforms and zod stay exactly as they are.
 - **Generated primitives are edited by hand, never regenerated**, and any primitive this touches
   takes Rhea's geometry (ADR 0007, #211).
+
+# Checks
+
+- A form declares its weight and supplies fields; no concept component imports `Dialog` or
+  `Sheet`, and none renders a header, footer or scroll container of its own.
+- Resizing the window across the `md` breakpoint mid-form changes the presentation and loses
+  nothing — values, errors, scroll position and focus all survive.
+- Every form holds from 640×480 upward, in both locales, in both directions.
+- Opening and closing animate; the presentation changing under a resize does not.
+- `form-sheet.svelte` and the three hand-rolled dialog containers are gone when 04 lands.
+
+# Out of scope
+
+- **The field layer.** formsnap, superforms and zod are untouched.
+- **Validation rules and domain schemas.** Nothing about what a form accepts changes.
+- **The delete confirmation** (`delete-dialog.svelte`), which is a confirmation rather than a
+  form and takes no fields.
+- **The lists.** #250 remains blocked pending its own redesign, and nothing here depends on it.
+
+# Decisions
+
+## feat: forms get one surface, and it answers the window
+
+Closes the last entry on [#211](https://github.com/saud-alnasser/rentable/issues/211)'s *Not yet
+specified* list — *"The forms, in detail"* — and answers the question left open on #250's
+blocked note: whether a concept's surfaces diverge per operation as well as per concept.
 
 ## Architecture
 
@@ -115,16 +136,6 @@ only #277. #280 is blocked by #277 alone, but is sequenced last by intent rather
 landing it before the surface has been proven on a simple form puts the hardest case on the
 least-tested mechanism, which is how #250 failed one layer up.
 
-## Acceptance criteria
-
-- A form declares its weight and supplies fields; no concept component imports `Dialog` or
-  `Sheet`, and none renders a header, footer or scroll container of its own.
-- Resizing the window across the `md` breakpoint mid-form changes the presentation and loses
-  nothing — values, errors, scroll position and focus all survive.
-- Every form holds from 640×480 upward, in both locales, in both directions.
-- Opening and closing animate; the presentation changing under a resize does not.
-- `form-sheet.svelte` and the three hand-rolled dialog containers are gone when 04 lands.
-
 ## Risks
 
 - **The surface grows a prop per form.** The same risk the list shell carries, and the same
@@ -135,11 +146,3 @@ least-tested mechanism, which is how #250 failed one layer up.
   increment — the failure mode #250 hit is the failure mode to avoid repeating.
 - **"Weight" becomes taste.** Two values, declared per form, with the rule written down. If a
   third value is proposed, that is the signal the axis is wrong.
-
-## Out of scope
-
-- **The field layer.** formsnap, superforms and zod are untouched.
-- **Validation rules and domain schemas.** Nothing about what a form accepts changes.
-- **The delete confirmation** (`delete-dialog.svelte`), which is a confirmation rather than a
-  form and takes no fields.
-- **The lists.** #250 remains blocked pending its own redesign, and nothing here depends on it.

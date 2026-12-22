@@ -1,7 +1,3 @@
-# credits
-# https://github.com/trpc/trpc/blob/main/.github/ISSUE_TEMPLATE
-# https://github.com/t3-oss/create-t3-app/tree/next/.github/ISSUE_TEMPLATE
-
 name: 🐞 Bug Report
 description: create a bug report to help us improve
 title: 'bug: '
@@ -18,16 +14,16 @@ body:
       required: true
 
   - type: textarea
-    id: regress-description
+    id: regression-description
     attributes:
       label: Description
-      description: if this is a regress mention the version(s) in which the bug didn't not occur on
+      description: If this is a regression, name the version(s) in which the bug did not occur.
 
   - type: textarea
     id: bug-description
     attributes:
       label: Describe the bug
-      description: A clear and concise description of the bug, as well as what you expected to happen when encountering it.
+      description: A clear and concise description of the bug, and what you expected to happen instead.
     validations:
       required: true
 
@@ -35,19 +31,15 @@ body:
     id: reproduction-steps
     attributes:
       label: To reproduce
-      description: Describe how to reproduce your bug. Steps, code snippets, reproduction repos etc.
+      description: Open **contracts**, press **new contract**, then ...
     validations:
       required: true
 
   - type: textarea
     id: environment
     attributes:
-      label: Provide environment information
-      description: |
-        Run this command in your project root and paste the results:
-        ```bash
-        npx envinfo --system --binaries
-        ```
+      label: Environment
+      description: 'The version is in settings, under updates. Name the system too: Windows 11, macOS 15 on Apple Silicon, Ubuntu 24.04.'
     validations:
       required: true
 
@@ -55,12 +47,12 @@ body:
     id: other
     attributes:
       label: Additional information
-      description: Add any other information related to the bug here, screenshots if applicable.
+      description: Anything else related to the bug, with screenshots if they help.
 
   - type: checkboxes
     id: contribution
     attributes:
       label: 👨‍👧‍👦 Contributing
-      description: Would you like to implement fix this bug?
+      description: Would you like to implement a fix for this bug?
       options:
-        - label: 🙋‍♂️ Yes, I will create a pull request fixing this bug!
+        - label: 🙋‍♂️ Yes, I will open a pull request fixing this bug!

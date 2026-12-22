@@ -12,33 +12,12 @@ use-when: "the request touches signing in, or the credential a workspace replica
 
 Getting a workspace off this machine and back onto it. **Three subjects share the machinery**: the
 member a person signs in as, the credential the member's vault unsealed for the workspace, and the
-replica that syncs under it. *It read "the identity a person signs in as, the session that identity
-is issued, and the workspace credential" until 2026-09-12, when the control plane and Google
-sign-in retired with [[efforts/819-an-organization-hosts-its-own-workspaces/spec]]: an
-organization on the customer's own Turso account answers everything the two answered for, and
-`[[contexts/desktop/organization]]` is where the organization itself is described.*
+replica that syncs under it.
 
-> **Google Drive sync is gone** (#554, 2026-08-19). Decision 07 of
-> [[efforts/a-workspace-follows-its-user/spec]], directed by the human on 2026-08-18: it is dropped
-> in favour of Turso sync. The transport, `DriveFiles`, the manifest, conflict analysis, retention,
-> the link session, the whole conflict surface and every string that named them are deleted, and
-> so are the Drive OAuth scopes.
-
-> **Google sign-in and the control plane are gone** (2026-09-12). Requirement 19 of the
-> organization effort, and last on purpose: until everything above it landed, the control plane
-> was the only thing that signed anybody in. `sync/google/`, `sync/sign_in.rs`, `sync/session.rs`
-> and `sync/control.rs` are deleted, with the keyring services they filed under left to age out;
-> the provider-neutral OAuth core in `sync/oauth/` survived, because the Turso consent drives it,
-> and effort 840 moved it into the Turso adapter as `turso/oauth/`.
-> What the control plane knew about Turso survived as `packages/turso-platform`, imported by
-> nothing, until effort 840 removed it on 2026-09-28.
-
-> **Local backup is gone** (#569, 2026-08-19). Requirement 17 of
-> [[efforts/a-workspace-follows-its-user/spec]], directed by the human: Turso holds the record and
-> carries its own point-in-time restore, so the application keeps no snapshot files.
-> *Narrowed by effort 838, requirement 13: a copy is taken again, only before a change of shape
-> (a workspace migration, an organization's format), read out row by row by `tauri/src/backup.rs`
-> rather than copied as a file; nothing restores it in the application.*
+What is gone, so nobody looks for it: Google Drive sync (#554), Google sign-in and the control
+plane (2026-09-12), and the application's own backup files (#569). **A copy is still taken before a
+change of shape**, a workspace migration or an organization's format, read out row by row by
+`apps/desktop/tauri/src/backup.rs`; nothing in the application restores it.
 
 ## Language
 
@@ -201,7 +180,7 @@ sentence from both.
   asks to sign in, join, or restore and gets back the state that resulted; it does not open a
   session, poll it, redeem a code and hold the pieces in between. A flow outstanding for as long
   as a person takes reports its progress on an event, because one call cannot return twice.
-- **Network clients are built in one place**, `tauri/src/http.rs`. reqwest carries no crypto
+- **Network clients are built in one place**, `apps/desktop/tauri/src/http.rs`. reqwest carries no crypto
   provider here, deliberately, to keep one provider in the tree, so a client built any other way
   panics rather than failing. This is why there is a builder for a two-line construction.
 - **Nothing here writes a workspace file but the copy before a migration.** The old backup's

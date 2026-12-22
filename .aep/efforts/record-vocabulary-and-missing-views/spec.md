@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: Record vocabulary and missing views
 ---
 
-# feat: records read as shapes, and the views they lead to exist
+# Outcome
 
-## Problem
+One visual vocabulary — status as an icon, a count as a named icon, money as a fill — used
+identically wherever a record is shown; a tenant and a unit each reach the contracts that
+concern them; units read as a directory everywhere; and every form has the interior the
+contract form has.
+
+# Context
+
+*feat: records read as shapes, and the views they lead to exist*
 
 **The surfaces are consistent in mechanism and inconsistent in what they say.** One list shell
 serves five presentations, one form surface serves five forms, and one cell module holds the
@@ -44,14 +52,7 @@ contract form cuts its controls into the surface and pins a read-out of what the
 be above the fields deciding it. The other four put default controls in a bordered box. The
 difference is not a decision; it is where the work stopped.
 
-## Goal
-
-One visual vocabulary — status as an icon, a count as a named icon, money as a fill — used
-identically wherever a record is shown; a tenant and a unit each reach the contracts that
-concern them; units read as a directory everywhere; and every form has the interior the
-contract form has.
-
-## Constraints
+# Constraints
 
 - **The status set is nine, not six.** The shared status treatment spans the six contract
   statuses plus `occupied`, `vacant`, and `overdue`. Descriptions exist for the six; the other
@@ -83,6 +84,62 @@ contract form has.
 - **Generated primitives are edited by hand, never regenerated**
   (ADR 0007). A genuinely new primitive may
   be added through the CLI; no existing one is replaced.
+
+# Checks
+
+- Every status in the application renders as an icon with no visible word, and hovering it names
+  the status and says what it means — in both locales, including inside the work queue's rows.
+- The nine statuses are visually distinguishable from one another at the size a directory row
+  renders them.
+- Every count icon in every directory names its quantity on hover, and a contract row carries
+  the number of payments recorded against it.
+- A contract row shows how much of the contract has been paid as a filled ring with the
+  percentage at its centre, and hovering it gives the amount paid, the total cost, and the cost
+  per interval.
+- Each of the nine statuses renders as its own icon, and the two pairs that differ only by
+  whether the contract is paid in full are told apart by one consistent mark rather than by two
+  unrelated pictures.
+- A tenant's profile lists every contract that tenant holds, and opening one reaches the same
+  contract view the contracts directory reaches.
+- A unit has a view with its information and the contracts that mention it, reached from its
+  complex, and opening one of those contracts reaches the contract view.
+- Units read as directory rows in both the complex's units tab and the contract's units tab, and
+  the two rows are the same row.
+- Assigning units to a contract happens on the shared form surface, and the rules that lock
+  assignment — a terminated contract, a contract with a payment recorded — still refuse it and
+  still say why.
+- Every form's controls are cut into the surface, and the tenant and payment forms carry a
+  pinned read-out; the complex and unit forms carry none.
+- Opening the contract form does not read the whole tenant table.
+- Clicking any record anywhere opens that record's own page — a contract, a tenant, a complex, a
+  unit and a payment alike — and no row's click does anything else.
+- A payment has a page showing what it was, when, and against which contract, reached from the
+  ledger line.
+- Every surface touched holds from 640×480 upward, in English and Arabic, LTR and RTL.
+
+# Out of scope
+
+- **The domain model.** No status is added, removed or redefined; no rule about assignment,
+  termination or payment changes. The three missing status descriptions describe what is already
+  true.
+- **The schema.** Every figure this work shows is a column that exists or a count taken on a
+  list query. No migration.
+- **The landing screen's shape.** It renders the new status treatment and its rows navigate, and
+  nothing else about it moves here. What it becomes is genuinely open — ADR 0025 voided the one
+  argument that held it as a queue, and the grill that reopened it ended without a decision. The
+  record is the discussion that parked the dashboard after the queue lost its action, and it is a
+  look-and-behave question, so it wants something to react to rather than another spec.
+- **Collapsible groups.** Asked for, and set aside rather than refused: their benefit is making
+  one long grouped queue scannable, and whether there is still one long grouped queue is the
+  question above. Deciding this before that one builds shell machinery the screen may not need.
+- **The payment ledger's shape.** It adopts the status vocabulary it shows and stays a statement.
+- **Sort and search vocabularies.** No list gains or loses a sort key, and dropping the cost
+  figure from a contract row does not drop cost from its sort options or from search.
+- **The field layer of forms.** formsnap, superforms and zod are untouched, as they were when the
+  form surface landed.
+- **Pagination.** ADR 0010 holds; the two new reads are whole result sets like every other.
+
+# Decisions
 
 ## Architecture
 
@@ -213,38 +270,6 @@ screen takes — so it is not work thrown away if the screen is later rebuilt.
 - **A summary panel on all five forms.** Rejected: on a complex and a unit it restates the
   fields immediately below it.
 
-## Acceptance criteria
-
-- Every status in the application renders as an icon with no visible word, and hovering it names
-  the status and says what it means — in both locales, including inside the work queue's rows.
-- The nine statuses are visually distinguishable from one another at the size a directory row
-  renders them.
-- Every count icon in every directory names its quantity on hover, and a contract row carries
-  the number of payments recorded against it.
-- A contract row shows how much of the contract has been paid as a filled ring with the
-  percentage at its centre, and hovering it gives the amount paid, the total cost, and the cost
-  per interval.
-- Each of the nine statuses renders as its own icon, and the two pairs that differ only by
-  whether the contract is paid in full are told apart by one consistent mark rather than by two
-  unrelated pictures.
-- A tenant's profile lists every contract that tenant holds, and opening one reaches the same
-  contract view the contracts directory reaches.
-- A unit has a view with its information and the contracts that mention it, reached from its
-  complex, and opening one of those contracts reaches the contract view.
-- Units read as directory rows in both the complex's units tab and the contract's units tab, and
-  the two rows are the same row.
-- Assigning units to a contract happens on the shared form surface, and the rules that lock
-  assignment — a terminated contract, a contract with a payment recorded — still refuse it and
-  still say why.
-- Every form's controls are cut into the surface, and the tenant and payment forms carry a
-  pinned read-out; the complex and unit forms carry none.
-- Opening the contract form does not read the whole tenant table.
-- Clicking any record anywhere opens that record's own page — a contract, a tenant, a complex, a
-  unit and a payment alike — and no row's click does anything else.
-- A payment has a page showing what it was, when, and against which contract, reached from the
-  ledger line.
-- Every surface touched holds from 640×480 upward, in English and Arabic, LTR and RTL.
-
 ## Risks
 
 - **Nine icons is more meaning than nine glyphs can carry.** Six contract statuses include two
@@ -266,25 +291,3 @@ screen takes — so it is not work thrown away if the screen is later rebuilt.
 - **The form interior becomes a per-form prop.** The same risk the form surface already carries
   and the same detection: a treatment that serves exactly one form means the axis is wrong, and
   it comes back here rather than becoming a flag.
-
-## Out of scope
-
-- **The domain model.** No status is added, removed or redefined; no rule about assignment,
-  termination or payment changes. The three missing status descriptions describe what is already
-  true.
-- **The schema.** Every figure this work shows is a column that exists or a count taken on a
-  list query. No migration.
-- **The landing screen's shape.** It renders the new status treatment and its rows navigate, and
-  nothing else about it moves here. What it becomes is genuinely open — ADR 0025 voided the one
-  argument that held it as a queue, and the grill that reopened it ended without a decision. The
-  record is the discussion that parked the dashboard after the queue lost its action, and it is a
-  look-and-behave question, so it wants something to react to rather than another spec.
-- **Collapsible groups.** Asked for, and set aside rather than refused: their benefit is making
-  one long grouped queue scannable, and whether there is still one long grouped queue is the
-  question above. Deciding this before that one builds shell machinery the screen may not need.
-- **The payment ledger's shape.** It adopts the status vocabulary it shows and stays a statement.
-- **Sort and search vocabularies.** No list gains or loses a sort key, and dropping the cost
-  figure from a contract row does not drop cost from its sort options or from search.
-- **The field layer of forms.** formsnap, superforms and zod are untouched, as they were when the
-  form surface landed.
-- **Pagination.** ADR 0010 holds; the two new reads are whole result sets like every other.

@@ -1,10 +1,18 @@
 ---
 status: implemented
+title: Interface feedback first pass
 ---
 
-# fix(design): the interface overhaul's first pass of feedback
+# Outcome
 
-## Problem
+Every confirmation dialog offers its confirming control unless something is known to
+block it. Duplicate appears only where the copy carries the record's substance. Undo has
+no permanent chrome and stays reachable. A contract's units are transferred on the tab
+that shows them, entered by being there.
+
+# Context
+
+*fix(design): the interface overhaul's first pass of feedback*
 
 The interface overhaul was used, and four things are wrong with it plus one that was
 never settled.
@@ -37,14 +45,7 @@ it opens chooses the whole set at once, in both directions.
 **The landing screen's shape was never decided.** It is recorded open, with three questions
 outstanding, and this feedback lands on all three. It is out of scope here; see below.
 
-## Goal
-
-Every confirmation dialog offers its confirming control unless something is known to
-block it. Duplicate appears only where the copy carries the record's substance. Undo has
-no permanent chrome and stays reachable. A contract's units are transferred on the tab
-that shows them, entered by being there.
-
-## Constraints
+# Constraints
 
 - **Both locales.** Every surface below is bidirectional; a transfer that reads one way
   in Arabic and another in English is broken.
@@ -57,6 +58,35 @@ that shows them, entered by being there.
 - **Assignment's rules stay in the contract module and are the procedure's to enforce.** A
   terminated contract and a contract with a payment recorded both refuse; the surface says
   so and does not restate the threshold.
+
+# Checks
+
+- A contract can be terminated and restored from its own page.
+- A payment can be deleted from its page and from the ledger.
+- A deletion that something blocks still names what blocks it and offers nothing
+  destructive.
+- A deletion refused by the procedure can be attempted again without dismissing the dialog.
+- The titlebar carries no undo or redo control, and both still work from the keyboard on
+  every screen.
+- A change that announces itself offers to take itself back in the same announcement, and
+  taking it back offers to re-apply it.
+- Duplicate is offered on a contract and on a payment, and on no other record; copying
+  details is unchanged everywhere.
+- A contract's units are added and removed on the tab that lists them, with no dialog, and
+  the refusals a locked contract raises are stated before a transfer is offered.
+
+# Out of scope
+
+- **The landing screen.** Its shape is an open question in the record, with three questions
+  outstanding — what the screen is, what may appear on it, and whether the two standing
+  figures survive. The user has described it as a look three times, and the discussion that
+  parked it names that as the signal that prose is the wrong instrument. It is gated on a
+  prototype and produces no ticket here.
+- **Narrowing cache invalidation.** Untouched, as it was in the effort that introduced it.
+- **The whole-set unit write becoming one batch.** Already raised separately and still
+  unticketed; this document makes it more visible without making it worse.
+
+# Decisions
 
 ## Architecture
 
@@ -115,22 +145,6 @@ complex could carry its unit names, now that creating a complex creates them. Re
 work that argues against the finding: the copy is thin because the records are mostly
 unique fields, and carrying more only moves where the emptiness shows.
 
-## Acceptance criteria
-
-- A contract can be terminated and restored from its own page.
-- A payment can be deleted from its page and from the ledger.
-- A deletion that something blocks still names what blocks it and offers nothing
-  destructive.
-- A deletion refused by the procedure can be attempted again without dismissing the dialog.
-- The titlebar carries no undo or redo control, and both still work from the keyboard on
-  every screen.
-- A change that announces itself offers to take itself back in the same announcement, and
-  taking it back offers to re-apply it.
-- Duplicate is offered on a contract and on a payment, and on no other record; copying
-  details is unchanged everywhere.
-- A contract's units are added and removed on the tab that lists them, with no dialog, and
-  the refusals a locked contract raises are stated before a transfer is offered.
-
 ## Risks
 
 - **Two transfers racing with stale sets.** Each write sends the whole set, so a second
@@ -147,17 +161,6 @@ unique fields, and carrying more only moves where the emptiness shows.
 - **The panes at narrow widths.** Two panes side by side is the shape that already stacks
   awkwardly in the dialog, raised on the pull request that built it. The tab is wider than
   the dialog was, which helps, and does not settle it.
-
-## Out of scope
-
-- **The landing screen.** Its shape is an open question in the record, with three questions
-  outstanding — what the screen is, what may appear on it, and whether the two standing
-  figures survive. The user has described it as a look three times, and the discussion that
-  parked it names that as the signal that prose is the wrong instrument. It is gated on a
-  prototype and produces no ticket here.
-- **Narrowing cache invalidation.** Untouched, as it was in the effort that introduced it.
-- **The whole-set unit write becoming one batch.** Already raised separately and still
-  unticketed; this document makes it more visible without making it worse.
 
 ## Ticket set
 

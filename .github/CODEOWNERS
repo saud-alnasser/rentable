@@ -1,1 +1,10 @@
+# The last matching pattern wins. An owner needs write access to the repository.
+# Requiring a code owner's review is a ruleset setting, not this file's.
 * @saud-alnasser
+# What judges a change, so a weaker check never lands unseen.
+/.github/ @saud-alnasser
+/.claude/ @saud-alnasser
+/.aep/rules/ @saud-alnasser
+/.aep/settings.md @saud-alnasser
+/apps/desktop/src/lib/tests/layers.test.ts @saud-alnasser
+/apps/desktop/tauri/src/guard/ @saud-alnasser

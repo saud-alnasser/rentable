@@ -1,68 +1,9 @@
 ---
 status: implemented
+title: A workspace follows its user
 ---
 
-# Problem
-
-A workspace is a file on one machine, and the application has never asked who is using it.
-
-The database is local SQLite and it is of record. The only way a workspace reaches a second
-machine is a Google Drive exchange of whole-file snapshots, resolved when the two sides
-disagree by choosing a side ([[rules/credentials]], under *Concurrency*). The request context carries a
-database, a clock and a host and nothing else (`src/lib/api/context.ts:36`); the schema has no
-user table and no ownership column anywhere.
-
-**The domain has never asked who. The application has.** That distinction was blurred until
-2026-08-17, and it matters: `RemoteSyncAccount` already carries an `id`, `email`, `display_name`,
-`avatar_url`, `provider_user_id`, `token_expires_at` and `refresh_token_available`, and
-`tauri/src/sync/google/auth.rs` implements OAuth 2 with PKCE and refresh behind the credential
-boundary [[rules/credentials]], under *Client boundary*, describes. So identity is **not** built from nothing —
-there is a working sign-in flow, an account shape, and a place credentials already live safely.
-What is genuinely absent is identity reaching the *domain*: the schema and the request context.
-
-So a person who owns rental property and works from more than one machine has no account, no
-way to reach their workspace from a machine they have not linked by hand, and a recovery story
-that is a file copy. Three costs follow:
-
-- **The application is bound to a device rather than to its user.** Losing the machine is
-  losing the workspace unless a link was set up in advance and a sync happened to be current.
-- **Every future client kind is unreachable.** A web or mobile client cannot be added without
-  first answering who a user is and where the record of truth lives, so the question is not
-  deferred by not asking it — it is only made more expensive.
-- **Organizations are unreachable for the same reason.** Multiple people on one property
-  portfolio needs identity, membership and a shared record of truth, none of which exist.
-
-~~**And this is not a greenfield application.**~~ **Struck 2026-08-18. There is no installed
-base.** The human withdrew the assumption it rested on, and the release data corroborates it:
-every running install polls `latest.json` on the newest release, and that asset on `v0.13.0`
-has been fetched **twice, both times by this session**. Nothing has ever asked this application
-for an update. The one release that looks like a population — `v0.10.1`, 39 installer
-downloads — spreads them almost evenly across rpm, deb, AppImage, dmg, msi and exe with
-exactly one download on every `.sig` file, which is a scraper's shape and not a user base's;
-`v0.11.0` and `v0.11.1` have no installer downloads at all between them.
-
-It is struck rather than deleted because it was load-bearing for a full day and shaped
-requirement 1, acceptance criterion 1, the first Constraint and two Risks. A reader who finds
-those in the history and not the reason they went should be able to see it here.
-
-**So the problem is a greenfield one after all**, and every version prior to this effort's is
-to be deleted rather than carried. What this changes is only *arrival*: no data has to survive
-this change, so the effort keeps its architecture and loses its migration.
-
-*The ordering clause is struck 2026-08-19.* It read: *"after acceptance criterion 1 has used the
-last of them as its subject, not before"*, and it existed because that criterion manufactured a
-populated pre-effort workspace to prove the identity migration on. **Criterion 1 no longer names
-a release pair** — the identity migration landed at `4bc35646` and, with one record of truth,
-runs against an empty database the control plane just created. So the deletion is unblocked and
-depends on nothing.
-
-**What did change on 2026-08-19 is the shape of the product**, which every prior amendment to
-this section was careful to say it had not: there is no longer a local-of-record workspace. The
-diagnosis above is untouched and is in fact sharpened — *the application is bound to a device
-rather than to its user* was the first cost listed, and one record of truth is the direct answer
-to it.
-
-# Goal
+# Outcome
 
 A workspace follows its user: they sign in once and find it on whichever client they opened.
 Every workspace is a database of its own — of record in Turso, replicated locally — and the
@@ -87,7 +28,7 @@ When this lands, a second client kind could be added, and organization workspace
 members and per-workspace permissions could be added, without reopening any decision made here.
 **Neither is built.**
 
-# Scope
+## Scope
 
 *Rewritten 2026-08-19 for one record of truth. The 2026-08-18 note below is kept because its
 lesson applied again: a section that survives a premise change untouched is usually the one
@@ -175,7 +116,7 @@ nobody re-read.*
   concept the updater uses, `startup-recovery.svelte`, the settings surface and i18n strings in
   both `ar` and `en`. Requirement 17 states what has to be true before it goes.
 
-# Requirements
+## Requirements
 
 1. **An update never asks for a re-login, a manual step, or anything else of the user in order to
    reopen the workspace they already had.** After a new version arrives through the updater, the
@@ -346,7 +287,225 @@ nobody re-read.*
     it**: a requirement whose second half nothing checks is a requirement with a half nobody
     delivers.
 
-# Acceptance Criteria
+# Context
+
+A workspace is a file on one machine, and the application has never asked who is using it.
+
+The database is local SQLite and it is of record. The only way a workspace reaches a second
+machine is a Google Drive exchange of whole-file snapshots, resolved when the two sides
+disagree by choosing a side ([[rules/credentials]], under *Concurrency*). The request context carries a
+database, a clock and a host and nothing else (`src/lib/api/context.ts:36`); the schema has no
+user table and no ownership column anywhere.
+
+**The domain has never asked who. The application has.** That distinction was blurred until
+2026-08-17, and it matters: `RemoteSyncAccount` already carries an `id`, `email`, `display_name`,
+`avatar_url`, `provider_user_id`, `token_expires_at` and `refresh_token_available`, and
+`tauri/src/sync/google/auth.rs` implements OAuth 2 with PKCE and refresh behind the credential
+boundary [[rules/credentials]], under *Client boundary*, describes. So identity is **not** built from nothing —
+there is a working sign-in flow, an account shape, and a place credentials already live safely.
+What is genuinely absent is identity reaching the *domain*: the schema and the request context.
+
+So a person who owns rental property and works from more than one machine has no account, no
+way to reach their workspace from a machine they have not linked by hand, and a recovery story
+that is a file copy. Three costs follow:
+
+- **The application is bound to a device rather than to its user.** Losing the machine is
+  losing the workspace unless a link was set up in advance and a sync happened to be current.
+- **Every future client kind is unreachable.** A web or mobile client cannot be added without
+  first answering who a user is and where the record of truth lives, so the question is not
+  deferred by not asking it — it is only made more expensive.
+- **Organizations are unreachable for the same reason.** Multiple people on one property
+  portfolio needs identity, membership and a shared record of truth, none of which exist.
+
+~~**And this is not a greenfield application.**~~ **Struck 2026-08-18. There is no installed
+base.** The human withdrew the assumption it rested on, and the release data corroborates it:
+every running install polls `latest.json` on the newest release, and that asset on `v0.13.0`
+has been fetched **twice, both times by this session**. Nothing has ever asked this application
+for an update. The one release that looks like a population — `v0.10.1`, 39 installer
+downloads — spreads them almost evenly across rpm, deb, AppImage, dmg, msi and exe with
+exactly one download on every `.sig` file, which is a scraper's shape and not a user base's;
+`v0.11.0` and `v0.11.1` have no installer downloads at all between them.
+
+It is struck rather than deleted because it was load-bearing for a full day and shaped
+requirement 1, acceptance criterion 1, the first Constraint and two Risks. A reader who finds
+those in the history and not the reason they went should be able to see it here.
+
+**So the problem is a greenfield one after all**, and every version prior to this effort's is
+to be deleted rather than carried. What this changes is only *arrival*: no data has to survive
+this change, so the effort keeps its architecture and loses its migration.
+
+*The ordering clause is struck 2026-08-19.* It read: *"after acceptance criterion 1 has used the
+last of them as its subject, not before"*, and it existed because that criterion manufactured a
+populated pre-effort workspace to prove the identity migration on. **Criterion 1 no longer names
+a release pair** — the identity migration landed at `4bc35646` and, with one record of truth,
+runs against an empty database the control plane just created. So the deletion is unblocked and
+depends on nothing.
+
+**What did change on 2026-08-19 is the shape of the product**, which every prior amendment to
+this section was careful to say it had not: there is no longer a local-of-record workspace. The
+diagnosis above is untouched and is in fact sharpened — *the application is bound to a device
+rather than to its user* was the first cost listed, and one record of truth is the direct answer
+to it.
+
+## Assumptions
+
+- ~~**The chosen client can target a database this application can create.**~~ **Answered, twice,
+  and struck 2026-08-19.** Decision 11 pointed `@tursodatabase/sync` at a `libsql://` database
+  created through the Platform API and it synced; the Rust crate accepts the same scheme by
+  construction — `normalize_base_url` maps `libsql://` and `turso://` to `https://` and has a unit
+  test asserting it
+  ([[efforts/a-workspace-follows-its-user/evidence/research/turso-sync-in-the-rust-layer]] §5).
+- **Per-workspace databases are affordable.** The free tier gives 100 databases and paid tiers are
+  unlimited, with no documented per-database size cap. Established by decision 01 against
+  published pricing, not against a bill.
+
+  **This assumption got materially heavier on 2026-08-19** and the change is worth naming: it used
+  to cover the subset of users who chose a hosted workspace. **Every user now has a database from
+  the moment they sign up**, including one who opens the application once and never returns. The
+  free tier's hundred is now a ceiling on total accounts, not on hosted ones.
+- **The user accepts that the application requires an account.** *Withdrawn 2026-08-17, and
+  **restored 2026-08-19** when the human removed local-of-record.* It is the same assumption,
+  worded the same way, load-bearing again for the same reason — and its round trip is left visible
+  because an assumption that was explicitly retired and then quietly re-adopted is the kind that
+  nobody re-examines.
+
+  *What it said when it was withdrawn:* "It does not require one: an account is required for a
+  hosted workspace and for nothing else, and local workspaces stay first-class."
+- ~~**Real users other than the author run the published releases**, so the installed base is a
+  population rather than a machine.~~ **Withdrawn by the human 2026-08-18, and false.**
+
+  **Checked rather than merely withdrawn**, because it had shaped four sections: every running
+  install polls `latest.json` on the newest release, and that asset on `v0.13.0` has two fetches,
+  both from the session that went looking. Nothing has ever asked this application for an update.
+  `v0.10.1`'s 39 installer downloads spread evenly across all six platforms with exactly one
+  download per `.sig`, which is a scraper; `v0.11.0` and `v0.11.1` have none.
+
+  **This is the assumption doing its job**: it was recorded as an assumption rather than absorbed
+  into a requirement, it named what depended on it, and when it fell the blast radius was already
+  written down.
+- **Every user has, or will create, a Google account.** Follows from directing sign-in to Google on
+  2026-08-17. It is an assumption rather than a fact because nobody has checked it against the
+  actual user base, and for a Saudi rents tracker it is plausible without being established.
+
+  *Amended 2026-08-19: the clause "A local workspace is unaffected — it needs no account of any
+  kind" is struck. **There is no unaffected population.** A user without a Google account is now a
+  user who cannot open the application at all, which turns a plausible assumption into a hard
+  gate.*
+- ~~**Record identity is assignable independently on two replicas.**~~ **Never written down, and
+  false — added and struck in one line, 2026-08-18.** Every primary key was a bare rowid taking the
+  next id above the highest in use, so two replicas agree on the id and disagree on the record. It
+  is struck rather than omitted because a reader who does not see it here will assume, as this spec
+  did, that identity is somebody else's problem. **Closed at `4bc35646`** by
+  `0003_serious_synch.sql`.
+- **Turso stays the vendor.** No alternative has been evaluated, and this effort does not evaluate
+  one.
+
+  **The cost of this assumption being wrong rose sharply on 2026-08-19**, and it is the single
+  largest consequence of removing local-of-record that is not written as a requirement. Until then
+  a vendor failure degraded the product to its local mode, which was a complete, shipping,
+  first-class product. **There is now no mode to fall back to** — a vendor that fails, prices the
+  application out, or discontinues the sync product takes every user's workspace with it. The
+  *Open Questions* entry on an exit route is where this stops being a shrug.
+- **Rust remains present on the desktop client.** Credential handling assumes it
+  ([[rules/credentials]], under *Client boundary*), and as of 2026-08-19 **so does the sync engine** — it
+  runs in the Rust layer behind the existing `db_execute_*` commands. A browser client would have
+  neither, which is why that is an open question rather than an assumption.
+- **The Rust crate behaves as the npm binding did.** *Added 2026-08-19.* Every measurement in
+  decision 11 — per-column contended loss, 63-byte token rotation, a zero-byte reconcile pass — was
+  taken through the NAPI binding at 0.7.2. The Rust crate is the same engine at the same version
+  number, so they are expected to carry, **but that is inference and not observation**. Acceptance
+  criterion 9's kept test is what converts it.
+- **Whoever runs the control plane can reach the machine it runs on.** *Added 2026-08-19
+  (#564).* A command a person runs assumes a person with a shell, where the process and its
+  database are. It is unverifiable today because nothing is deployed, and it is written down
+  rather than absorbed because **it is the whole difference between a command and a route**: the
+  second needs no shell and costs an operator credential this repository does not have.
+- **One person operates this.** *Added 2026-08-19 (#564).* One author, one caller class, no
+  second administrator — so nothing here has to answer who acted. It is an assumption rather than
+  a fact because requirement 14's organization work is the thing that ends it.
+- **A client presents its session token after the first request, so a sign-in costs about one
+  session row.** *Added 2026-08-19 during `/refine` of requirement 19.* `asking` in
+  `server/server.ts` calls `startSession` for every request carrying a Google access token, so a
+  client that keeps presenting one writes a row per request and pruning cannot catch up. **The
+  desktop does not**: `sync/control.rs` sends the Google token once at sign-in and `rws_` on
+  every call after it, and it is the only client. So the accrual requirement 19 answers is bounded
+  by a client's good behaviour rather than by anything the control plane enforces, and nothing
+  refuses a client that behaves otherwise. Writing the `askingForASession` the README already
+  describes would have made it a fact instead; it was put to the human and declined as scope.
+
+# Constraints
+
+- **No install may be forced to lose data.** An update reaches a machine through an updater, not
+  through a decision its user made about architecture, so a version that requires a manual step
+  in order to reopen data the user already had is a data-loss event with a friendly name.
+
+  *Amended twice. It opened "No existing install may break" and justified itself with five
+  shipped releases holding real people's rent records; **neither half survived** 2026-08-18 —
+  there are no existing installs and no real records on them. It was kept because it is about
+  what an updater owes anyone it ever reaches. **2026-08-19 removes "an account" and "a network"
+  from the list of things a version may not require**, because one record of truth makes both
+  preconditions of running the application at all. What remains is the manual step, and the
+  session: an update must not put a working user behind a login page.*
+
+  *What this stopped doing on 2026-08-18 was carrying the local mode. **What it stopped
+  protecting on 2026-08-19 is the mode itself** — see the struck Constraint below.*
+- ~~**Two modes are a permanent shape, not a transition period.**~~ **Struck 2026-08-19,
+  directed by the human. This Constraint has been reversed, not outgrown, and it is written out
+  in full because a Constraint that simply vanished would read as an oversight.**
+
+  *What it said:* "Why: it would be cheap to treat local-of-record as a compatibility shim to be
+  removed in a later release, and that is a different product than the one chosen here. A
+  decision that only works if local is temporary is the wrong decision."
+
+  **It was right about the risk and wrong about which product was wanted.** Local-of-record was
+  not treated as a shim and then quietly dropped; it was put to the human on 2026-08-18 at its
+  strongest, kept on its own merits, and then removed on 2026-08-19 as a deliberate product
+  choice — *"everything is turso; apps have local replica."* The distinction matters because the
+  failure this Constraint existed to prevent is the one where nobody ever decides.
+- **Offline-first, for as long as the session's refresh window is open.** The application is
+  fully usable with no network. *Why: it is a repository Constraint ([[contexts/repository]]),
+  and recording a payment is close to the primary action — an operator standing in a building
+  with no signal who cannot record one has lost the product.*
+
+  **The trade was offered and refused, 2026-08-17**, and the refusal still governs: offline
+  writes are required, and the cheapest, best-documented client configuration available is still
+  the one that erodes them. There is no version of this Constraint that gets traded — only one
+  that gets met or stops the work.
+
+  **What 2026-08-19 changes is its edges, in two directions, and both are new exposure.** It used
+  to be unbounded in time and satisfied by local mode in the worst case. Now it starts *after* a
+  first sign-in, which needs a network, and it ends at three days, after which the application
+  locks behind a login page. **The Constraint is genuinely weaker than it was**, requirement 15
+  is where the boundary is argued, and it is recorded here rather than left to be discovered by
+  the first user who travels.
+- **One database client type.** *Why: production and test clients are the same
+  `SqliteRemoteDatabase<typeof schema>` and run the same row mapping, which is what lets a router
+  test exercise the real boundary. A decision that forks the client type is answering the wrong
+  question.* Recorded originally as ADR 0001, and **now a live rule again**:
+  [[rules/api-layer]], under *One database client type*, restored 2026-08-17.
+- **Arabic and English, RTL and LTR, both first-class.** Sign-in, account and error surfaces are
+  new surfaces and inherit this.
+- **Never `add --overwrite` or `init --reinstall`** on design primitives.
+- **Organization workspaces are designed for and not built.** *Why: a decision that makes them
+  unreachable is the wrong decision even where it is the simplest one, and this effort is where
+  they become reachable or do not.* **Reinforced 2026-08-19**: the human named organizations,
+  several members per workspace and per-workspace permissions as the next body of work.
+- **The transport seam is where the change lands.** *Why: a workspace database is a caller at a
+  seam that already exists; a decision that introduces a new persistence layer instead has
+  mistaken the size of the change.* *Amended 2026-08-19: the seam holds, and what moved is which
+  side of the Tauri boundary the engine sits on — see decision 10.*
+- **Maintenance is invoked, never scheduled here.** *Added 2026-08-19 (#564).* *Why: nothing is
+  deployed and deployment is out of scope, so a timer would be a schedule with nowhere to run and
+  a second thing to be wrong about.* `pnpm --filter ./apps/control-plane sweep` is the precedent
+  this effort already set — a command a person runs on a day they picked — and **a second
+  mechanism for the same job is one too many**. What shape the invocation takes is
+  [[skills/plan]]'s and is not settled here.
+- **An operation that removes rows answers how many it removed.** *Added 2026-08-19 (#564).*
+  *Why: both mechanisms already do, and it is not decoration — it is what tells "nobody was signed
+  in" from "somebody was and is not now". An operator who cannot tell those apart has run a
+  command and learned nothing.*
+
+# Checks
 
 *Rewritten 2026-08-19 for one record of truth. Six criteria existed to check a mode that no
 longer exists, and a criterion that checks nothing reads at review exactly like one that passes —
@@ -587,79 +746,7 @@ its replacement.*
     2026-08-19 during `/refine`, because requirement 19's second half had no criterion at all and
     an unchecked half of a requirement is one nobody delivers.
 
-# Constraints
-
-- **No install may be forced to lose data.** An update reaches a machine through an updater, not
-  through a decision its user made about architecture, so a version that requires a manual step
-  in order to reopen data the user already had is a data-loss event with a friendly name.
-
-  *Amended twice. It opened "No existing install may break" and justified itself with five
-  shipped releases holding real people's rent records; **neither half survived** 2026-08-18 —
-  there are no existing installs and no real records on them. It was kept because it is about
-  what an updater owes anyone it ever reaches. **2026-08-19 removes "an account" and "a network"
-  from the list of things a version may not require**, because one record of truth makes both
-  preconditions of running the application at all. What remains is the manual step, and the
-  session: an update must not put a working user behind a login page.*
-
-  *What this stopped doing on 2026-08-18 was carrying the local mode. **What it stopped
-  protecting on 2026-08-19 is the mode itself** — see the struck Constraint below.*
-- ~~**Two modes are a permanent shape, not a transition period.**~~ **Struck 2026-08-19,
-  directed by the human. This Constraint has been reversed, not outgrown, and it is written out
-  in full because a Constraint that simply vanished would read as an oversight.**
-
-  *What it said:* "Why: it would be cheap to treat local-of-record as a compatibility shim to be
-  removed in a later release, and that is a different product than the one chosen here. A
-  decision that only works if local is temporary is the wrong decision."
-
-  **It was right about the risk and wrong about which product was wanted.** Local-of-record was
-  not treated as a shim and then quietly dropped; it was put to the human on 2026-08-18 at its
-  strongest, kept on its own merits, and then removed on 2026-08-19 as a deliberate product
-  choice — *"everything is turso; apps have local replica."* The distinction matters because the
-  failure this Constraint existed to prevent is the one where nobody ever decides.
-- **Offline-first, for as long as the session's refresh window is open.** The application is
-  fully usable with no network. *Why: it is a repository Constraint ([[contexts/repository]]),
-  and recording a payment is close to the primary action — an operator standing in a building
-  with no signal who cannot record one has lost the product.*
-
-  **The trade was offered and refused, 2026-08-17**, and the refusal still governs: offline
-  writes are required, and the cheapest, best-documented client configuration available is still
-  the one that erodes them. There is no version of this Constraint that gets traded — only one
-  that gets met or stops the work.
-
-  **What 2026-08-19 changes is its edges, in two directions, and both are new exposure.** It used
-  to be unbounded in time and satisfied by local mode in the worst case. Now it starts *after* a
-  first sign-in, which needs a network, and it ends at three days, after which the application
-  locks behind a login page. **The Constraint is genuinely weaker than it was**, requirement 15
-  is where the boundary is argued, and it is recorded here rather than left to be discovered by
-  the first user who travels.
-- **One database client type.** *Why: production and test clients are the same
-  `SqliteRemoteDatabase<typeof schema>` and run the same row mapping, which is what lets a router
-  test exercise the real boundary. A decision that forks the client type is answering the wrong
-  question.* Recorded originally as ADR 0001, and **now a live rule again**:
-  [[rules/api-layer]], under *One database client type*, restored 2026-08-17.
-- **Arabic and English, RTL and LTR, both first-class.** Sign-in, account and error surfaces are
-  new surfaces and inherit this.
-- **Never `add --overwrite` or `init --reinstall`** on design primitives.
-- **Organization workspaces are designed for and not built.** *Why: a decision that makes them
-  unreachable is the wrong decision even where it is the simplest one, and this effort is where
-  they become reachable or do not.* **Reinforced 2026-08-19**: the human named organizations,
-  several members per workspace and per-workspace permissions as the next body of work.
-- **The transport seam is where the change lands.** *Why: a workspace database is a caller at a
-  seam that already exists; a decision that introduces a new persistence layer instead has
-  mistaken the size of the change.* *Amended 2026-08-19: the seam holds, and what moved is which
-  side of the Tauri boundary the engine sits on — see decision 10.*
-- **Maintenance is invoked, never scheduled here.** *Added 2026-08-19 (#564).* *Why: nothing is
-  deployed and deployment is out of scope, so a timer would be a schedule with nowhere to run and
-  a second thing to be wrong about.* `pnpm --filter ./apps/control-plane sweep` is the precedent
-  this effort already set — a command a person runs on a day they picked — and **a second
-  mechanism for the same job is one too many**. What shape the invocation takes is
-  [[skills/plan]]'s and is not settled here.
-- **An operation that removes rows answers how many it removed.** *Added 2026-08-19 (#564).*
-  *Why: both mechanisms already do, and it is not decoration — it is what tells "nobody was signed
-  in" from "somebody was and is not now". An operator who cannot tell those apart has run a
-  command and learned nothing.*
-
-# Out of Scope
+# Out of scope
 
 - **The repository restructure.** [[efforts/the-repository-becomes-a-monorepo/spec]] owns it, and
   this effort **depends on it**. That effort is now `accepted` and its layout is known:
@@ -755,93 +842,9 @@ its replacement.*
   **A requirement to prune "whatever accrues" would have no acceptance criterion**, which is the
   definition of a wish.
 
-# Assumptions
+# Decisions
 
-- ~~**The chosen client can target a database this application can create.**~~ **Answered, twice,
-  and struck 2026-08-19.** Decision 11 pointed `@tursodatabase/sync` at a `libsql://` database
-  created through the Platform API and it synced; the Rust crate accepts the same scheme by
-  construction — `normalize_base_url` maps `libsql://` and `turso://` to `https://` and has a unit
-  test asserting it
-  ([[efforts/a-workspace-follows-its-user/evidence/research/turso-sync-in-the-rust-layer]] §5).
-- **Per-workspace databases are affordable.** The free tier gives 100 databases and paid tiers are
-  unlimited, with no documented per-database size cap. Established by decision 01 against
-  published pricing, not against a bill.
-
-  **This assumption got materially heavier on 2026-08-19** and the change is worth naming: it used
-  to cover the subset of users who chose a hosted workspace. **Every user now has a database from
-  the moment they sign up**, including one who opens the application once and never returns. The
-  free tier's hundred is now a ceiling on total accounts, not on hosted ones.
-- **The user accepts that the application requires an account.** *Withdrawn 2026-08-17, and
-  **restored 2026-08-19** when the human removed local-of-record.* It is the same assumption,
-  worded the same way, load-bearing again for the same reason — and its round trip is left visible
-  because an assumption that was explicitly retired and then quietly re-adopted is the kind that
-  nobody re-examines.
-
-  *What it said when it was withdrawn:* "It does not require one: an account is required for a
-  hosted workspace and for nothing else, and local workspaces stay first-class."
-- ~~**Real users other than the author run the published releases**, so the installed base is a
-  population rather than a machine.~~ **Withdrawn by the human 2026-08-18, and false.**
-
-  **Checked rather than merely withdrawn**, because it had shaped four sections: every running
-  install polls `latest.json` on the newest release, and that asset on `v0.13.0` has two fetches,
-  both from the session that went looking. Nothing has ever asked this application for an update.
-  `v0.10.1`'s 39 installer downloads spread evenly across all six platforms with exactly one
-  download per `.sig`, which is a scraper; `v0.11.0` and `v0.11.1` have none.
-
-  **This is the assumption doing its job**: it was recorded as an assumption rather than absorbed
-  into a requirement, it named what depended on it, and when it fell the blast radius was already
-  written down.
-- **Every user has, or will create, a Google account.** Follows from directing sign-in to Google on
-  2026-08-17. It is an assumption rather than a fact because nobody has checked it against the
-  actual user base, and for a Saudi rents tracker it is plausible without being established.
-
-  *Amended 2026-08-19: the clause "A local workspace is unaffected — it needs no account of any
-  kind" is struck. **There is no unaffected population.** A user without a Google account is now a
-  user who cannot open the application at all, which turns a plausible assumption into a hard
-  gate.*
-- ~~**Record identity is assignable independently on two replicas.**~~ **Never written down, and
-  false — added and struck in one line, 2026-08-18.** Every primary key was a bare rowid taking the
-  next id above the highest in use, so two replicas agree on the id and disagree on the record. It
-  is struck rather than omitted because a reader who does not see it here will assume, as this spec
-  did, that identity is somebody else's problem. **Closed at `4bc35646`** by
-  `0003_serious_synch.sql`.
-- **Turso stays the vendor.** No alternative has been evaluated, and this effort does not evaluate
-  one.
-
-  **The cost of this assumption being wrong rose sharply on 2026-08-19**, and it is the single
-  largest consequence of removing local-of-record that is not written as a requirement. Until then
-  a vendor failure degraded the product to its local mode, which was a complete, shipping,
-  first-class product. **There is now no mode to fall back to** — a vendor that fails, prices the
-  application out, or discontinues the sync product takes every user's workspace with it. The
-  *Open Questions* entry on an exit route is where this stops being a shrug.
-- **Rust remains present on the desktop client.** Credential handling assumes it
-  ([[rules/credentials]], under *Client boundary*), and as of 2026-08-19 **so does the sync engine** — it
-  runs in the Rust layer behind the existing `db_execute_*` commands. A browser client would have
-  neither, which is why that is an open question rather than an assumption.
-- **The Rust crate behaves as the npm binding did.** *Added 2026-08-19.* Every measurement in
-  decision 11 — per-column contended loss, 63-byte token rotation, a zero-byte reconcile pass — was
-  taken through the NAPI binding at 0.7.2. The Rust crate is the same engine at the same version
-  number, so they are expected to carry, **but that is inference and not observation**. Acceptance
-  criterion 9's kept test is what converts it.
-- **Whoever runs the control plane can reach the machine it runs on.** *Added 2026-08-19
-  (#564).* A command a person runs assumes a person with a shell, where the process and its
-  database are. It is unverifiable today because nothing is deployed, and it is written down
-  rather than absorbed because **it is the whole difference between a command and a route**: the
-  second needs no shell and costs an operator credential this repository does not have.
-- **One person operates this.** *Added 2026-08-19 (#564).* One author, one caller class, no
-  second administrator — so nothing here has to answer who acted. It is an assumption rather than
-  a fact because requirement 14's organization work is the thing that ends it.
-- **A client presents its session token after the first request, so a sign-in costs about one
-  session row.** *Added 2026-08-19 during `/refine` of requirement 19.* `asking` in
-  `server/server.ts` calls `startSession` for every request carrying a Google access token, so a
-  client that keeps presenting one writes a row per request and pruning cannot catch up. **The
-  desktop does not**: `sync/control.rs` sends the Google token once at sign-in and `rws_` on
-  every call after it, and it is the only client. So the accrual requirement 19 answers is bounded
-  by a client's good behaviour rather than by anything the control plane enforces, and nothing
-  refuses a client that behaves otherwise. Writing the `askingForASession` the README already
-  describes would have made it a fact instead; it was put to the human and declined as scope.
-
-# Open Questions
+## Open Questions
 
 - **Where does a workspace credential live on a client with no Rust process?**
   [[rules/credentials]], under *Client boundary*, puts credentials in Rust and says there is no second
@@ -910,7 +913,7 @@ its replacement.*
   by whom, or when. Under one operator that is tolerable; under requirement 14's organizations it
   is not, and the cheap moment to settle it was before the invocation exists rather than after.
 
-# Risks
+## Risks
 
 - **There is no longer a mode to fall back to, and that is the largest risk on this effort.**
   *Added 2026-08-19 with the removal of local-of-record.* Until then, every vendor risk below
@@ -1041,12 +1044,12 @@ its replacement.*
   promises are refreshable. It shows up as criterion 16 failing on a machine that was merely
   offline for a weekend.
 
-# Architecture
+## Architecture
 
 *Rewritten 2026-08-19 for one record of truth and a Rust-layer sync engine. What the two-mode
 version said is kept where the reasoning still earns its place, and struck where it does not.*
 
-## The shape, as directed
+### The shape, as directed
 
 **Three tiers, and the middle one is never in the data path.**
 
@@ -1068,7 +1071,7 @@ knows nothing of contracts. *Stated because one record of truth invites the oppo
 because the alternative — the domain on the server — is the shape this Architecture rejects
 below.*
 
-## The engine runs in Rust, and that is a change
+### The engine runs in Rust, and that is a change
 
 **Directed by the human 2026-08-19.** The sync engine sits in the Rust layer, behind the
 `db_execute_single_sql` and `db_execute_batch_sql` commands that already exist. The web layer is
@@ -1105,7 +1108,7 @@ until the day it matters:
   `install_crypto_provider()` in `src/http.rs` already prevents it — which turns a hazard into a
   startup-ordering requirement rather than work.
 
-## One file, one engine — the constraint everything else bends around
+### One file, one engine — the constraint everything else bends around
 
 **`sqlx` and `turso` must never hold the replica open at the same time, and nothing enforces it.**
 The two are in disjoint locking domains: turso's WAL index is `{db}-tshm` where SQLite's is
@@ -1136,7 +1139,7 @@ because no code path depends on the replica being readable by anything else.
 decision 06 moved migrations to the control plane, decision 07 retires Drive, and requirement 17
 retires the backup surface. The three things that would otherwise want to open that file are gone.
 
-## The API is in the credential path continuously and in the data path never
+### The API is in the credential path continuously and in the data path never
 
 That single property is what makes the shape work, and three requirements land on it:
 
@@ -1175,7 +1178,7 @@ and the offline write queue — the work decision 10 chose its client specifical
 the infrastructure usage the direct path exists to avoid. It is the right answer only where
 fine-grained permissions outrank offline writes, and requirement 7 says they do not.
 
-## Identity comes before all of it, and it is built
+### Identity comes before all of it, and it is built
 
 **A record's identity is a UUIDv7 held as `TEXT`, generated on the client that creates the
 record.** *Chosen by the human 2026-08-18 from four options; the alternatives and their costs are
@@ -1193,7 +1196,7 @@ read `max(id)` for five concepts (`src/lib/workspace/router.ts:260-276`) and ren
 `max(contract.id)` (`src/lib/contract/router.ts:435-446`). A client-generated identity is known
 before the insert, so both disappear.
 
-## What was settled by the code, and what 2026-08-19 changed about it
+### What was settled by the code, and what 2026-08-19 changed about it
 
 *Each row was checked in the tree rather than recalled.*
 
@@ -1232,7 +1235,7 @@ identity it resolves is the one the workspace had then.
 the two failures" — it makes a request carry a fiction indistinguishable from a real user at every
 call site. **Requirement 3 removes the need for it**: there is no request without a signed-in user.
 
-# Components
+## Components
 
 *Each row was read in the tree on 2026-08-19.*
 
@@ -1277,7 +1280,7 @@ tree has moved, and **whoever removes the discriminator derives the count fresh 
 trusting this one.** The check that closes it is acceptance criterion 2's tree search returning
 nothing, which cannot be satisfied by a stale inventory.
 
-# Data Model
+## Data Model
 
 *Written 2026-08-18, after the shape was directed. Two databases, and they share nothing.*
 
@@ -1568,7 +1571,7 @@ the membership row in the control plane. That decision was taken against the dom
 transports; it applies unchanged here, and the control plane is where it was always going to
 land.
 
-# Technical Approach
+## Technical Approach
 
 *Rewritten 2026-08-19 by [[skills/plan]] for the Rust-layer engine. The version this replaces
 planned one slice — requirement 16's identity migration — and **that slice is built and landed at
@@ -1576,7 +1579,7 @@ planned one slice — requirement 16's identity migration — and **that slice i
 supplying an id, and `0003_serious_synch.sql` carrying it. Its inventory is not restated here;
 the code is the record.*
 
-## Where the engine sits, and what `Database` becomes
+### Where the engine sits, and what `Database` becomes
 
 **`Database` holds one engine at a time.** *Chosen by the human 2026-08-19 over a boxed trait and
 over layering `sqlx` on turso's C-ABI shim; decision 10 carries both alternatives and why they
@@ -1603,7 +1606,7 @@ to two different files**. That is allowed: the prohibition is on two engines hol
 not on two engines existing. If no such caller survives review, the enum collapses to a struct and
 that is a simplification to take, not a design to preserve.
 
-## `connect()` stops running migrations
+### `connect()` stops running migrations
 
 Today `connect()` opens the pool and then calls `migrations::run(&pool, &migration_dir)`
 unconditionally (`mod.rs:59`). **Under requirement 11 it runs nothing.** The control plane applies
@@ -1628,7 +1631,7 @@ produce `WORKSPACE_SCHEMA_VERSION` (`tauri/src/database/version.rs`). Its two te
 should be kept: they catch a build that did not re-run when a migration was added, which would have
 the client tell the control plane it was built against a schema it was not.
 
-## The proxy grows a second mapping, and the two must agree
+### The proxy grows a second mapping, and the two must agree
 
 `proxy.rs` decodes **by the storage class a value carries, never by its declared column type** —
 `value_at` matches `INTEGER`, `REAL`, `TEXT`, `BLOB` and **errors on anything else rather than
@@ -1650,7 +1653,7 @@ rows and pushed as one unit — **is not in the research and is not inferable fr
 first thing to establish when this is built, and #536's whole-workspace import makes it
 load-bearing: that import is a single batch of roughly six and a half thousand statements.
 
-## The session gains its second window
+### The session gains its second window
 
 `apps/control-plane/src/session/session.ts` implements the three-day window as **purely sliding**,
 renewed by any reach with nothing capping the renewals. Requirement 15 adds an absolute lifetime:
@@ -1671,7 +1674,7 @@ criterion 16 and is the likeliest way to get this wrong.
 **No write is discarded to produce either lock** — also criterion 16. Unsynced work sits in the
 replica and pushes when replication resumes.
 
-## What is deleted, and the order matters
+### What is deleted, and the order matters
 
 1. **Drive sync** (decision 07) — `tauri/src/sync/google/**` and `src/lib/sync/**`. The **Drive
    OAuth scopes go with it and the sign-in scopes stay**; that is the concrete obligation under
@@ -1682,7 +1685,7 @@ replica and pushes when replication resumes.
    have answers first. *Deleting it is easy and deleting the guarantees underneath it looks
    identical, which is why it is last.*
 
-## What is not established, and where each is closed
+### What is not established, and where each is closed
 
 | Unknown | How it closes | Blocks |
 | --- | --- | --- |
@@ -1696,7 +1699,7 @@ replica and pushes when replication resumes.
 before any live account is involved, and it decides the shape of the batch transport rather than a
 detail inside it.
 
-# Migration
+## Migration
 
 > **Invalidated for four hours on 2026-08-18, and restored in full the same day.** This section
 > carried a banner saying no data had to survive this change and nothing had to be rewritten in
@@ -1797,7 +1800,7 @@ discharged rather than pending — with one exception worth carrying forward, be
 one that was never about the data: **the identity change must remain one file**, since the
 all-or-nothing guarantee is a property of one file and nothing warns when it is split.
 
-# Testing Strategy
+## Testing Strategy
 
 *Rewritten 2026-08-19 against the criteria as they now stand. The version this replaces was built
 around a two-mode world and its central mitigation — run the local-mode criteria early so the mode
@@ -1826,7 +1829,7 @@ nobody is excited to build does not rot — **is discharged by the mode being re
 and the tree searches in 2, 10, 13, 14 and 18 only ever prove that something is *absent*. They are
 named so a green suite is not mistaken for a met spec.
 
-## The two engines need a test that nothing else will produce
+### The two engines need a test that nothing else will produce
 
 *Added 2026-08-19, and it is the one test this plan owes that no criterion asks for.*
 
@@ -1842,7 +1845,7 @@ it is #287, where a numeric aggregate arrived as null because the declared type 
 instead of the storage class, and it is the specific bug a second mapping is most likely to
 reintroduce.
 
-## What became of the Rust migration harness
+### What became of the Rust migration harness
 
 *Found 2026-08-18: `database/migrations.rs` and `database/mod.rs` contain no tests at all, so
 criterion 12's local half had never been runnable. It was written up here as work this effort
@@ -1867,8 +1870,6 @@ what is actually at stake now.
 its cheap half were already covered by tests that had never existed — the shape this spec has now
 caught five times, and the reason every row in the table above names a mechanism rather than an
 intention.
-
-# Decisions
 
 **What `status: accepted` means here, and what it does not.** Accepted 2026-08-17, after
 `/refine` reached its floor. It settles the WHAT and the WHY: the problem, the goal, the scope,

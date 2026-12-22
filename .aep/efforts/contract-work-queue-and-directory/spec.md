@@ -1,15 +1,14 @@
 ---
 status: implemented
+title: Contract work queue and directory
 ---
 
-# feat: give the contracts one work queue and one directory
+# Outcome
 
-Re-plans [#250](https://github.com/saud-alnasser/rentable/issues/250), handed back blocked, and
-re-scopes [#268](https://github.com/saud-alnasser/rentable/issues/268), which was accepted but
-never built. Both are consumed by ADR 0019;
-this document is the reasoning behind the two tickets that replace them.
+One surface answers *what do I do today* and one answers *find me that contract*, neither
+duplicates the other, and no debt is invisible on either.
 
-## Problem
+# Context
 
 The application specifies two work queues over the same contracts, on different machinery,
 grouped by different principles, and it was on course to build both. `list-presentation-spec.md`
@@ -33,12 +32,7 @@ its quarter, behind by two full cycles, has nothing due this month — so it owe
 does not appear on any queue at all. The interval that hides the most is the one used by the
 contracts worth the most.
 
-## Goal
-
-One surface answers *what do I do today* and one answers *find me that contract*, neither
-duplicates the other, and no debt is invisible on either.
-
-## Constraints
+# Constraints
 
 - **No schema change.** Every figure needed is already stored: the payment aggregates are
   materialized columns ([[rules/data]], under *Payment aggregates*),
@@ -62,6 +56,55 @@ duplicates the other, and no debt is invisible on either.
   inherits a direction that works.
 - **The palette has one accent.** Blue marks the active, selected or focused element; no status
   or progress reading introduces a colour.
+
+# Checks
+
+- Opening the application shows contracts needing action, grouped overdue, then owing, then ending
+  soon, each heading stating how many contracts and how much money it holds, and a contract appears
+  in exactly one group.
+- A contract behind by cycles that fell due in earlier months appears in the queue, showing what it
+  owes today — not only contracts with something due in the current month.
+- A contract that owes money and ends inside the notice window is under the money group and says on
+  its row that it is also ending.
+- Clicking a row in a money group opens the payment form with that contract already chosen; clicking
+  a row in the renewals group opens the contract; selecting the phone does neither.
+- With nothing outstanding and nothing ending, the landing screen renders an empty state rather than
+  empty groups.
+- Exactly two portfolio figures are on the landing screen, and no timestamp claiming when it was
+  last current.
+- `/contracts` renders every contract ungrouped, one row showing the tenant, the contract number,
+  the period, the status and the cost with its interval.
+- The directory's sort control offers exactly the keys the query orders by, ordering status by
+  attention rank; an order the control does not offer is rejected rather than silently ignored.
+- No query either surface issues grows in cost with the number of payment rows, and search on both
+  is answered in SQL.
+- Every treatment of a tenant name, status, money, date and phone comes from the shared cells.
+- Both surfaces carry motion that responds to an interaction or a trigger, and both honour reduced
+  motion.
+- No colour outside the palette appears on either surface.
+- Both render correctly in English and Arabic, LTR and RTL, and hold from 640×480 upward — verified
+  on screen, in the running application, against the real database.
+
+# Out of scope
+
+- **The other list moves.** Redesigning the payment ledger or the property shapes is not done
+  here. Their assignments are **not** re-scoped by this session — ADR 0019 supersedes ADR 0013 for
+  contracts alone and leaves the other four standing, and the shell-and-snippet seam is confirmed
+  rather than reopened. That is the answer the interface map was holding those tickets for.
+- **The notice window.** How many days count as ending soon stays a setting.
+- **The contract detail page and the payment ledger**, beyond being navigated to.
+- **The domain's status model.** Nothing here changes what makes a contract `defaulted` or
+  `active`; the queue reads those statuses and adds no rule of its own.
+- **Units on the directory row**, rejected above with the condition that would reopen it.
+
+# Decisions
+
+## feat: give the contracts one work queue and one directory
+
+Re-plans [#250](https://github.com/saud-alnasser/rentable/issues/250), handed back blocked, and
+re-scopes [#268](https://github.com/saud-alnasser/rentable/issues/268), which was accepted but
+never built. Both are consumed by ADR 0019;
+this document is the reasoning behind the two tickets that replace them.
 
 ## Architecture
 
@@ -188,34 +231,6 @@ will build.
 The root is top-level rather than under the interface map, for the reason the dashboard spec
 already gave for #268: a later run's root does not hang from an earlier one's.
 
-## Acceptance criteria
-
-- Opening the application shows contracts needing action, grouped overdue, then owing, then ending
-  soon, each heading stating how many contracts and how much money it holds, and a contract appears
-  in exactly one group.
-- A contract behind by cycles that fell due in earlier months appears in the queue, showing what it
-  owes today — not only contracts with something due in the current month.
-- A contract that owes money and ends inside the notice window is under the money group and says on
-  its row that it is also ending.
-- Clicking a row in a money group opens the payment form with that contract already chosen; clicking
-  a row in the renewals group opens the contract; selecting the phone does neither.
-- With nothing outstanding and nothing ending, the landing screen renders an empty state rather than
-  empty groups.
-- Exactly two portfolio figures are on the landing screen, and no timestamp claiming when it was
-  last current.
-- `/contracts` renders every contract ungrouped, one row showing the tenant, the contract number,
-  the period, the status and the cost with its interval.
-- The directory's sort control offers exactly the keys the query orders by, ordering status by
-  attention rank; an order the control does not offer is rejected rather than silently ignored.
-- No query either surface issues grows in cost with the number of payment rows, and search on both
-  is answered in SQL.
-- Every treatment of a tenant name, status, money, date and phone comes from the shared cells.
-- Both surfaces carry motion that responds to an interaction or a trigger, and both honour reduced
-  motion.
-- No colour outside the palette appears on either surface.
-- Both render correctly in English and Arabic, LTR and RTL, and hold from 640×480 upward — verified
-  on screen, in the running application, against the real database.
-
 ## Risks
 
 - **A shape fails by eye again.** This has now happened twice, and both times the rejection landed
@@ -234,15 +249,3 @@ already gave for #268: a later run's root does not hang from an earlier one's.
   hold it, and the criterion above is the check.
 - **Deleting thirteen figures removes one somebody used.** Recoverable from history at the cost of a
   ticket, and the alternative was building a page to hold them.
-
-## Out of scope
-
-- **The other list moves.** Redesigning the payment ledger or the property shapes is not done
-  here. Their assignments are **not** re-scoped by this session — ADR 0019 supersedes ADR 0013 for
-  contracts alone and leaves the other four standing, and the shell-and-snippet seam is confirmed
-  rather than reopened. That is the answer the interface map was holding those tickets for.
-- **The notice window.** How many days count as ending soon stays a setting.
-- **The contract detail page and the payment ledger**, beyond being navigated to.
-- **The domain's status model.** Nothing here changes what makes a contract `defaulted` or
-  `active`; the queue reads those statuses and adds no rule of its own.
-- **Units on the directory row**, rejected above with the condition that would reopen it.
