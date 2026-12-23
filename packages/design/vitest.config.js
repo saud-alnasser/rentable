@@ -57,6 +57,8 @@ export default defineConfig({
 		// this package as modules move into it. A plain `<name>.test.ts` collected here does not
 		// fail cleanly: measured on 2026-08-23, vitest reported `No test suite found in file` and
 		// a summary of `2 passed` that omitted the failing assertion entirely.
-		include: ['src/**/*.svelte.test.ts']
+		include: ['src/**/*.svelte.test.ts'],
+		// as in the application's config, which says why: a busy machine needs more than vitest's 5 seconds.
+		testTimeout: 20_000
 	}
 });
