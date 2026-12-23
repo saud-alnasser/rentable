@@ -1,11 +1,12 @@
 ---
-status: accepted
+status: implemented
 title: AEP 5.10.2
 effort: low
 time: "20m (AEP's files as released, one gate run and one round of checks)"
 merge: auto             # the human's usual answer for this project, written by aep open
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
+took: 1m
 ---
 
 # Outcome
