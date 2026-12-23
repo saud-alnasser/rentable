@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: AEP 5.10.0
 effort: low
 time: "40m (AEP's files as released, each test command timed once, one gate run and one round of checks; not the wait for the human's answer)"
