@@ -7,10 +7,19 @@
 tracker: github
 # The team's: run in every new worktree before work starts.
 setup: pnpm install --frozen-lockfile
+# The team's: after each fix, by hand, in seconds: one file, from its package's
+# folder. [[references/vitest]] and [[references/cargo]] have the component and Rust ones.
+quick: node --import tsx --test <file>.test.ts
 # The team's: what a finished change has to pass before it closes or lands, read
 # from main. The fast part of what CI runs: the Rust tests and the builds take
-# over nine minutes on Windows, so CI alone runs them, and main requires it.
+# over nine minutes on Windows, so CI runs them, and main requires it.
 gate: pnpm check && pnpm exec eslint . && pnpm test && cargo fmt --check --manifest-path apps/desktop/tauri/Cargo.toml
+# The team's: what takes longer than the gate may: the Rust tests. The build folder
+# is short, since a worktree's own is too deep for Windows, and it is only theirs.
+long: cargo test --manifest-path apps/desktop/tauri/Cargo.toml --target-dir ../_long -- --test-threads=1
+# The team's: the human's answer on 2026-12-23. A merge only prepares a version, and
+# CI runs these tests on every change to the Rust code before it merges.
+long-when: nightly
 # The team's: true where changes are stacked: a new effort branches from the
 # current branch, where the effort's spec or vision grants allow: [stack].
 stack: true

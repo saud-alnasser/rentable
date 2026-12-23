@@ -28,6 +28,7 @@ import {
 import { carriedNotes, stillThere } from './carry.mjs';
 import { runChecks } from './check.mjs';
 import { insideLink, linkTarget } from './disk.mjs';
+import { openingOf } from './runs.mjs';
 import { movable, moveHome } from './settings.mjs';
 
 /** The folders under `.aep/` whose pages are the repository's own and still in use. */
@@ -447,6 +448,9 @@ function plain(file) {
   return { text: text.replace(/\r\n/g, '\n'), eol };
 }
 
+/** How words only an agent can write reach the human as a diff. */
+const DRAFT = 'draft the whole file in .aep/scratch/upgrade/AGENTS.md with every line of theirs kept, and run this again: it shows the diff to approve, and how to apply it';
+
 /** The project's `AGENTS.md`: why it is out of date, and the text it would become. */
 function entryPlan(text) {
   const why = [];
@@ -668,10 +672,14 @@ export function survey(root, { at = path.dirname(root), efforts = [], visions = 
   look.push(...yours);
   const offer = (item) => add(item.where, `${item.name}${item.beside ? ` (${item.beside})` : ''} ${item.why.join(', and ')}`, `aep upgrade --apply "${item.name}@${item.id}"`, { file: item.name, diff: changeOf(item) });
   texts.filter((item) => item.where === 'repository').forEach(offer);
-  if (/^_(?:Replace this line with|Name the command that checks)/m.test(read(path.join(repo, CANONICAL_ENTRYPOINT)) ?? '')) add('repository', 'AGENTS.md still has the blanks AEP left in it', 'say what this repository is and the command that checks a change', { file: CANONICAL_ENTRYPOINT });
+  if (/^_(?:Replace this line with|Name the command that checks)/m.test(read(path.join(repo, CANONICAL_ENTRYPOINT)) ?? '')) add('repository', 'AGENTS.md still has the blanks AEP left in it', `say what this project is and the command that checks a change: ${DRAFT}`, { file: CANONICAL_ENTRYPOINT });
+  else if (fs.existsSync(path.join(repo, CANONICAL_ENTRYPOINT)) && !openingOf(read(path.join(repo, CANONICAL_ENTRYPOINT)) ?? '')) add('repository', 'AGENTS.md does not open with what this project is', `one or two lines on what it is and who it is for, before its first section and with nothing about AEP, since a Claude project is told of it in those words: ${DRAFT}`, { file: CANONICAL_ENTRYPOINT });
   const old = movable(root);
   if (old.length) add('repository', `${old.map((rel) => `.aep/${rel}`).join(' and ')} still hold${old.length > 1 ? '' : 's'} settings, read there until 6.0`, `aep settings --move --apply moves them into .aep/${SETTINGS_FILE}`);
   if (!settingsOf(root).fields.gate) add('repository', 'no gate: is set, so nothing runs the repository\'s own check before an effort closes', `set it in .aep/${SETTINGS_FILE}, the command CI runs, timed here first`);
+  const { fields: tests } = settingsOf(root);
+  const unsaid = ['quick', 'long'].filter((key) => tests[key] === undefined);
+  if (unsaid.length || (tests.long && tests['long-when'] === undefined)) add('repository', `${unsaid.length ? `${unsaid.join(': and ')}: ${unsaid.length > 1 ? 'are' : 'is'} not in the settings` : 'long-when: is not in the settings'}, so nothing says which tests run after each fix, and which take long and when`, `aep settings --tests prints what this repository says of them and of what a merge does: time them, ask the one question it gives, and write the answer in .aep/${SETTINGS_FILE}, empty where there are none`);
   if (!fs.existsSync(path.join(root, 'product.md'))) add('repository', 'there is no .aep/product.md, what the product is and is for', 'draft it from templates/product.template.md for the human to confirm');
   const { have, gone } = paths(repo);
   const checks = checksByPage(root);

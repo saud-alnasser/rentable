@@ -34,6 +34,10 @@ export default defineConfig({
 		// script hands `node:test` an extglob that excludes exactly this shape. A `node:test` file
 		// collected here does not fail cleanly: it reports `No test suite found in file` and a
 		// summary that omits the assertion that failed.
-		include: ['src/**/*.svelte.test.ts']
+		include: ['src/**/*.svelte.test.ts'],
+		// vitest's own limit is 5 seconds. With every file drawing at once, on a machine that was
+		// building something else, a single screen test ran past it in four full runs of five
+		// (2026-12-23). A test that hangs is still found, only later.
+		testTimeout: 20_000
 	}
 });
