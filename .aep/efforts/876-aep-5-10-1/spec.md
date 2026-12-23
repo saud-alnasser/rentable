@@ -23,9 +23,9 @@ project it handles auto merge and skip ci when biliing" (both 2026-12-23).
 - What this repository ships does not change.
 
 # Checks
-- [ ] AEP's files are 5.10.1's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing new
-- [ ] The repository's own gate passes
+- [x] AEP's files are 5.10.1's, and `aep check` passes: 268 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing new: it says nothing is left from an older release
+- [x] The repository's own gate passes: on this machine, 2026-12-23, in 348 s: types, lint, 2,137 TypeScript tests, 1,386 component tests and `cargo fmt`, 0 failed
 
 # Out of scope
 Anything outside `.aep/`.
