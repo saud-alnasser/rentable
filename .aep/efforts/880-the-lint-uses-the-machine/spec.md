@@ -6,6 +6,8 @@ merge: auto             # the human's usual answer for this project, written by 
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
 time: "1h (a one-line change if it holds; a few measured lint runs of minutes each and one gate of up to 20 minutes)"
+reviewed: 9915e856d4d6921f4f7d2a25c4cee146b6f00a83
+rounds: 1
 ---
 
 # Outcome
