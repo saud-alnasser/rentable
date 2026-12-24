@@ -37,6 +37,8 @@ program again for each one. Measured 2026-12-24 over 1,285 files, on 16 cores ot
 | 4 | 77 s, 80 s | 10 GB |
 | 8 | 57 s | 17 GB |
 
+CI's four slower cores gain less: 98 s in its first run, against 131 to 183 s in the six before.
+
 Every run reported the same. Each thread holds a TypeScript program of its own, so memory is the
 limit: 4 fits CI's 16 GB runner and a busy machine, and `auto` would take 16 threads on 32 logical
 cores. For a few files leave the flag out: starting threads costs more than it saves.
@@ -63,7 +65,7 @@ The ignore set is two things and nothing else:
 
 ```js
 includeIgnoreFile(gitignorePath)              // the root .gitignore
-{ ignores: ['**/tauri/**', '**/src/lib/i18n/i18n-*.ts', '.aep/scripts/**', '.aep/worktrees/**'] }
+{ ignores: ['**/tauri/**', '**/src/lib/i18n/i18n-*.ts', '.aep/scripts/**', '.aep/worktrees/**', '.aep/scratch/**'] }
 ```
 
 **Both globs lead with `**/` because the config is at the repository root and what it covers
@@ -83,12 +85,12 @@ hand-authored and stay linted.
 To exclude something, add it to `.gitignore` if it genuinely should not be tracked, and
 otherwise extend the `ignores` entry. Never `.eslintignore`.
 
-### `.aep/worktrees` needs its own entry
+### `.aep/worktrees` and `.aep/scratch` need their own entries
 
-`includeIgnoreFile` reads **the root `.gitignore` and no other**, and `.aep/worktrees/` is ignored
-by a nested one, `.aep/.gitignore`. Without the entry, a lint in the main checkout walks every
-other branch's files, and a half-deleted worktree fails it with `ENOENT`. Each worktree is linted
-from its own root, where the entry matches nothing.
+`includeIgnoreFile` reads **the root `.gitignore` and no other**, and both folders are
+ignored by a nested one, `.aep/.gitignore`. Without the entries, a lint in the main checkout walks
+every other branch's files, a half-deleted worktree fails it with `ENOENT`, and a throwaway script
+fails the gate. Each worktree is linted from its own root, where its files match neither.
 
 ## The SvelteKit rules reach `packages/design`, and one half of them is blind there
 
