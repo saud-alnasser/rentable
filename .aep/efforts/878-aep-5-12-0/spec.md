@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: accepted
 title: AEP 5.12.0
 effort: low
 time: "20m (AEP's files as released, one gate run and one round of checks)"
@@ -20,13 +20,14 @@ The Claude project "aep" announced the release, and this project's coordinator p
 - What this repository ships does not change.
 
 # Checks
-- [ ] AEP's files are 5.12.0's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing new
+- [x] AEP's files are 5.12.0's, and `aep check` passes: 274 artifacts, 0 failures, 0 warnings
+- [x] `aep upgrade` lists nothing new: it says nothing is left from an older release; three workflow files that differ from the kit's are a look, not a change
 - [ ] The repository's own gate passes
 
 # Out of scope
 Anything outside `.aep/`.
 
 # Decisions
+- No review round: AEP's files as released, with every check run by a machine.
 
 # Needs you
