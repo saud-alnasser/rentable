@@ -12,7 +12,7 @@
 		"build:web": "turbo run build:web",
 		"check": "pnpm -r --if-present check && prettier --check .",
 		"format": "prettier --write .",
-		"lint": "prettier --check . --end-of-line auto && eslint .",
+		"lint": "prettier --check . --end-of-line auto && eslint . --concurrency 4",
 		"test": "turbo run test",
 		"test:rust": "turbo run test:rust",
 		"db:generate:desktop": "pnpm --filter ./apps/desktop db:generate",

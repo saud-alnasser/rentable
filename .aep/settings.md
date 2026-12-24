@@ -13,7 +13,7 @@ quick: node --import tsx --test <file>.test.ts
 # The team's: what a finished change has to pass before it closes or lands, read
 # from main. The fast part of what CI runs: the Rust tests and the builds take
 # over nine minutes on Windows, so CI runs them, and main requires it.
-gate: pnpm check && pnpm exec eslint . && pnpm test && cargo fmt --check --manifest-path apps/desktop/tauri/Cargo.toml
+gate: pnpm check && pnpm exec eslint . --concurrency 4 && pnpm test && cargo fmt --check --manifest-path apps/desktop/tauri/Cargo.toml
 # The team's: what takes longer than the gate may: the Rust tests. The build folder
 # is short, since a worktree's own is too deep for Windows, and it is only theirs.
 long: cargo test --manifest-path apps/desktop/tauri/Cargo.toml --target-dir ../_long -- --test-threads=1
