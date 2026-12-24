@@ -1,11 +1,12 @@
 ---
-status: accepted
+status: implemented
 title: AEP 5.14.0
 effort: low
 time: "40m (AEP's files as released; the gate took 1,291 s last time, counted once or twice)"
 merge: auto             # the human's usual answer for this project, written by aep open
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
+took: 10m
 ---
 
 # Outcome
