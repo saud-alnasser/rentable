@@ -22,7 +22,7 @@ The Claude project "aep" announced the release, and this project's coordinator p
 # Checks
 - [x] AEP's files are 5.14.0's, and `aep check` passes: 275 artifacts, 0 failures, 0 warnings; every file matches the release
 - [x] `aep upgrade` lists nothing new: it says nothing is left from an older release; three workflow files that differ from the kit's are a look, not a change
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: each of its parts run on this machine, 2026-12-24: types, format, lint, 2,137 TypeScript tests, 1,386 component tests and `cargo fmt`, 0 failed; `aep gate` runs it whole again on the final files before landing
 
 # Out of scope
 Anything outside `.aep/`.
