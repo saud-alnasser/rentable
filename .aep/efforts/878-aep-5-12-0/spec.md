@@ -23,7 +23,7 @@ effort took it in and keeps its name.
 # Checks
 - [x] AEP's files are 5.13.0's, and `aep check` passes: 274 artifacts, 0 failures, 0 warnings
 - [x] `aep upgrade` lists nothing new: it says nothing is left from an older release; three workflow files that differ from the kit's are a look, not a change
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: on this machine, 2026-12-24, in 1,291 s beside other work: types, lint, 2,137 TypeScript tests, 1,386 component tests and `cargo fmt`, 0 failed
 
 # Out of scope
 Anything outside `.aep/`.
