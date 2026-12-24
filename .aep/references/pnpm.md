@@ -47,7 +47,7 @@ Naming the package couples every root script to a name that can be renamed out f
 **Root `check` names no package at all**: it is `pnpm -r --if-present check && prettier --check .`,
 which runs every package's own `check` and then the formatter over the whole tree. `-r` excludes the root, `--if-present` is what
 lets a package have no `check`, and neither names anything that can be renamed. `lint` needed no
-such change: root `lint` is `prettier --check . && eslint .`, both of which walk the whole tree
+such change: root `lint` is `prettier --check . && eslint . --concurrency 4`, both of which walk the whole tree
 already.
 
 **A root script names its application last, and the root only carries what more than one
@@ -160,7 +160,7 @@ pnpm lint     # prettier --check + eslint
 pnpm format   # prettier --write
 ```
 
-`pnpm check` includes the prettier check, so CI runs `pnpm exec eslint .` afterwards rather
+`pnpm check` includes the prettier check, so CI runs `pnpm exec eslint . --concurrency 4` afterwards rather
 than `pnpm lint`, to avoid checking formatting twice.
 
 ## Regenerate i18n types

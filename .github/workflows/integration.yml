@@ -205,7 +205,7 @@ jobs:
       # prettier already ran as part of `pnpm check`; this adds eslint only
       - name: '🧹 lint'
         if: steps.memo.outputs.cache-hit != 'true'
-        run: pnpm exec eslint .
+        run: pnpm exec eslint . --concurrency 4
 
       - name: '🧪 test'
         if: steps.memo.outputs.cache-hit != 'true'

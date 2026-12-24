@@ -23,7 +23,7 @@ pnpm exec prettier --check .   # what CI runs, via `pnpm check`
 ```
 
 `pnpm lint` also runs the check, so `pnpm check` and `pnpm lint` overlap on prettier. That
-is why CI runs `pnpm exec eslint .` directly rather than `pnpm lint` — see `eslint.md`.
+is why CI runs `pnpm exec eslint . --concurrency 4` directly rather than `pnpm lint` — see `eslint.md`.
 
 ## Format one file
 

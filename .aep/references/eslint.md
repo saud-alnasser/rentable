@@ -1,12 +1,12 @@
 ---
 use-when: "linting, or a CI lint failure has to be reproduced locally"
 version: eslint 10.9.0
-source: the code and configuration, read on 2026-12-22
+source: the code and configuration, read on 2026-12-24
 ---
 
 # eslint
 
-The linter, and the other half of the CI gate. **CI runs `pnpm exec eslint .` directly**,
+The linter, and the other half of the CI gate. **CI runs `pnpm exec eslint . --concurrency 4` directly**,
 not `pnpm lint` — `pnpm check` has already run the prettier half, and `pnpm lint` would run
 it a second time.
 
@@ -21,10 +21,32 @@ entry sits changes what it overrides.
 ## Lint
 
 ```bash
-pnpm exec eslint .           # what CI runs
-pnpm exec eslint . --fix     # apply the autofixable subset
-pnpm lint                    # prettier --check + eslint, for local use
+pnpm exec eslint . --concurrency 4   # what CI and the gate run
+pnpm exec eslint . --fix             # apply the autofixable subset
+pnpm lint                            # prettier --check + eslint, for local use
 ```
+
+### Four threads, and never `--cache`
+
+Nearly all the time goes to the Svelte files, whose rules read types: TypeScript works out its
+program again for each one. Measured 2026-12-24 over 1,285 files, on 16 cores other work kept busy:
+
+| Threads | Time | Peak memory |
+| --- | --- | --- |
+| one | 199 s, 208 s | 2.9 GB |
+| 4 | 77 s, 80 s | 10 GB |
+| 8 | 57 s | 17 GB |
+
+CI's four slower cores gain less: 98 s in its first run, against 131 to 183 s in the six before.
+
+Every run reported the same. Each thread holds a TypeScript program of its own, so memory is the
+limit: 4 fits CI's 16 GB runner and a busy machine, and `auto` would take 16 threads on 32 logical
+cores. For a few files leave the flag out: starting threads costs more than it saves.
+
+**`--cache` hides errors here.** It keeps a result per file, and `svelte/no-navigation-without-resolve`
+depends on types from other files. Tried the same day with `--cache-strategy content`: a component
+calling `goto(where())` stayed clean after `where`, in another file, went from returning
+`resolve('/')` to returning a plain `string`. Without the cache it is reported.
 
 ## Lint one path
 
@@ -43,7 +65,7 @@ The ignore set is two things and nothing else:
 
 ```js
 includeIgnoreFile(gitignorePath)              // the root .gitignore
-{ ignores: ['**/tauri/**', '**/src/lib/i18n/i18n-*.ts', '.aep/scripts/**'] }
+{ ignores: ['**/tauri/**', '**/src/lib/i18n/i18n-*.ts', '.aep/scripts/**', '.aep/worktrees/**', '.aep/scratch/**'] }
 ```
 
 **Both globs lead with `**/` because the config is at the repository root and what it covers
@@ -63,26 +85,12 @@ hand-authored and stay linted.
 To exclude something, add it to `.gitignore` if it genuinely should not be tracked, and
 otherwise extend the `ignores` entry. Never `.eslintignore`.
 
-### A worktree is walked, and only in the main checkout
+### `.aep/worktrees` and `.aep/scratch` need their own entries
 
-`includeIgnoreFile` reads **the root `.gitignore` and no other**. `.aep/worktrees/` is ignored
-by a *nested* file — `.aep/.gitignore` — so git ignores it and ESLint does not. A lint run in
-the main checkout while a worktree exists therefore reports on files belonging to another
-branch, and a **half-deleted** worktree fails the run outright:
-
-```
-Error: ENOENT: no such file or directory, open '...\.aep\worktrees\548\apps\desktop\src\...'
-    at readAndVerifyFile (eslint-helpers.js)
-```
-
-ESLint listed the path and then could not read it. On Windows that state is easy to reach:
-`git worktree remove` fails with *Filename too long* on deep `node_modules` paths, deregisters
-the worktree, and leaves the directory behind.
-
-**It never fires in CI**, which clones without worktrees, and never *inside* a worktree, where
-`.aep/worktrees/` does not exist. So it is a main-checkout-only failure that reads as a code
-problem and is not one — observed 2026-08-19 with four worktrees present. Deleting the leftover
-directory clears it; adding `'**/.aep/worktrees/**'` to the `ignores` entry would prevent it.
+`includeIgnoreFile` reads **the root `.gitignore` and no other**, and both folders are
+ignored by a nested one, `.aep/.gitignore`. Without the entries, a lint in the main checkout walks
+every other branch's files, a half-deleted worktree fails it with `ENOENT`, and a throwaway script
+fails the gate. Each worktree is linted from its own root, where its files match neither.
 
 ## The SvelteKit rules reach `packages/design`, and one half of them is blind there
 
