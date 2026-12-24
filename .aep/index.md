@@ -133,5 +133,4 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
-- [[efforts/880-the-lint-uses-the-machine/spec]] (accepted)
-- 58 implemented, under efforts/
+- 59 implemented, under efforts/

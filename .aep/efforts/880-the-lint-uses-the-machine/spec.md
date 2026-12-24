@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: A faster lint
 effort: medium
 merge: auto             # the human's usual answer for this project, written by aep open
@@ -9,6 +9,7 @@ time: "1h (a one-line change if it holds; a few measured lint runs of minutes ea
 reviewed: 9915e856d4d6921f4f7d2a25c4cee146b6f00a83
 rounds: 1
 review: 1 round, 1 Nit and 1 Pre-existing, both fixed
+took: 21m
 ---
 
 # Outcome
