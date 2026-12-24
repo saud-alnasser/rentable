@@ -20,8 +20,8 @@ The Claude project "aep" announced the release, and this project's coordinator p
 - What this repository ships does not change.
 
 # Checks
-- [ ] AEP's files are 5.14.0's, and `aep check` passes
-- [ ] `aep upgrade` lists nothing new
+- [x] AEP's files are 5.14.0's, and `aep check` passes: 275 artifacts, 0 failures, 0 warnings; every file matches the release
+- [x] `aep upgrade` lists nothing new: it says nothing is left from an older release; three workflow files that differ from the kit's are a look, not a change
 - [ ] The repository's own gate passes
 
 # Out of scope
