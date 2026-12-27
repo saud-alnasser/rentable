@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
  * its time there: `node rust-affected.mjs <base commit>` prints `true` or `false`, and why.
  *
  * The files that count are the `inputs` of the `test:rust` task in `turbo.json`, so CI and turbo
- * cannot disagree about them. Beside those, only a change to how CI runs the Rust steps counts. A
- * manifest or the lockfile does not: cargo reads none of them.
+ * cannot disagree about them. Beside those, only a change to how CI runs the Rust steps counts,
+ * this file included. A manifest or the lockfile does not: cargo reads none of them.
  *
  * Runs before `pnpm install`, so it imports nothing but node.
  */
 
 const DESKTOP = 'apps/desktop';
+const SELF = `${DESKTOP}/scripts/rust-affected.mjs`;
 const WORKFLOW = '.github/workflows/integration.yml';
 const RUST_CONDITION = "steps.changed.outputs.rust == 'true'";
 
@@ -35,16 +36,22 @@ export function rustPathspecs(turbo) {
 	});
 }
 
-/** What the Rust steps of the workflow run under: its header, and each step with the condition. */
+/**
+ * How the workflow runs the Rust steps: its header, those steps, and every step that sets
+ * something up or decides something. Only a step that just runs a command of its own is left out.
+ */
 export function rustSteps(workflow) {
 	const [header, ...steps] = withoutLines(workflow, '#').split(/^(?= {6}- )/m);
-	const rust = steps.filter((step) => step.includes(RUST_CONDITION));
+	const isRust = (step) => step.includes(RUST_CONDITION);
 
-	if (rust.length === 0) {
+	if (!steps.some(isRust)) {
 		throw new Error(`no step of ${WORKFLOW} has the condition ${RUST_CONDITION}`);
 	}
 
-	return [header, ...rust].join('');
+	return [
+		header,
+		...steps.filter((step) => isRust(step) || /^ {6}(- | {2})(id|uses):/m.test(step))
+	].join('');
 }
 
 /** Why the change from `base` to `HEAD` can affect the Rust side; empty where it cannot. */
@@ -59,7 +66,7 @@ export function reasons(base, cwd) {
 		rustPathspecs(parseTurbo(git('show', `${commit}:turbo.json`)))
 	);
 	const files = pathspecs.flatMap((specs) =>
-		git('diff', '--name-only', '--no-renames', base, 'HEAD', '--', ...specs)
+		git('diff', '--name-only', '--no-renames', base, 'HEAD', '--', `:(top)${SELF}`, ...specs)
 			.split('\n')
 			.filter(Boolean)
 	);

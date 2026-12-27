@@ -29,10 +29,12 @@
 			// `testing` is among them because both packages' tests run through it: the source
 			// scanner the lint tests read the tree with, and the setup file Vitest loads first.
 			//
-			// This file is among them because a desktop test reads the `test:rust` inputs below.
+			// This file and the workflow are among them because a desktop test reads the
+			// `test:rust` inputs below, and how CI acts on them.
 			"inputs": [
 				"$TURBO_DEFAULT$",
 				"$TURBO_ROOT$/turbo.json",
+				"$TURBO_ROOT$/.github/workflows/integration.yml",
 				"$TURBO_ROOT$/packages/design/**",
 				"$TURBO_ROOT$/packages/testing/**",
 				"$TURBO_ROOT$/packages/workspace-migrations/**",
@@ -49,14 +51,23 @@
 			// all (`apps/desktop/scripts/rust-affected.mjs`), so a file the Rust side reads and
 			// this list leaves out is a change nothing tests. The entries outside `tauri/` are
 			// what its tests read from the interface and the packages, and a test beside that
-			// script fails when one is missing. `package.json` is absent because turbo hashes it
-			// anyway, and cargo does not read it.
+			// script fails when one is missing. The toolchain's and cargo's own files are listed
+			// though none is there today, because both look for them in the folders above the crate.
+			// `package.json` is absent because turbo hashes it anyway, and cargo does not read it.
 			"inputs": [
 				"tauri/**",
 				"!tauri/target/**",
 				"!tauri/gen/**",
 				"!tauri/migrations/**",
 				"!tauri/app.db*",
+				"rust-toolchain*",
+				"*rustfmt.toml",
+				"Cargo.*",
+				".cargo/**",
+				"$TURBO_ROOT$/rust-toolchain*",
+				"$TURBO_ROOT$/*rustfmt.toml",
+				"$TURBO_ROOT$/Cargo.*",
+				"$TURBO_ROOT$/.cargo/**",
 				"src/lib/organization/i18n/*.ts",
 				"src/lib/workspace/tests/app-database.json",
 				"$TURBO_ROOT$/packages/workspace-migrations/**",

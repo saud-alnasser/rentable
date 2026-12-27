@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -31,6 +31,11 @@ const WORKFLOW = `env:
 jobs:
   integration:
     steps:
+      - uses: actions/checkout@v7
+      - name: 'classify'
+        id: changed
+        run: node classify
+
       - name: 'lint'
         run: eslint .
 
@@ -47,6 +52,7 @@ const FILES: Record<string, string> = {
 	'.github/workflows/integration.yml': WORKFLOW,
 	'.github/workflows/release.yml': 'one',
 	'apps/desktop/package.json': JSON.stringify({ scripts: { 'test:rust': 'cargo test' } }),
+	'apps/desktop/scripts/rust-affected.mjs': 'one',
 	'apps/desktop/src/app.css': 'one',
 	'apps/desktop/tauri/src/lib.rs': 'one',
 	'apps/desktop/tauri/gen/schema.json': 'one',
@@ -175,26 +181,87 @@ test('what cannot be read is an error, which the workflow takes for Rust', () =>
 	);
 });
 
-/** Every file outside the crate that a Rust source names by a relative path. */
+test('a change to what decides whether the Rust steps run is Rust', () => {
+	assert.deepEqual(why({ 'apps/desktop/scripts/rust-affected.mjs': 'two' }), [
+		'apps/desktop/scripts/rust-affected.mjs'
+	]);
+
+	for (const [from, to] of [
+		['id: changed', 'id: renamed'],
+		['node classify', 'echo false'],
+		['checkout@v7', 'checkout@v8']
+	]) {
+		git('reset', '--quiet', '--hard', 'base');
+		assert.deepEqual(why({ '.github/workflows/integration.yml': WORKFLOW.replace(from, to) }), [
+			'how CI runs the Rust steps'
+		]);
+	}
+});
+
+test('the workflow asks the script, and takes anything but false for Rust', () => {
+	const workflow = readFileSync(path.join(ROOT, '.github/workflows/integration.yml'), 'utf8');
+	const step = workflow.split(/^(?= {6}- )/m).find((text) => /^ {8}id: changed$/m.test(text));
+
+	assert.ok(step, 'no step has the id the Rust conditions read');
+	assert.match(
+		step,
+		/rust=\$\(node apps\/desktop\/scripts\/rust-affected\.mjs .+\) \|\| rust=true$/m
+	);
+	assert.match(step, /if \[ "\$rust" != 'false' \]; then rust=true; fi$/m);
+	assert.match(step, /echo "rust=\$rust" \| tee -a "\$GITHUB_OUTPUT"$/m);
+	assert.doesNotMatch(step, /^ {8}if:/m);
+});
+
+/**
+ * Every path outside the crate that the Rust side names: in its sources, `build.rs`, its manifest
+ * and Tauri's configuration, as one literal or as a chain of `.join("..")`. A path put together in
+ * any other way is not seen.
+ */
 function readOutsideTheCrate() {
 	const crate = path.join(ROOT, 'apps/desktop/tauri');
 	const sources = readdirSync(path.join(crate, 'src'), { recursive: true, encoding: 'utf8' })
 		.filter((name) => name.endsWith('.rs'))
-		.map((name) => path.join(crate, 'src', name));
+		.map((name) => path.join('src', name))
+		.concat(
+			readdirSync(crate).filter((name) => /^(build\.rs|Cargo\.toml|tauri.*\.json)$/.test(name))
+		)
+		.map((name) => path.join(crate, name));
 
-	return sources.flatMap((source) =>
-		[...readFileSync(source, 'utf8').matchAll(/(include_\w+!\(\s*)?"((?:\.\.\/)+[^"\s]+)"/g)]
+	return sources.flatMap((source) => {
+		const named: string[] = [];
+		const text = readFileSync(source, 'utf8').replace(
+			/(?:\.join\(\s*"[^"]*"\s*\)\s*)+/g,
+			(chain) => {
+				const parts = [...chain.matchAll(/"([^"]*)"/g)].map(([, part]) => part);
+
+				// a list's `.join("\n")` is no path
+				if (!parts.some((part) => part.startsWith('..'))) return chain;
+
+				named.push(path.resolve(crate, ...parts));
+
+				return '';
+			}
+		);
+
+		for (const [, include, name] of text.matchAll(
+			/(include_\w+!\(\s*)?"((?:\.\.\/)*\.\.(?:\/[^"\s]*)?)"/g
+		)) {
 			// `include_str!` starts at the source, and every other path at the crate
-			.map(([, include, name]) => path.resolve(include ? path.dirname(source) : crate, name))
-			.filter((file) => path.relative(crate, file).startsWith('..'))
-			// a `{name}` that `format!` fills in is any name
-			.map((file) =>
-				path
-					.relative(ROOT, file)
-					.replaceAll('\\', '/')
-					.replace(/\{\w*\}/g, '*')
-			)
-	);
+			named.push(path.resolve(include ? path.dirname(source) : crate, name));
+		}
+
+		return (
+			named
+				.filter((file) => path.relative(crate, file).startsWith('..'))
+				// a `{name}` that `format!` fills in is any name
+				.map((file) =>
+					path
+						.relative(ROOT, file)
+						.replaceAll('\\', '/')
+						.replace(/\{\w*\}/g, '*')
+				)
+		);
+	});
 }
 
 test('the test:rust task names every file the Rust side reads outside its crate', () => {
@@ -206,10 +273,15 @@ test('the test:rust task names every file the Rust side reads outside its crate'
 		listed(...rustPathspecs(parseTurbo(readFileSync(path.join(ROOT, 'turbo.json'), 'utf8'))))
 	);
 	const read = readOutsideTheCrate();
+	// `.env` and the frontend's build: no pull request changes a file git ignores
+	const isIgnored = (name: string) =>
+		spawnSync('git', ['check-ignore', '--quiet', name], { cwd: ROOT }).status === 0;
 
 	assert.ok(read.length > 0, 'no Rust source was seen to read a file outside the crate');
 
 	for (const name of read) {
+		if (isIgnored(name)) continue;
+
 		const files = listed(`:(top)${name}`);
 
 		assert.ok(files.length > 0, `${name} is read by a Rust source and is not in the repository`);

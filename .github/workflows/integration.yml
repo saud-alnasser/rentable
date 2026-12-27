@@ -56,11 +56,31 @@ jobs:
         id: fingerprint
         run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
+      # A stack pays for this job once per branch, and almost all of that time is the Rust
+      # side, which most branches never touch. This decides which of the steps below have
+      # anything left to prove. It reads the pull request's own diff against its base rather
+      # than a commit range, so a branch rebased onto a new base still classifies the same
+      # change the same way.
+      #
+      # The script says what counts as Rust: the inputs `turbo.json` gives the `test:rust` task,
+      # and how this file runs the Rust steps. A manifest, the lockfile and a step here that only
+      # runs a command of its own, such as the lint, are not Rust: cargo reads none of them.
+      #
+      # It fails open: anything but a clear `false` runs everything, because the failure a gate
+      # must never have is deciding it had nothing to check.
+      - name: '🔍 classify the change'
+        id: changed
+        run: |
+          rust=$(node apps/desktop/scripts/rust-affected.mjs '${{ github.event.pull_request.base.sha }}') || rust=true
+          if [ "$rust" != 'false' ]; then rust=true; fi
+          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"
+
       # A hit means these exact bytes already passed this gate, so every step below is
       # skipped and the job reports green in seconds. `lookup-only` asks whether the entry
       # exists without downloading it — the entry is a marker, and its contents are never
       # read. The key carries a version so it can be invalidated by hand without waiting
-      # for eviction.
+      # for eviction, and what the step above decided, so that a run that skipped the Rust
+      # steps never stands as a pass for one that has to run them.
       #
       # What a hit assumes is that identical sources produce an identical result. That is
       # not quite free — the npm registry, the Rust toolchain and a flaky test can all
@@ -72,28 +92,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .integration-pass
-          key: integration-pass-v1-${{ steps.fingerprint.outputs.tree }}
+          key: integration-pass-v2-rust-${{ steps.changed.outputs.rust }}-${{ steps.fingerprint.outputs.tree }}
           lookup-only: true
-
-      # A stack pays for this job once per branch, and almost all of that time is the Rust
-      # side, which most branches never touch. This decides which of the steps below have
-      # anything left to prove on the runs that are not memoized away. It reads the pull
-      # request's own diff against its base rather than a commit range, so a branch rebased
-      # onto a new base still classifies the same change the same way.
-      #
-      # The script says what counts as Rust: the inputs `turbo.json` gives the `test:rust` task,
-      # and how this file runs the Rust steps. A manifest, the lockfile or another step here is
-      # not Rust, because cargo reads none of them.
-      #
-      # It fails open: anything but a clear `false` runs everything, because the failure a gate
-      # must never have is deciding it had nothing to check.
-      - name: '🔍 classify the change'
-        id: changed
-        if: steps.memo.outputs.cache-hit != 'true'
-        run: |
-          rust=$(node apps/desktop/scripts/rust-affected.mjs '${{ github.event.pull_request.base.sha }}') || rust=true
-          if [ "$rust" != 'false' ]; then rust=true; fi
-          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"
 
       - name: '🛠️ setup pnpm'
         if: steps.memo.outputs.cache-hit != 'true'
@@ -278,4 +278,4 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .integration-pass
-          key: integration-pass-v1-${{ steps.fingerprint.outputs.tree }}
+          key: integration-pass-v2-rust-${{ steps.changed.outputs.rust }}-${{ steps.fingerprint.outputs.tree }}
