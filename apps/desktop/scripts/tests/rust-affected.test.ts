@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, before, beforeEach, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { parseTurbo, reasons, rustPathspecs } from '../rust-affected.mjs';
+
+/**
+ * Effort 881: CI runs the Rust steps for a change that can affect the Rust side, and only then.
+ * The first half classifies commits in a small repository of its own; the last test reads this
+ * one, and fails when a Rust file starts to read a file the `test:rust` task does not name.
+ */
+
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+
+const TURBO = `{
+	"tasks": {
+		// a comment
+		"test": { "outputs": [] },
+		"test:rust": { "inputs": ["tauri/**", "!tauri/gen/**", "$TURBO_ROOT$/packages/sql/**"] }
+	}
+}
+`;
+
+const WORKFLOW = `env:
+  KEY: one
+
+jobs:
+  integration:
+    steps:
+      - name: 'lint'
+        run: eslint .
+
+      # why the tests run
+      - name: 'test rust'
+        if: steps.changed.outputs.rust == 'true'
+        run: pnpm test:rust
+`;
+
+const FILES: Record<string, string> = {
+	'turbo.json': TURBO,
+	'package.json': JSON.stringify({ scripts: { lint: 'eslint .', 'test:rust': 'turbo run' } }),
+	'pnpm-lock.yaml': 'one',
+	'.github/workflows/integration.yml': WORKFLOW,
+	'.github/workflows/release.yml': 'one',
+	'apps/desktop/package.json': JSON.stringify({ scripts: { 'test:rust': 'cargo test' } }),
+	'apps/desktop/src/app.css': 'one',
+	'apps/desktop/tauri/src/lib.rs': 'one',
+	'apps/desktop/tauri/gen/schema.json': 'one',
+	'packages/sql/0000.sql': 'one'
+};
+
+let repository: string;
+
+function git(...args: string[]) {
+	return execFileSync('git', args, { cwd: repository, encoding: 'utf8' }).trim();
+}
+
+function write(files: Record<string, string>) {
+	for (const [name, text] of Object.entries(files)) {
+		const file = path.join(repository, name);
+
+		mkdirSync(path.dirname(file), { recursive: true });
+		writeFileSync(file, text);
+	}
+}
+
+function commit() {
+	git('add', '--all');
+	git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '--message', 'change');
+}
+
+function why(files: Record<string, string>) {
+	write(files);
+	commit();
+
+	return reasons('base', repository);
+}
+
+before(() => {
+	repository = mkdtempSync(path.join(tmpdir(), 'rust-affected-'));
+	git('init', '--quiet');
+	git('config', 'core.autocrlf', 'false');
+	git('config', 'commit.gpgsign', 'false');
+	write(FILES);
+	commit();
+	git('tag', 'base');
+});
+
+beforeEach(() => {
+	git('reset', '--quiet', '--hard', 'base');
+});
+
+after(() => {
+	rmSync(repository, { recursive: true, force: true });
+});
+
+test('a lint flag, a dependency, another workflow and the frontend are not Rust', () => {
+	assert.deepEqual(
+		why({
+			'package.json': JSON.stringify({
+				scripts: { lint: 'eslint . -c 4', 'test:rust': 'turbo run' }
+			}),
+			'pnpm-lock.yaml': 'two',
+			'.github/workflows/integration.yml': WORKFLOW.replace('eslint .', 'eslint . -c 4').replace(
+				'why the tests run',
+				'why they run'
+			),
+			'.github/workflows/release.yml': 'two',
+			'apps/desktop/package.json': JSON.stringify({
+				scripts: { 'test:rust': 'cargo test' },
+				devDependencies: { vite: '9' }
+			}),
+			'apps/desktop/src/app.css': 'two',
+			'apps/desktop/tauri/gen/schema.json': 'two',
+			'turbo.json': TURBO.replace('"outputs": []', '"outputs": ["a"]')
+		}),
+		[]
+	);
+});
+
+test('a file the task names is Rust, in the crate or outside it', () => {
+	assert.deepEqual(
+		why({ 'apps/desktop/tauri/src/lib.rs': 'two', 'packages/sql/0000.sql': 'two' }),
+		['apps/desktop/tauri/src/lib.rs', 'packages/sql/0000.sql']
+	);
+});
+
+test('a file moved out of the crate is Rust', () => {
+	git('mv', 'apps/desktop/tauri/src/lib.rs', 'apps/desktop/src/lib.rs');
+	commit();
+
+	assert.deepEqual(reasons('base', repository), ['apps/desktop/tauri/src/lib.rs']);
+});
+
+test('a file taken off the list in the change that edits it is still Rust', () => {
+	assert.deepEqual(
+		why({
+			'turbo.json': TURBO.replace(', "$TURBO_ROOT$/packages/sql/**"', ''),
+			'packages/sql/0000.sql': 'two'
+		}),
+		['packages/sql/0000.sql', 'the test:rust task']
+	);
+});
+
+test('how the Rust tests are run is Rust', () => {
+	const step = WORKFLOW.replace('run: pnpm test:rust', 'run: pnpm test:rust --force');
+
+	for (const [file, text, reason] of [
+		['.github/workflows/integration.yml', step, 'how CI runs the Rust steps'],
+		[
+			'.github/workflows/integration.yml',
+			WORKFLOW.replace('KEY: one', 'KEY: two'),
+			'how CI runs the Rust steps'
+		],
+		['package.json', '{"scripts":{"test:rust":"true"}}', 'the root test:rust script'],
+		[
+			'apps/desktop/package.json',
+			'{"scripts":{"test:rust":"true"}}',
+			'the desktop test:rust script'
+		]
+	]) {
+		git('reset', '--quiet', '--hard', 'base');
+		assert.deepEqual(why({ [file]: text }), [reason]);
+	}
+});
+
+test('what cannot be read is an error, which the workflow takes for Rust', () => {
+	assert.throws(() => reasons('no-such-commit', repository));
+	assert.throws(() =>
+		why({ '.github/workflows/integration.yml': WORKFLOW.replace("rust == 'true'", 'rust') })
+	);
+});
+
+/** Every file outside the crate that a Rust source names by a relative path. */
+function readOutsideTheCrate() {
+	const crate = path.join(ROOT, 'apps/desktop/tauri');
+	const sources = readdirSync(path.join(crate, 'src'), { recursive: true, encoding: 'utf8' })
+		.filter((name) => name.endsWith('.rs'))
+		.map((name) => path.join(crate, 'src', name));
+
+	return sources.flatMap((source) =>
+		[...readFileSync(source, 'utf8').matchAll(/(include_\w+!\(\s*)?"((?:\.\.\/)+[^"\s]+)"/g)]
+			// `include_str!` starts at the source, and every other path at the crate
+			.map(([, include, name]) => path.resolve(include ? path.dirname(source) : crate, name))
+			.filter((file) => path.relative(crate, file).startsWith('..'))
+			// a `{name}` that `format!` fills in is any name
+			.map((file) =>
+				path
+					.relative(ROOT, file)
+					.replaceAll('\\', '/')
+					.replace(/\{\w*\}/g, '*')
+			)
+	);
+}
+
+test('the test:rust task names every file the Rust side reads outside its crate', () => {
+	const listed = (...specs: string[]) =>
+		execFileSync('git', ['ls-files', '--', ...specs], { cwd: ROOT, encoding: 'utf8' })
+			.split('\n')
+			.filter(Boolean);
+	const inputs = new Set(
+		listed(...rustPathspecs(parseTurbo(readFileSync(path.join(ROOT, 'turbo.json'), 'utf8'))))
+	);
+	const read = readOutsideTheCrate();
+
+	assert.ok(read.length > 0, 'no Rust source was seen to read a file outside the crate');
+
+	for (const name of read) {
+		const files = listed(`:(top)${name}`);
+
+		assert.ok(files.length > 0, `${name} is read by a Rust source and is not in the repository`);
+		assert.deepEqual(
+			files.filter((file) => !inputs.has(file)),
+			[],
+			'read by a Rust source: name it in the inputs of test:rust in turbo.json'
+		);
+	}
+});
