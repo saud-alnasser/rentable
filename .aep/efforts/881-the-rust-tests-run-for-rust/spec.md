@@ -36,8 +36,8 @@ organization's two locale files, `packages/workspace-permission/`, and `app-data
 - [x] A change to a Rust step of `integration.yml`, to its environment, or to the `test:rust` script or task is classified as Rust: the same tests, one case each, and any step of the workflow that is not named as other counts
 - [x] A diff that cannot be read, or a classifier that fails, runs everything: an unknown base makes the script exit 1 and the step say `rust=true`; anything but `false` does
 - [x] The wait, before and after, on the same change: the change of #880: Rust tests 596 s and release build 127 s before, 0 s now, beside about 110 s of toolchain, cache and library steps, read from run 51652999135 and the steps this change skips; not yet seen on a later pull request
-- [ ] This pull request, which changes the `test:rust` task, runs the Rust steps in full in CI and passes
-- [ ] The repository's own gate passes
+- [x] This pull request, which changes the `test:rust` task, runs the Rust steps in full in CI and passes: run 52094776621 printed `rust=true` for the `test:rust` task; 980 Rust tests passed in 574 s, the release build in 150 s
+- [x] The repository's own gate passes: `aep gate` passed in 154 s, and `land` runs it again on the last files
 
 # Out of scope
 How long the Rust tests take when they do run.
