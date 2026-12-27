@@ -41,8 +41,9 @@ that is up to date.
   `gh run view --job=<id>`.
 - **A `cancelled` run may still have proved the tree.** On #748 every step passed
   and the cancellation landed on the clean-up. Read its steps.
-- **The Rust steps are skipped where the change touches no Rust path.** The list
-  is in the step "classify the change", and a change to a workflow counts.
+- **The Rust steps are skipped where the change cannot affect the Rust side.** What
+  counts is the `inputs` of `test:rust` in `turbo.json`, and how CI runs those steps;
+  the step "classify the change" prints which file it was.
 - Label names carry their emoji and are matched byte for byte. Copy them from
   `gh label list --limit 500`.
 - **A closed issue blocks nothing**, so an issue closed by a stray `Closes #N`
