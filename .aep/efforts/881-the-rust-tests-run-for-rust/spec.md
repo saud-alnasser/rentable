@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: implemented
 title: Rust tests only for Rust
 effort: medium
 time: "1h (a small script with its tests; one full CI run of about 20 minutes)"
@@ -10,6 +10,7 @@ allow: []
 reviewed: 37856cc1083481d53177359fb6bc73ed3f55fa93
 rounds: 2
 review: 2 rounds, 3 Important, 3 Pre-existing and 4 Nit; all fixed but one Pre-existing, recorded under Decisions
+took: 24m
 ---
 
 # Outcome
