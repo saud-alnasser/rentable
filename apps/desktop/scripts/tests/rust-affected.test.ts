@@ -243,9 +243,7 @@ function readOutsideTheCrate() {
 			}
 		);
 
-		for (const [, include, name] of text.matchAll(
-			/(include_\w+!\(\s*)?"((?:\.\.\/)*\.\.(?:\/[^"\s]*)?)"/g
-		)) {
+		for (const [, include, name] of text.matchAll(/(include_\w+!\(\s*)?"((?:\.\.\/)+[^"\s]*)"/g)) {
 			// `include_str!` starts at the source, and every other path at the crate
 			named.push(path.resolve(include ? path.dirname(source) : crate, name));
 		}
