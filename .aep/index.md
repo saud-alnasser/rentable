@@ -133,4 +133,5 @@ Start at [[protocol]]. One line per artifact: load it when its line applies.
 
 ## Efforts
 
+- [[efforts/881-the-rust-tests-run-for-rust/spec]] (accepted)
 - 59 implemented, under efforts/
