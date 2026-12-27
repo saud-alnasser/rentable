@@ -17,6 +17,15 @@ const DESKTOP = 'apps/desktop';
 const SELF = `${DESKTOP}/scripts/rust-affected.mjs`;
 const WORKFLOW = '.github/workflows/integration.yml';
 const RUST_CONDITION = "steps.changed.outputs.rust == 'true'";
+/** The steps that only prove something about the rest. Any other step counts, a new one too. */
+const NOT_RUST = [
+	'🗺️ check the .aep/ pages',
+	'🔎 check',
+	'🧹 lint',
+	'🧪 test',
+	'🏗️ build frontend',
+	'📐 verify the shell breakpoint survived the build'
+];
 
 /** `turbo.json`, whose comments each stand on a line of their own. */
 export function parseTurbo(text) {
@@ -32,26 +41,25 @@ export function rustPathspecs(turbo) {
 			? glob.slice('$TURBO_ROOT$/'.length)
 			: `${DESKTOP}/${glob}`;
 
+		if (fromRoot.includes('$')) throw new Error(`cannot read the input ${input}`);
+
 		return `:(top,glob${excluded ? ',exclude' : ''})${fromRoot}`;
 	});
 }
 
-/**
- * How the workflow runs the Rust steps: its header, those steps, and every step that sets
- * something up or decides something. Only a step that just runs a command of its own is left out.
- */
+/** How the workflow runs the Rust steps: all of it but the steps that are not Rust. */
 export function rustSteps(workflow) {
 	const [header, ...steps] = withoutLines(workflow, '#').split(/^(?= {6}- )/m);
-	const isRust = (step) => step.includes(RUST_CONDITION);
+	// such a step still counts where it changes what the steps after it run under
+	const isOther = (step) =>
+		NOT_RUST.some((name) => step.startsWith(`      - name: '${name}'\n`)) &&
+		!/GITHUB_(ENV|PATH)/.test(step);
 
-	if (!steps.some(isRust)) {
+	if (!steps.some((step) => step.includes(RUST_CONDITION))) {
 		throw new Error(`no step of ${WORKFLOW} has the condition ${RUST_CONDITION}`);
 	}
 
-	return [
-		header,
-		...steps.filter((step) => isRust(step) || /^ {6}(- | {2})(id|uses):/m.test(step))
-	].join('');
+	return [header, ...steps.filter((step) => !isOther(step))].join('');
 }
 
 /** Why the change from `base` to `HEAD` can affect the Rust side; empty where it cannot. */

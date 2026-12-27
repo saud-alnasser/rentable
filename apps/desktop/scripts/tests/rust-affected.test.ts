@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
@@ -36,7 +36,7 @@ jobs:
         id: changed
         run: node classify
 
-      - name: 'lint'
+      - name: '🧹 lint'
         run: eslint .
 
       # why the tests run
@@ -176,6 +176,7 @@ test('how the Rust tests are run is Rust', () => {
 
 test('what cannot be read is an error, which the workflow takes for Rust', () => {
 	assert.throws(() => reasons('no-such-commit', repository));
+	assert.throws(() => rustPathspecs({ tasks: { 'test:rust': { inputs: ['$TURBO_DEFAULT$'] } } }));
 	assert.throws(() =>
 		why({ '.github/workflows/integration.yml': WORKFLOW.replace("rust == 'true'", 'rust') })
 	);
@@ -189,7 +190,9 @@ test('a change to what decides whether the Rust steps run is Rust', () => {
 	for (const [from, to] of [
 		['id: changed', 'id: renamed'],
 		['node classify', 'echo false'],
-		['checkout@v7', 'checkout@v8']
+		['checkout@v7', 'checkout@v8'],
+		["      - name: '🧹 lint'", "      - run: rustup default 1.80\n      - name: '🧹 lint'"],
+		['run: eslint .', 'run: echo RUSTFLAGS=x >> "$GITHUB_ENV"']
 	]) {
 		git('reset', '--quiet', '--hard', 'base');
 		assert.deepEqual(why({ '.github/workflows/integration.yml': WORKFLOW.replace(from, to) }), [
@@ -203,28 +206,36 @@ test('the workflow asks the script, and takes anything but false for Rust', () =
 	const step = workflow.split(/^(?= {6}- )/m).find((text) => /^ {8}id: changed$/m.test(text));
 
 	assert.ok(step, 'no step has the id the Rust conditions read');
-	assert.match(
-		step,
-		/rust=\$\(node apps\/desktop\/scripts\/rust-affected\.mjs .+\) \|\| rust=true$/m
+	// whole, since one line more or another base would turn the Rust steps off without a word
+	assert.equal(
+		step
+			.split('\n')
+			.slice(1)
+			.filter((line) => line.trim() && !line.trim().startsWith('#'))
+			.join('\n'),
+		[
+			'        id: changed',
+			'        run: |',
+			"          rust=$(node apps/desktop/scripts/rust-affected.mjs '${{ github.event.pull_request.base.sha }}') || rust=true",
+			'          if [ "$rust" != \'false\' ]; then rust=true; fi',
+			'          echo "rust=$rust" | tee -a "$GITHUB_OUTPUT"'
+		].join('\n')
 	);
-	assert.match(step, /if \[ "\$rust" != 'false' \]; then rust=true; fi$/m);
-	assert.match(step, /echo "rust=\$rust" \| tee -a "\$GITHUB_OUTPUT"$/m);
-	assert.doesNotMatch(step, /^ {8}if:/m);
 });
 
 /**
- * Every path outside the crate that the Rust side names: in its sources, `build.rs`, its manifest
+ * Every path outside the crate that the Rust side names: in its Rust files, its manifest
  * and Tauri's configuration, as one literal or as a chain of `.join("..")`. A path put together in
  * any other way is not seen.
  */
 function readOutsideTheCrate() {
 	const crate = path.join(ROOT, 'apps/desktop/tauri');
-	const sources = readdirSync(path.join(crate, 'src'), { recursive: true, encoding: 'utf8' })
-		.filter((name) => name.endsWith('.rs'))
-		.map((name) => path.join('src', name))
-		.concat(
-			readdirSync(crate).filter((name) => /^(build\.rs|Cargo\.toml|tauri.*\.json)$/.test(name))
-		)
+	const sources = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+		cwd: crate,
+		encoding: 'utf8'
+	})
+		.split('\n')
+		.filter((name) => /\.rs$|^Cargo\.toml$|^tauri[^/]*\.json$/.test(name))
 		.map((name) => path.join(crate, name));
 
 	return sources.flatMap((source) => {

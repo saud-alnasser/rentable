@@ -9,6 +9,7 @@ product: effort           # the human's usual answer for this project, written b
 allow: []
 reviewed: 37856cc1083481d53177359fb6bc73ed3f55fa93
 rounds: 2
+review: 2 rounds, 3 Important, 3 Pre-existing and 4 Nit; all fixed but one Pre-existing, recorded under Decisions
 ---
 
 # Outcome
@@ -30,11 +31,11 @@ organization's two locale files, `packages/workspace-permission/`, and `app-data
 - The required check keeps its name, `integration`.
 
 # Checks
-- [ ] #880's own change is classified as no Rust, and so is a bump of an npm package
-- [ ] A change to each file the Rust side reads outside its folder is classified as Rust, and a test fails when the Rust side starts to read one that is not listed
-- [ ] A change to a Rust step of `integration.yml`, to its environment, or to the `test:rust` script or task is classified as Rust
-- [ ] A diff that cannot be read, or a classifier that fails, runs everything
-- [ ] The wait, before and after, on the same change
+- [x] #880's own change is classified as no Rust, and so is a bump of an npm package: `node apps/desktop/scripts/rust-affected.mjs <base>` prints `false` for the commits of #880, #878 and #870, and for a `tailwind-variants` and lockfile bump on top of this branch
+- [x] A change to each file the Rust side reads outside its folder is classified as Rust, and a test fails when the Rust side starts to read one that is not listed: 9 of 9 in `scripts/tests/rust-affected.test.ts`; its last test failed for a read planted in `build.rs`, a source, `Cargo.toml` and `tauri/tests/`, and before the two locale files were listed
+- [x] A change to a Rust step of `integration.yml`, to its environment, or to the `test:rust` script or task is classified as Rust: the same tests, one case each, and any step of the workflow that is not named as other counts
+- [x] A diff that cannot be read, or a classifier that fails, runs everything: an unknown base makes the script exit 1 and the step say `rust=true`; anything but `false` does
+- [x] The wait, before and after, on the same change: the change of #880: Rust tests 596 s and release build 127 s before, 0 s now, beside about 110 s of toolchain, cache and library steps, read from run 51652999135 and the steps this change skips; not yet seen on a later pull request
 - [ ] This pull request, which changes the `test:rust` task, runs the Rust steps in full in CI and passes
 - [ ] The repository's own gate passes
 
@@ -42,5 +43,11 @@ organization's two locale files, `packages/workspace-permission/`, and `app-data
 How long the Rust tests take when they do run.
 
 # Decisions
+- `turbo.json` is the one list of what Rust reads. CI reads it from there, so the two cannot drift.
+- A manifest or the lockfile is not Rust, except its `test:rust` script. A dependency bump no longer waits for the Rust tests.
+- A change to one of the organization's locale files or to `packages/workspace-permission/` now does wait: the Rust tests read them, and nothing tested that before.
+- Every step of `integration.yml` counts as Rust but six that are named, so a new step fails safe. A bump of node or of an action there still runs everything.
+- The remembered pass of a tree now says whether the Rust steps ran, so a run that skipped them is no pass for one that needs them.
+- Left as it was: moving a pull request to another base without a push starts no new run. Listening for `edited` would restart CI at every edit of a title or body.
 
 # Needs you

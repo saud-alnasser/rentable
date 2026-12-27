@@ -63,8 +63,8 @@ jobs:
       # change the same way.
       #
       # The script says what counts as Rust: the inputs `turbo.json` gives the `test:rust` task,
-      # and how this file runs the Rust steps. A manifest, the lockfile and a step here that only
-      # runs a command of its own, such as the lint, are not Rust: cargo reads none of them.
+      # and how this file runs the Rust steps. A manifest, the lockfile and the few steps
+      # here it names, such as the lint, are not Rust: cargo reads none of them.
       #
       # It fails open: anything but a clear `false` runs everything, because the failure a gate
       # must never have is deciding it had nothing to check.
