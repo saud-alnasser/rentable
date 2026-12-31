@@ -1,11 +1,12 @@
 ---
-status: accepted
+status: implemented
 title: AEP 6.2.0
 effort: medium
 time: "45m (the move and its follow-ups; the gate took 487 s last time, counted twice)"
 merge: auto             # the human's usual answer for this project, written by aep open
 bypass: allowed          # the human's usual answer for this project, written by aep open
 product: effort           # the human's usual answer for this project, written by aep open
+took: 8m
 ---
 
 # Outcome
