@@ -1,4 +1,5 @@
 {
+  "enabledPlugins": { "aep@aep-marketplace": false },
   "worktree": {
     "baseRef": "head"
   }

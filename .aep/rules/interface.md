@@ -34,7 +34,7 @@ Every rule governing what a surface **is** and how it **presents**. How the code
 draws it is written is [[rules/frontend]]'s; what it reads and writes is
 [[rules/data]]'s.
 
-**A component is chosen by [[contexts/desktop/components]].** Before a surface draws a primitive, a
+**A component is chosen by [[notes/desktop/components]].** Before a surface draws a primitive, a
 block or a cell to show data, show a status, take an action, choose a value, disclose detail,
 interrupt or guide, that context is read and its decision table followed; a need it does not name
 is raised rather than answered with a component chosen by habit. Where a section below names the
@@ -1699,7 +1699,7 @@ navigation file beside it at `~/.aep/references/refactoring-ui.md`.
 **It is a reference, not a standard.** It informs a decision that is otherwise a matter of
 taste; it never overrides anything this repository has decided. Where it disagrees with
 [[rules/frontend]], a section above, or a context, this repository wins and the book is not
-argued with — precedence is [[protocol]]'s, and a reference ranks below all of it.
+argued with — precedence is [[protocol-5]]'s, and a reference ranks below all of it.
 
 ### When it is opened
 
@@ -1726,7 +1726,7 @@ says which pages, and those pages get opened.
 
 **Never work from memory of the book.** Recalling that it says something about shadows is
 not reading what it says; a paraphrase invented at the point of use is a guess wearing a
-citation. [[protocol]] binds this everywhere, and it binds here.
+citation. [[protocol-5]] binds this everywhere, and it binds here.
 
 **A decision that leans on it names the section** — in the comment, the commit message, or
 the design document that carries the decision. "Softer icon colour to counterbalance its

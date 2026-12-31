@@ -19,7 +19,6 @@ const WORKFLOW = '.github/workflows/integration.yml';
 const RUST_CONDITION = "steps.changed.outputs.rust == 'true'";
 /** The steps that only prove something about the rest. Any other step counts, a new one too. */
 const NOT_RUST = [
-	'🗺️ check the .aep/ pages',
 	'🔎 check',
 	'🧹 lint',
 	'🧪 test',
