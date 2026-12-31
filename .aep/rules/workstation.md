@@ -4,7 +4,7 @@ use-when: "about to create or delete anything on disk, choosing where a build wr
 
 # The project directory is the boundary
 
-This tightens `[[protocol]]`'s rule *Write only inside the project*, for the
+This tightens `[[protocol-5]]`'s rule *Write only inside the project*, for the
 session and for every agent it sends out.
 
 ## Nothing is made or deleted outside the project
@@ -26,7 +26,7 @@ never asked for.*
 
 - **A worktree** goes under `.aep/worktrees/`, whatever the work.
 - **Rust build output** has a short folder of its own
-  (`[[references/cargo]]`), because a worktree's own `target` is too deep for
+  (`[[notes/cargo]]`), because a worktree's own `target` is too deep for
   Windows. That is what sent builds to the drive's root.
 
 ## Blocked inside it, stop and report

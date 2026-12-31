@@ -4,8 +4,8 @@ use-when: "committing, branching, opening an effort, or preparing work to land"
 
 # Version control
 
-This file is yours. Its settings, the gate, the base branch and `stack`, are in
-`settings.md`.
+This file is yours. The check and the base branch are in `project.md`, and what
+else was settled is in `rules.md`.
 
 ## What an agent may do
 
@@ -26,7 +26,7 @@ request's, and older efforts have two different ones (issue #135 landed as #142)
 
 **Changes may be stacked**, on Graphite (`stack: true`): an effort built on
 another branches from it, and `gt track` adopts the branch into the stack
-(`[[references/graphite]]`). Stacking is for work that needs the change beneath
+(`[[notes/graphite]]`). Stacking is for work that needs the change beneath
 it, so nothing waits for a merge it could be built on.
 
 A session that only settles decisions lands them together, as one `docs:` pull
@@ -55,6 +55,6 @@ one reads like the wrong number.
 and stops, and bundling and signing run in `release.yml` on `main`.
 
 **A change a user can notice needs a changeset**, in the same commit
-(`[[references/changesets]]`). Nothing checks for a missing one, and without it
+(`[[notes/changesets]]`). Nothing checks for a missing one, and without it
 the change ships unannounced. Dependency bumps and refactors nobody can observe
 need none.

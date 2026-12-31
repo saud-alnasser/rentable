@@ -8,7 +8,7 @@ This rule tightens what an effort leaves in its `# Needs you`. A check the owner
 by looking at the interface (how something reads, where it sits, what opens, what asks first) is
 not handed over as a sentence to go and find in the running app. It is handed over as staged
 states the owner steps through, already entered and looked at by the run. How staging works and
-how a state is written is [[references/stage]].
+how a state is written is [[notes/stage]].
 
 ## Every on-screen check is a state
 
@@ -43,7 +43,7 @@ interface sends reaches the shell but the window's own, and the shell it opens i
 identifier of its own, so none of the app's directories or data are its. A state reaches its
 screen through mock records, host answers and on-screen steps, never through real data or a flag
 product code reads. A check staging cannot
-show (what [[references/stage]] lists under *What it cannot show*) stays in `# Needs you` as a
+show (what [[notes/stage]] lists under *What it cannot show*) stays in `# Needs you` as a
 check in the running app, saying why it is not staged.
 
 ## Not variant judging

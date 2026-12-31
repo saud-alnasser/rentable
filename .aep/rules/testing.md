@@ -83,7 +83,7 @@ produces** â€” a two-key `Settings`, a `TranslationFunctions` with three of its 
 #561 turned out to be. A test needing the real translations loads the locale
 (`loadLocale('en')`, then `i18nObject('en')`) rather than standing one in.
 
-Commands are in [[references/node-test]], including the single-file invocation.
+Commands are in [[notes/node-test]], including the single-file invocation.
 
 ## Component tests
 
@@ -251,7 +251,7 @@ Three things bind a component test, and each of them is a way of passing while m
   alone: the subject renders on its own, it just cannot be handed its fields and its actions from
   a test file.
 
-Commands are in [[references/vitest]], including the single-file invocation.
+Commands are in [[notes/vitest]], including the single-file invocation.
 
 ## Rust
 
@@ -290,7 +290,7 @@ imports a public surface from a separate module whichever directory it sits in â
 thing left for the choice to buy is how the tree reads, and a `tests/` directory reads better.
 
 Rust tests run single-threaded; they touch the filesystem and are not isolated from each
-other otherwise. See [[references/cargo]].
+other otherwise. See [[notes/cargo]].
 
 ## Tests that reach a live remote
 
@@ -491,7 +491,7 @@ than a precedent:
 - **It never runs in continuous integration** *(directed by the human, 2026-08-20)*. A required
   gate that provisions databases in somebody's account depends on a third party's uptime and on a
   secret every workflow can read. A live run is a case the human authorizes, one at a time, and
-  [[references/turso]], under *Never run*, is where that standing rule already sat. The opt-in is
+  [[notes/turso]], under *Never run*, is where that standing rule already sat. The opt-in is
   `#[ignore]` on the Rust side, joined by `RENTABLE_LIVE_TURSO=1` for every set but the four
   `losing_writer` tests, and `RENTABLE_LIVE_TURSO=1` alone on the TypeScript side, because
   `node:test` has no equivalent of `#[ignore]` to ask for by name.

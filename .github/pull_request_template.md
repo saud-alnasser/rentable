@@ -72,20 +72,3 @@
 ## 🔗 Links
 
 Closes #<issue> · Builds on #<n>
-
-<details><summary>AEP</summary>
-
-```aep
-fold: 1
-effort: <effort>
-vision: <vision>
-stage: <stage>
-checks: <ticked>/<total>
-grants: <grants>
-bypass: <reason>
-decisions: <count>
-review: <outcome>
-links: <links>
-```
-
-</details>

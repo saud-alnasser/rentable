@@ -160,13 +160,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ${{ env.APT_PACKAGES }}
 
-      # The repository's own pages, rules and finished efforts: links that resolve, an
-      # index that matches the files, and no file edited that a script writes. Needs node
-      # and nothing from pnpm, so it sits before the install.
-      - name: '🗺️ check the .aep/ pages'
-        if: steps.memo.outputs.cache-hit != 'true'
-        run: node .aep/scripts/aep.mjs check
-
       - name: '📦 install pnpm packages'
         if: steps.memo.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile

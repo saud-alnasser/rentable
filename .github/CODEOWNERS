@@ -5,6 +5,7 @@
 /.github/ @saud-alnasser
 /.claude/ @saud-alnasser
 /.aep/rules/ @saud-alnasser
-/.aep/settings.md @saud-alnasser
+/.aep/rules.md @saud-alnasser
+/.aep/project.md @saud-alnasser
 /apps/desktop/src/lib/tests/layers.test.ts @saud-alnasser
 /apps/desktop/tauri/src/guard/ @saud-alnasser

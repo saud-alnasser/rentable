@@ -49,7 +49,7 @@ as the sentence its code stands for, in their language (`error/refusal.ts`, and
   through the CLI; an existing primitive is changed by hand.** The generator writes whole
   files rather than merging, so the flags that make it replace one already here — `add
   --overwrite`, `init --reinstall` — discard whatever this repository put in it. Adding is
-  safe; replacing is what there is no way back from. [[references/shadcn-svelte]] has both.
+  safe; replacing is what there is no way back from. [[notes/shadcn-svelte]] has both.
   What they would discard is load-bearing. Thirty of these files, across fifteen of the
   35 families, read the contract `@rentable/design/strings.js` declares — for a string, or for
   `dir` on the rendered element. A regenerated file carries neither and still compiles and
@@ -508,7 +508,7 @@ already points both ways, such as the list's transfer arrows, is on no list and 
 `design/tests/icons.test.ts` holds the tree to both halves of it.
 
 The type definitions and utility files are **generated**. Edit the locale files, then
-regenerate — see [[references/pnpm]]. Components read translations from the store,
+regenerate — see [[notes/pnpm]]. Components read translations from the store,
 never from a locale module directly.
 
 **A feature's strings live with the feature** (effort 840, requirement 8). A concept's namespace
@@ -582,7 +582,7 @@ the same defect wearing a `$derived`.
 
 **A path a packaged component navigates to is the caller's to resolve, and the gate does not
 check it.** `svelte/no-navigation-without-resolve` does run on `packages/design/src/**` — that was
-measured on 2026-08-27 and `[[references/eslint]]` has the probe — but the half of it that reads
+measured on 2026-08-27 and `[[notes/eslint]]` has the probe — but the half of it that reads
 types cannot work there. It accepts any value typed `ResolvedPathname`, and `ResolvedPathname`
 degrades to `string` in a package that generates no route types, so every `href` and every `goto`
 argument a packaged component is *handed* passes. Only a literal written in the package itself is

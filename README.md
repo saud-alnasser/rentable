@@ -148,14 +148,13 @@ rentable/
 │   ├── 🗄️  workspace-migrations        the SQL a workspace database is built from
 │   ├── 🛡️  workspace-permission        what a member may do to a workspace, named the same on both sides
 │   └── 🧪  testing                     the test scaffolding the app and the design package share
-└── 📐  .aep/                           how work is done here. .aep/protocol.md is the way in
+└── 📐  .aep/                           how work is done here. .aep/rules.md is the way in
 ```
 
 ## 🤝 Contributing
 
-Start with [`.aep/protocol.md`](.aep/protocol.md). It is the bootstrap for how changes are
-specified, built, reviewed and landed here, and [`AGENTS.md`](AGENTS.md) points every agent
-runtime to it. None of it is restated here, because a summary in a README becomes a second copy
+Start with [`.aep/rules.md`](.aep/rules.md). It names the rule page for each kind of work here,
+and [`AGENTS.md`](AGENTS.md) points every agent runtime to it. None of it is restated here, because a summary in a README becomes a second copy
 of the rules, and that copy is the one that drifts.
 
 Found a bug or have an idea? 🐛 [Open an issue](https://github.com/saud-alnasser/rentable/issues/new/choose).
