@@ -23,7 +23,7 @@ The Claude project "aep" announced the release, and this project's coordinator p
 - [x] The move ran, and no tracked file outside `.aep/` still calls version 5's program or first page: `git grep` finds none; the comments that name `.aep/references/` and the lint's ignore of `.aep/scripts/` stay true
 - [x] The two tests that read `.aep/` read the moved notes, and each was seen failing on a broken page: a glob to a folder that is gone, and a component note without its blocks
 - [x] A new test holds every link in the rules and notes, and was seen failing on a broken one: `[[contexts/gone]]` in `rules/data.md`
-- [ ] The repository's own gate passes
+- [x] The repository's own gate passes: `aep gate`, 2026-12-31, 333 s: types, format, lint, both test suites and `cargo fmt`
 
 # Out of scope
 The application, and the pages of finished efforts.
