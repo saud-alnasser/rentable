@@ -30,5 +30,7 @@ The application, and the pages of finished efforts.
 
 # Decisions
 - The step in `integration.yml` that ran version 5's check goes: it fails once `protocol.md` moves. The link test takes over what still matters of it.
+- Version 5's `contexts/` and `references/` stay as they were, so that the way back works; the rules, the tests and `AGENTS.md` read the notes.
+- No review round: beside the moved pages the change is small, and each test was seen failing.
 
 # Needs you

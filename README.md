@@ -154,7 +154,8 @@ rentable/
 ## 🤝 Contributing
 
 Start with [`.aep/rules.md`](.aep/rules.md). It names the rule page for each kind of work here,
-and [`AGENTS.md`](AGENTS.md) points every agent runtime to it. None of it is restated here, because a summary in a README becomes a second copy
-of the rules, and that copy is the one that drifts.
+and [`AGENTS.md`](AGENTS.md) points every agent runtime to it. None of it is restated here,
+because a summary in a README becomes a second copy of the rules, and that copy is the one that
+drifts.
 
 Found a bug or have an idea? 🐛 [Open an issue](https://github.com/saud-alnasser/rentable/issues/new/choose).
