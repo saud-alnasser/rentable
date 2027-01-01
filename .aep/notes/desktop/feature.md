@@ -1,6 +1,5 @@
 ---
 when: adding, removing or changing a feature, a record kind or a capability, on either side of the IPC boundary
-about: apps/desktop/src/lib/app/**, apps/desktop/src/lib/feature/**, apps/desktop/tauri/src/lib.rs, apps/desktop/tauri/src/*/plugin.rs, apps/desktop/tauri/build.rs, apps/desktop/tauri/capabilities/default.json
 checked: 2026-12-22
 ---
 # Feature

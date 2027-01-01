@@ -1,6 +1,5 @@
 ---
-when: the request touches an organization, its members, their roles and permissions, their vaults, or the account it lives on
-about: apps/desktop/tauri/src/organization/**, apps/desktop/tauri/src/upgrade/**, apps/desktop/src/lib/organization/**, apps/desktop/src/lib/startup/machine.ts, apps/desktop/src/lib/startup/wall.ts
+when: the request touches an organization, its members, their roles and permissions, their vaults, the account it lives on, or a change of its format
 checked: 2026-12-22
 ---
 # Organization

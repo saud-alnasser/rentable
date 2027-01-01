@@ -1,6 +1,5 @@
 ---
 when: the request touches the schema, migrations, or how queries reach SQLite
-about: apps/desktop/src/lib/platform/database/**, apps/desktop/tauri/src/database/**, apps/desktop/tauri/src/persisted.rs, packages/workspace-migrations/**
 checked: 2026-12-22
 ---
 # Persistence

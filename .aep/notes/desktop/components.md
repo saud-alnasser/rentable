@@ -1,6 +1,5 @@
 ---
 when: choosing a component to show data, show status, take an action, choose a value, disclose detail, interrupt or guide in the app
-about: packages/design/src/lib/**, apps/desktop/src/lib/design/**, apps/desktop/src/**/*.svelte
 checked: 2026-12-22
 ---
 # Which component shows what

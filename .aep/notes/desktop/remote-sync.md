@@ -1,6 +1,5 @@
 ---
 when: the request touches signing in, or the credential a workspace replicates under
-about: apps/desktop/tauri/src/machine/**, apps/desktop/tauri/src/sync/**, apps/desktop/tauri/src/turso/**, apps/desktop/tauri/src/http.rs, apps/desktop/src/lib/sync/**
 checked: 2026-12-22
 ---
 # Remote sync

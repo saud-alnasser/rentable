@@ -1,5 +1,5 @@
 ---
-when: stacking one effort on another, or repairing a stack, with gt
+when: stacking one job's branch on another, or repairing a stack, with gt
 checked: 2026-12-22
 version: gt 1.8.6
 source: gt --help --all, and runs in this repository

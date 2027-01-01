@@ -1,6 +1,5 @@
 ---
 when: the request touches contracts, payments, unit assignments, or any derived status
-about: apps/desktop/src/lib/contract/**, apps/desktop/src/lib/payment/**
 checked: 2026-10-11
 ---
 # Contract

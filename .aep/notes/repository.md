@@ -1,5 +1,5 @@
 ---
-when: a term, boundary, or constraint about this repository is in question, before reaching for a narrower context
+when: a term, boundary, or constraint about this repository is in question, before opening a narrower note
 checked: 2026-12-22
 ---
 # rentable

@@ -1,6 +1,5 @@
 ---
 when: the request touches complexes or units
-about: apps/desktop/src/lib/complex/**
 checked: 2026-08-27
 ---
 # Property
