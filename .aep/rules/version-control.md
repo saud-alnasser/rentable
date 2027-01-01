@@ -11,9 +11,13 @@ else was settled is in `rules.md`.
 
 | Without asking | Only when the human allows it |
 | --- | --- |
-| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request |
+| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request, but for the one kind below |
 | push the job's own branch, open its draft pull request and mark it ready | push `main`, force-push, push tags, release, `gt submit`, `gt sync` |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
+
+**A change that touches only files under `.aep/`** and passed the check is merged
+without asking, since 2027-01-01. It still waits when it changes what waits for a
+yes, keys and access or releases, or removes what is saved nowhere else.
 
 *Why the line sits there: a draft reaches nobody. Merging the "version package"
 pull request sends an update to every installed application.*
