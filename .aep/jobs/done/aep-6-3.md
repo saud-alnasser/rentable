@@ -13,6 +13,7 @@ documents of version 5 are gone. The app itself doesn't change.
 - The repository is public: nothing private goes in.
 - Nothing is posted on, closed or labelled at an issue or pull request of others.
 - `finish.md` is a draft until the person agreed to it. The stage, the users and the goals wait for them.
+- The merge waits for the person's yes.
 
 ## proof
 

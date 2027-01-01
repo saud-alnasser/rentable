@@ -21,28 +21,34 @@ The application is in production and has users (`project.md`), so the risk of a
 change decides. Its pull request names it: `Merge risk: low, medium or high,
 because …`.
 
-**A pull request goes into `main` without asking** when its risk is low, or when it
-touches only files under `.aep/`, and nothing in the list below applies. Its checks
-have passed on the last commit: the project's own, `integration` and the title's.
-Never past one of them with `--admin`.
+**A job's own pull request goes into `main` without asking** when its risk is low, or
+when it touches only files under `.aep/`, and nothing in the list below applies. Its
+checks have passed on the last commit: the project's own, `integration` and the
+title's. Never get past a check or a review with `--admin`, and never approve in the
+owner's name.
 
 **It waits for the human's yes**, whatever its risk and also under `.aep/`, when it
 
 - is above low risk and touches anything outside `.aep/`;
-- releases, or changes how a release is made: the "version package" pull request,
-  the version in `apps/desktop/package.json`, `.github/workflows/release.yml`, the
-  `.github/changeset-*.cjs` scripts, or the updater's settings in
-  `apps/desktop/tauri/tauri.conf.json`;
+- comes from a bot or from somebody else: the ruleset wants the owner's review there;
+- releases, or changes how a release is made, such as the "version package" pull
+  request, the name or version in `apps/desktop/package.json` or
+  `apps/desktop/tauri/Cargo.toml`, `.changeset/config.json`,
+  `.github/workflows/release.yml`, the `.github/changeset-*.cjs` scripts, or the
+  updater's settings and key;
 - does what can't be undone, or removes what is saved nowhere else;
 - costs money;
 - touches keys or access, a workflow's secrets and permissions among them;
 - changes what waits for a yes: this section, the table above, the principles in
-  `rules.md`, or the stage, the users and `auto-merge` in `project.md`.
+  `rules.md`, any rule about keys, access or releases (`rules/credentials.md` among
+  them), or the stage, the users and `auto-merge` in `project.md`.
 
 *Why the line sits there: an ordinary merge only collects in `main`. `release.yml`
 runs on it and gathers the changesets in the "version package" pull request. Merging
 that one pushes the version's tag and builds signed installers onto a draft release,
-and publishing the draft offers the update to every installed application.*
+and publishing the draft offers the update to every installed application. Where that
+build failed or its draft is gone, the next ordinary merge makes the draft again; it
+still reaches nobody until a person publishes it.*
 
 ## One job, one branch, one pull request
 
