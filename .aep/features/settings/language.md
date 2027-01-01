@@ -1,5 +1,5 @@
 ---
-iteration: v0.5.0
+iteration: i5
 proof: `apps/desktop/src/lib/settings/tests/locale.svelte.test.ts` "pressing another language writes it, and pressing the current one writes nothing", `apps/desktop/src/lib/settings/tests/way-in-preferences.svelte.test.ts` "choosing another language redraws the step in it, and turns the reading direction"
 ---
 # Choose Arabic or English

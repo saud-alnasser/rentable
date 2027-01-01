@@ -1,5 +1,5 @@
 ---
-iteration: v0.12.0
+iteration: i17
 proof: `apps/desktop/src/lib/payment/tests/router.test.ts` "the ledger lists every payment of its contract, newest first", `apps/desktop/src/lib/payment/tests/ledger.test.ts` "a month group carries the first of its month and what its rows add up to"
 ---
 # Read a contract's payments month by month

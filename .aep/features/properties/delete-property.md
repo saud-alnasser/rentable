@@ -1,5 +1,5 @@
 ---
-iteration: v0.17.0
+iteration: i23
 proof: `apps/desktop/src/lib/complex/tests/router.test.ts` "a complex whose units no contract holds is deleted with them, and put back whole", `apps/desktop/src/lib/complex/unit/tests/router.test.ts` "deleting a unit assigned to a contract is rejected"
 ---
 # Delete a unit, or a building with its units

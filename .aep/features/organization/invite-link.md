@@ -1,5 +1,5 @@
 ---
-iteration: v0.14.0
+iteration: i20
 proof: `apps/desktop/tauri/src/organization/invitation/mod.rs` "a_link_lapses_when_its_maker_said_or_when_its_credential_dies_if_sooner", `apps/desktop/src/lib/organization/member/tests/links.svelte.test.ts` "each link is a row named for its member, saying what it does, when it lapses and who made it", `apps/desktop/tauri/src/organization/invitation/outstanding.rs` "a_revoked_link_reads_revoked_on_the_accept_and_the_connect"
 ---
 # Let somebody in with a link and a code

@@ -1,5 +1,5 @@
 ---
-iteration: v0.13.0
+iteration: i19
 proof: `apps/desktop/src/lib/tenant/tests/router.test.ts` "several tenants are deleted by one action, and the rest are named", `apps/desktop/src/lib/tenant/tests/router.test.ts` "a deleted selection is put back whole, each tenant with the identity it had"
 ---
 # Act on several records at once

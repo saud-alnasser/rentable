@@ -1,5 +1,5 @@
 ---
-iteration: v0.4.0
+iteration: i3
 proof: `apps/desktop/src/lib/payment/tests/router.test.ts` "recording a payment increases the contract paid amount", `apps/desktop/src/lib/payment/tests/form.svelte.test.ts` "a new payment opens on today and on the amount due this cycle", `apps/desktop/src/lib/payment/tests/router.test.ts` "a payment records how it was paid, its reference and its note, and reads them back"
 ---
 # Record a rent payment

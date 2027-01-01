@@ -1,5 +1,5 @@
 ---
-iteration: v0.14.0
+iteration: i20
 proof: `apps/desktop/tauri/src/organization/member/removal.rs` "an_ordinary_removal_stops_renewing_and_disturbs_nobody", `apps/desktop/tauri/src/organization/member/removal.rs` "a_lock_out_rotates_the_workspaces_held_re_seals_everybody_else_and_says_the_cost"
 ---
 # Remove somebody from the organization

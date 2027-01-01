@@ -1,5 +1,5 @@
 ---
-iteration: v0.3.0
+iteration: i2
 proof: `apps/desktop/src/lib/tenant/tests/router.test.ts` "creating a tenant returns it with its fields", `apps/desktop/src/lib/tenant/tests/router.test.ts` "creating a tenant with a national id already in use is rejected", `apps/desktop/src/lib/tenant/tests/router.test.ts` "deleting a tenant that has a contract is rejected"
 ---
 # Keep each tenant once, with name, ID and phone

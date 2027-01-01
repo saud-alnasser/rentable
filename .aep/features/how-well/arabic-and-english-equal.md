@@ -1,5 +1,5 @@
 ---
-iteration: v0.5.0
+iteration: i5
 proof: `apps/desktop/src/lib/i18n/tests/script.test.ts` "every arabic string is written in arabic", `apps/desktop/src/lib/error/tests/refusal.test.ts` "every failure a router raises reads in Arabic, with none of its message visible", `apps/desktop/src/lib/design/tests/icons.test.ts` "every glyph on the mirror list is turned round in Arabic wherever it is drawn"
 ---
 # Arabic is as complete as English

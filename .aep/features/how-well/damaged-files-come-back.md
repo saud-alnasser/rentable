@@ -1,5 +1,5 @@
 ---
-iteration: v0.20.0
+iteration: i26
 proof: `apps/desktop/tauri/src/persisted.rs` "a_damaged_record_comes_back_from_its_last_good_copy", `apps/desktop/tauri/src/settings/mod.rs` "an_empty_settings_file_opens_with_the_defaults_and_is_kept_aside"
 ---
 # A damaged settings file doesn’t stop the app

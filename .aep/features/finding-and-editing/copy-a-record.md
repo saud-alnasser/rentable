@@ -1,5 +1,5 @@
 ---
-iteration: v0.12.0
+iteration: i17
 proof: `apps/desktop/src/lib/platform/tests/clipboard.test.ts` "a record’s details are one line each, in the order the surface reads them", `apps/desktop/src/lib/payment/tests/host.svelte.test.ts` "a duplicate keeps the method and starts without the reference and the note", `apps/desktop/src/lib/contract/tests/router.test.ts` "a duplicate of a renewal does not carry the contract it renews"
 ---
 # Copy a record’s details, or start a new one from it

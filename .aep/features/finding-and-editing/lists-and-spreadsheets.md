@@ -1,5 +1,5 @@
 ---
-iteration: v0.12.0
+iteration: i17
 proof: `apps/desktop/src/lib/transfer/tests/transfer.test.ts` "the file each directory exports imports back into it, changing nothing", `apps/desktop/src/lib/transfer/tests/import.test.ts` "a row missing a value is rejected and named, and the rest still go in", `apps/desktop/tauri/src/transfer/import.rs` "arabic_text_survives_the_read"
 ---
 # Move a list to a spreadsheet and back

@@ -1,5 +1,5 @@
 ---
-iteration: v0.14.0
+iteration: i20
 proof: `apps/desktop/src/lib/organization/member/tests/directory.svelte.test.ts` "the offer opens a heavy form surface naming what changes and taking the password", `apps/desktop/tauri/src/organization/ownership/mod.rs` "after_a_handover_every_certificate_walks_to_the_new_key_and_the_founder_is_a_manager", `apps/desktop/tauri/src/organization/ownership/mod.rs` "the_withdrawal_clears_the_offer_and_the_seal"
 ---
 # Hand the organization to somebody else

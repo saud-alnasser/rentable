@@ -1,5 +1,5 @@
 ---
-iteration: v0.16.0
+iteration: i22
 proof: `apps/desktop/src/lib/payment/tests/router.test.ts` "a payment's receipt states who paid, what for, the cycles it covers and what remains", `apps/desktop/src/lib/payment/tests/receipt.svelte.test.ts` "the page carries every fact of requirement 9, headed by the workspace that issued it", `apps/desktop/src/lib/payment/tests/receipt-host.svelte.test.ts` "the receipt opens in the preview, headed by the organization, on the application’s language"
 ---
 # Give a tenant a receipt

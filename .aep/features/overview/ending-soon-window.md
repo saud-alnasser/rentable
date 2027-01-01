@@ -1,5 +1,5 @@
 ---
-iteration: v0.19.0
+iteration: i25
 proof: `apps/desktop/src/lib/dashboard/tests/landing.svelte.test.ts` "the header control changes the days, and the refetched read redraws the section and the band", `apps/desktop/src/lib/dashboard/tests/landing.svelte.test.ts` "the ending-soon parameter opens the control and is cleared from the address"
 ---
 # Choose how early "ending soon" warns you

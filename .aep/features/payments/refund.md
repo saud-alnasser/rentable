@@ -1,5 +1,5 @@
 ---
-iteration: v0.20.0
+iteration: i26
 proof: `apps/desktop/src/lib/payment/tests/router.test.ts` "a live contract paid 1,000 beyond its total refunds 1,000 and refuses 1,001, naming the limit", `apps/desktop/src/lib/payment/tests/router.test.ts` "a terminated contract that received 5,000 refunds 3,000 then 2,000 and refuses 1 more", `apps/desktop/src/lib/payment/tests/voucher.svelte.test.ts` "the voucher carries every field of requirement 29 in both languages"
 ---
 # Record money given back to a tenant

@@ -1,5 +1,5 @@
 ---
-iteration: v0.11.0
+iteration: i15
 proof: `apps/desktop/src/lib/app/tests/settings-area.svelte.test.ts` "diagnostics folds nothing, shows the whole path, and reveals by an icon named for it", `apps/desktop/tauri/src/diagnostics/writer.rs` "the_log_stays_within_its_limits_however_much_is_written", `apps/desktop/tauri/src/diagnostics/writer.rs` "a_secret_never_reaches_the_file_by_any_route"
 ---
 # Find the log when something fails

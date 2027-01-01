@@ -1,5 +1,5 @@
 ---
-iteration: v0.14.0
+iteration: i20
 proof: `apps/desktop/tauri/src/database/mod.rs` "a_query_runs_while_a_replication_waits_on_a_silent_remote", `apps/desktop/src/lib/startup/tests/running.test.ts` "closing a running application pushes what it holds before the window goes", `apps/desktop/tauri/src/database/corrupt.rs` "a_replica_that_is_not_a_database_is_set_aside_and_pulled_again"
 ---
 # Keep working without internet

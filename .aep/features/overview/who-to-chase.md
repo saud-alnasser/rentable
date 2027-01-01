@@ -1,5 +1,5 @@
 ---
-iteration: v0.12.0
+iteration: i17
 proof: `apps/desktop/src/lib/dashboard/tests/router.test.ts` "the queue is read overdue first, then owing, then ending soon", `apps/desktop/src/lib/dashboard/tests/router.test.ts` "each rank states its contract count and its money total", `apps/desktop/src/lib/dashboard/tests/router.test.ts` "a contract with a cycle falling due this week is under due soon, stating that cycle"
 ---
 # See first which contracts need you today

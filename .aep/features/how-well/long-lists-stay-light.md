@@ -1,5 +1,5 @@
 ---
-iteration: v0.7.0
+iteration: i8
 proof: `apps/desktop/src/lib/list/tests/list-grid.svelte.test.ts` "a thousand records are laid three to a row, and only the ones in view are drawn"
 ---
 # A long list stays light

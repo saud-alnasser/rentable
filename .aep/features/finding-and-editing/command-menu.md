@@ -1,5 +1,5 @@
 ---
-iteration: v0.12.0
+iteration: i17
 proof: `apps/desktop/src/lib/palette/tests/palette.svelte.test.ts` "Mod+K opens the command menu on a record page", `apps/desktop/src/lib/platform/database/tests/search.test.ts` "every list and the palette fold the same way", `apps/desktop/src/lib/act/tests/act.test.ts` "before a record is chosen, the palette offers every act the contract declares, in order"
 ---
 # Reach anything from one menu
