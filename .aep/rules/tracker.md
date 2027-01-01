@@ -4,8 +4,8 @@ use-when: "reading, triaging or labelling an issue somebody opened, or resolving
 
 # Tracker
 
-Issues are on GitHub, at `saud-alnasser/rentable`. An effort's own issue and pull
-request are written by AEP; this page is about everything else.
+Issues are on GitHub, at `saud-alnasser/rentable`. A job needs no issue
+of its own; this page is about what others open.
 
 ## Triage
 

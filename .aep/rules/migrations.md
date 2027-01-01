@@ -8,7 +8,7 @@ use-when: "adding or changing a workspace migration or an organization's change 
 # Migrations
 
 *The human's call, 2026-09-27 (effort 838), from
-[[efforts/838-permissions-are-a-role-and-an-override/evidence/research/how-updates-migrate-and-fall-back]].*
+effort 838, `evidence/research/how-updates-migrate-and-fall-back.md`.*
 
 ## Add before you remove
 
@@ -34,14 +34,14 @@ never had.*
 A new migration or change of format comes with the seeded database of the version before it, so
 the tests walk every version shipped from 0.14.0 on to the current one. Releases before that,
 which kept their records in one local file, move over by the guided step of
-[[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 18, not by migration.
+effort 838, requirement 18, not by migration.
 
 *Why: a step is only known to work from the versions it was run from, which is Room's practice.*
 
 ## Every step declares its kind and its floors
 
 *The human's call, 2026-10-07 (effort 857), from
-[[efforts/857-updating-never-locks-a-member-out/spec]], under Architecture.*
+effort 857, under Architecture.*
 
 A new workspace migration or change of format is declared in `apps/desktop/tauri/src/database/step.rs`
 in the same commit, as an **addition** or an **upgrade** with the floors it raises, and never in
@@ -61,6 +61,8 @@ its SQL. A test there fails while a migration file or a change of format has no 
   who can write has run it, and one a reader does not need leaves them reading the data as it is.
   Only a step that takes a rule away says no, as `0007` does; a step that adds a table or a column
   says yes, and so does every step marked `shipped_before_857`.
+
+The ways that lost: [[notes/desktop/versions]].
   `a_reader_needs_every_step_but_one_that_only_takes_a_rule_away` fails when a step a reader is
   said not to need does more than drop an index, or a shipped step lets a reader past it.
 - **A meaning change that only adds a column is split**: the column as an addition, and the step

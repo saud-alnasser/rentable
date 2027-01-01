@@ -68,7 +68,7 @@ the list with ticket 58, which left both naming baselines empty.
 ## A concept has one shape, and is entered through `index.ts`
 
 The tree under `apps/desktop/src/lib/` is
-[[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]]'s, under *Components*, and it
+effort 840's, under *Components*, and it
 holds four layers. Imports point down, or sideways through an entry, never up and never in a
 cycle:
 
@@ -170,7 +170,7 @@ same `ui.ts`.
 
 A feature is added in its own directory and listed in the composition root; what else it edits by
 hand is below, and nothing more. Criterion 2 of
-[[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]] allows a record kind the list, the
+effort 840 allows a record kind the list, the
 permission package and its Rust mirror, the schema, its routes and its locale entries, and the
 table is exactly that set. It was checked by adding a throwaway kind, `parcel`, with a router, a
 feature, a surface, a page and strings, running the gate, and taking it out again: first on
@@ -256,7 +256,7 @@ not about waits for its own ticket**, however small it looks from here.
 
 Beside `switcher.svelte`, the repository's own prototype machinery, driven by
 `pnpm prototype`. Leave it untracked, and delete it once its question is answered — the
-write-up under the effort's `evidence/prototypes/` is what survives.
+write-up on the job's page, or in a note, is what survives.
 
 *Why: being untracked, it shows in `git status`, which is what stops it being committed
 silently.*
@@ -264,8 +264,8 @@ silently.*
 ### Staging is the other machinery there, and it is committed
 
 `prototype/stage/` runs the real interface on mock data with no shell behind it, for the owner
-to look at an effort's on-screen checks ([[rules/staging]], [[notes/stage]]). Its machinery
-is committed; the states an effort writes for it are not, and live in that effort's own
+to look at a job's on-screen checks ([[rules/staging]], [[notes/stage]]). Its machinery
+is committed; the states a job writes for it are not, and live in that job's own
 worktree. It reaches into every feature as a test does, so the layers test leaves it out as it
 leaves `tests/` out, and nothing in it is resolved outside `vite dev --mode stage`.
 

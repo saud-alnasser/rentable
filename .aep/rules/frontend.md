@@ -131,6 +131,10 @@ on `:root`, dark under `.dark`. On screen the class on `<html>` is the only thin
 and the application sets it (`apps/desktop/src/lib/platform/appearance.ts`), following the system
 live unless the reader chose light or dark in general settings, and before the window is first
 shown.
+Light and dark are chosen by a class on `<html>`. CSS `light-dark()` lost because it takes colours
+only, so shadows would need a second mechanism; Tauri's `setTheme` lost because it was untried on
+WebKitGTK and sends a visual matter through a native call (effort 832).
+
 **Paper is always light**: the dark block applies under `@media screen` alone, and the print rules
 in `apps/desktop/src/app.css` pin the light scheme, so a page printed from a dark window is not
 printed dark (effort 835). **`.paper` is the one exception to the class choosing on screen**: the

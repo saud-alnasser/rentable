@@ -110,7 +110,7 @@ Both belong to `.github/workflows/release.yml` and both are destructive outside 
 `changeset-version.cjs` runs `changeset version`, then rewrites
 `apps/desktop/tauri/Cargo.toml`'s version to match `apps/desktop/package.json` and refreshes both
 lockfiles. `changeset-tag.cjs` **creates a git tag and pushes it** — publishing, and the human's
-call under the standing rule in [[protocol-5]].
+call ([[rules/version-control]]).
 
 **Both read the desktop package, never the root.** The workspace root is private and carries no
 `version` at all, so a script pointed at it would tag `undefined` — and the failure would be
@@ -129,12 +129,16 @@ from `tagName`. The plugin then compares `release.version > self.current_version
 
 So the contract is the endpoint, that `version` field, and the signing key. The tag is internal,
 and the pre-workspace `v*.*.*` tags are kept rather than deleted because the five published
-releases still point at them. Sources are in
-[[efforts/the-repository-becomes-a-monorepo/evidence/research/the-updater-contract]].
+releases still point at them. Read in the
+source of `tauri-action` and the updater plugin on 2026-08-17. Only an installed app that updates
+proves it.
 
 **What would break it** is not a tag rename but any of: changing the endpoint, leaving the
 release a draft, marking it a prerelease, rotating the signing key, or a `version` field that
-does not sort above what is installed.
+does not sort above what is installed. `release.yml` leaves each release a draft
+(`releaseDraft: true`), so no app is offered it until a person publishes it on GitHub. The job that
+builds the installers finds the tag by the glob `@rentable/desktop@*`: rename the tag and it stops,
+without an error.
 
 On `main`, `changesets/action` opens a `chore: version package` pull request that consumes
 the accumulated changeset files. Merging that pull request is what releases.

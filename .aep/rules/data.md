@@ -42,10 +42,10 @@ change re-queries and scrolls to top. **Do not reintroduce pagination on the rea
 
 *Why: the read is local — a SQL-filtered full read of the largest list at realistic scale
 measures under a millisecond, and user-chosen sort invalidates an accumulated page cache on every
-header click.*
+header click.* Measured costs, and when a search would need more: [[notes/desktop/read-cost]].
 
 **Restated 2026-08-18, re-read 2026-08-20 (#573), and the remote of record strengthens this
-rather than threatening it** ([[efforts/a-workspace-follows-its-user/spec]], decision 09). The
+rather than threatening it** (effort a-workspace-follows-its-user, decision 09). The
 *why* used to open "there is no server", **and that is no longer true of this application** —
 there is one, it holds the record, and every workspace is a database in it. What replaces the old
 ground is better than what it loses: a read is served by the **local replica** rather than by the
@@ -102,7 +102,7 @@ settings key is still set from what came back. What they hide is not a query's l
 shell's round trip, which a reader who pressed dark and waited would answer by pressing it again.
 
 **Scoped 2026-08-18, the scoping withdrawn 2026-08-20 (#573), and this is the row that had to be
-got right** ([[efforts/a-workspace-follows-its-user/spec]], decision 09). The rule used to be
+got right** (effort a-workspace-follows-its-user, decision 09). The rule used to be
 argued from *three* writers and no unseen one, and a replicated workspace has an unseen writer by
 construction — another device. **What the rule rests on is that the enumeration is complete, not
 that it is short**, so the replica's pull extends the list rather than relaxing the cache.
@@ -154,7 +154,7 @@ and the autosync push all fire exactly as they do for the original.
 data that a normal mutation could never have produced.*
 
 **Scoped 2026-08-18, the scoping withdrawn 2026-08-20 (#573), and it costs one behaviour**
-([[efforts/a-workspace-follows-its-user/spec]], decision 09). Undo is a *session* stack, so it
+(effort a-workspace-follows-its-user, decision 09). Undo is a *session* stack, so it
 never depended on the workspace being one syncable unit — it depended on the inverse still making
 sense when it runs. Divergence merges **per column**: an inverse issued after another device
 changed a different column does the right thing, and one issued after another device changed the
@@ -195,7 +195,7 @@ what it touched, so a full pass per save costs 40 ms and 2.6 MB to establish not
 
 **One whole-table step runs on a mutation: an import's renewal recognition.** The whole-table pass
 also links the renewals it recognises, a contract naming none that continues another on the
-same tenant and units ([[efforts/861-the-app-never-shows-something-false/spec]], requirement
+same tenant and units (effort 861, requirement
 6). An import, which has a touch-set, runs that recognition alone, once over the whole table after
 its write lands, and recomputes no derived column there.
 
@@ -204,7 +204,7 @@ touch-set names, and the link is a recognised fact rather than derived state, so
 recomputed on every save.*
 
 **Confirmed unchanged 2026-08-18, and still unchanged 2026-08-20**
-([[efforts/a-workspace-follows-its-user/spec]], decision 09). The rule is written against the
+(effort a-workspace-follows-its-user, decision 09). The rule is written against the
 *trigger* rather than the mechanism, so the replica's pull is the same trigger and needs no new
 words. What **is** superseded is the pricing once put on it — one round trip per changed row,
 which was a price for reading over the wire. Reconcile reads the local replica, so a whole-table

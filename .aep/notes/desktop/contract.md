@@ -32,6 +32,9 @@ state: on one not terminated, only what it received past its total cost, so a re
 it owe; on a terminated one, up to what it received. Each less earlier refunds
 (`getRefundableAmount`). An edited refund may always keep or lower its amount, even past that
 limit, since a restored contract may already hold refunds past it; only raising one is weighed.
+*Why a direction: a table of its own would double the whole payment feature and bring a history
+concept older apps can't read; a negative amount would change no table, so older apps would go on
+opening the workspace and print a receipt for money paid out. Effort 854.*
 That limit is for changes a person makes. An undo or a redo replays a change rather than making
 one, and is held only to refunds staying within what the contract received: undoing a refund's
 edit or deletion puts back exactly what was recorded, past the limit or not. An intended change is
@@ -67,7 +70,8 @@ the one a renewal continues, its _predecessor_, the renewal being its _successor
 writes it. So does the whole-table reconcile, at every pass on a machine that may write, for a
 contract naming none that starts the UTC day after another ends, on the same tenant and the same
 set of units, and is not terminated (requirement 6, `contract/renewal/recognize.ts`); a match
-ambiguous on either side links nothing, and the reconcile never moves a link once written.
+ambiguous on either side links nothing, and the reconcile never moves a link once written. A next
+contract made by hand that fits the rule is taken for a renewal too; that is accepted.
 Creating, duplicating and editing a contract never write it, and their input schemas leave it out;
 undoing a deletion puts it back with the row (`contract.restoreMany`). An edit of either side keeps
 the order renewing keeps: a successor may not start on or before its predecessor ends, nor a
@@ -97,7 +101,7 @@ renewed contract is not _ending soon_, is not offered _renew_, and is refused a 
 (`contract.alreadyRenewed`).
 
 **Interval**:
-The billing period — monthly, quarterly, semi-annual, or annual. Fixed at creation.
+The billing period — monthly, quarterly, semi-annual, or annual.
 
 **Cycle**:
 One elapsed interval within a contract's period. A twelve-month contract on a quarterly
@@ -226,8 +230,10 @@ contract derives to `active`, `fulfilled`, or `defaulted`. Otherwise `vacant`.
 - **This domain owns unit-status derivation as well as contract-status.** The property
   context owns the entities; the rule that decides whether a unit is occupied is here,
   because it is a question about contracts.
-- **A contract's tenant is fixed at creation. Its units are mutable only until a payment
-  exists** — the first payment locks the assignment set.
+- **A contract's units are mutable only until a payment exists**: the first payment locks the
+  assignment set. Its tenant and its interval are not locked: an edit can change both, also once
+  payments exist (`contract/router.ts`, `update`), and only a renewal holds them. This page said until
+  2027-01-01 that both were fixed at creation; the code never refused it.
 - **A terminated contract is locked, and so are the payments it received; its refunds are
   not.** `terminated` is the one status a user sets, and no derivation overrides it. Nothing
   about the contract changes and no payment is received on it, but a refund on it is recorded,

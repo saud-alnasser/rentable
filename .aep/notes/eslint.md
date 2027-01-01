@@ -135,3 +135,6 @@ under `.aep/`. The protection there is prettier's, not this tool's.
 ## Rust is not covered
 
 Neither `pnpm check` nor `pnpm lint` touches the Rust side. See `cargo.md`.
+
+**TypeScript stays on 6.** typescript-eslint 8.67.0 accepts `>=4.8.4 <6.1.0` (`pnpm-lock.yaml`).
+Look there before taking 7.

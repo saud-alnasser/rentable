@@ -41,7 +41,7 @@ about `separator`, a dependency already here, and that per-file prompt **default
 it**, so pressing enter discards the hand-maintained copy. Answer no to every prompt over a
 family that already exists, and check `git status` after the run, restoring with
 `git checkout -- packages/design/src/lib/primitive/<family>` any family it rewrote. *Found by
-a builder of [[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], ticket 1;
+a builder of effort 846, ticket 1;
 recorded by ticket 27.*
 
 **Formatting is a second step, not a nicety.** What the CLI writes is not Prettier-clean under
@@ -62,7 +62,12 @@ a re-initialisation.
 
 **The generated file names the package's internal alias by itself**, which is the property that
 chose subpath imports for this package over self-reference. Both forms carry a file extension, so
-neither needs the boundary normalisation the spec's `# Migration` describes:
+neither needs normalising at the package's boundary.
+
+`exports` is one wildcard, `./*`, so a consumer names the file with its extension: a wildcard
+cannot add one, and a pattern per family breaks `index.js`. The `svelte` condition beside it did
+nothing when it was written and is kept on purpose. Every consumer has to be a SvelteKit app, since
+the package uses `$app/*`; nothing enforces that (effort 773). What the registry writes:
 
 | The registry writes | It arrives as |
 | --- | --- |

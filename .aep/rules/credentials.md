@@ -34,7 +34,7 @@ crate can name it. Service names, account names and what is filed under them are
 machines and do not change with the code that reaches them.
 
 **This is the rule for every credential the application holds**
-([[efforts/a-workspace-follows-its-user/spec]], decision 09). The workspace's sync token is a credential
+(effort a-workspace-follows-its-user, decision 09). The workspace's sync token is a credential
 and lives on the same side of the same boundary, for the same reason.
 
 **What crosses is facts *about* a credential, never one.** `OrganizationState` carries whether
@@ -60,18 +60,20 @@ third thing that looks like these two is a finding, not a third exception.
 
 ### What a link is worth to whoever finds it
 
-**No link carries a legible credential** ([[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/spec]]).
+**No link carries a legible credential** (effort 828).
 There are two kinds, `HalfKind::Invitation` and `HalfKind::Machine`: the first invites a person,
-the second connects another machine of an account no machine is signed in on. Each seals a grant on
+the second connects another machine of an account that already has a password, whether or not a
+machine is signed in on it. Each seals a grant on
 the organization database and, where it opens a vault, the password that vault was made under. The
 key is derived by Argon2id from the code, salted with the link's own thirty-two byte secret, with
 the link's kind, its row and the moment it lapses bound as associated data. What stands between a
-found link and the directory is thirty-two to the sixth guesses at Argon2id.
+found link and the directory is thirty-two to the sixth guesses at Argon2id. Why it is built this
+way, and what was turned down: [[notes/desktop/links-and-codes]].
 
 - Reading a link is a decode and reaches nothing. The code is checked by being used, never
   compared, and lives as long as the link.
 - **The maker chooses how long it lasts**: one hour to one week, three days unless changed
-  ([[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/spec]], requirements 10
+  (effort 851, requirements 10
   and 11). A spent, lapsed or revoked link is refused before the machine records anything.
 - **An owner's link dies with its credential**: the owner's machine mints a token Turso itself
   expires at the link's lifetime. An owner offline cannot make one, and the act is refused.

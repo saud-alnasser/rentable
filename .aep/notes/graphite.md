@@ -16,7 +16,7 @@ Several verbs read like git's and do something else, so check
 ## Commands
 
 ```sh
-gt track --parent <branch> --no-interactive     # adopt a branch aep open made
+gt track --parent <branch> --no-interactive     # adopt a branch that git made
 gt modify -m "type(scope): summary"             # amend, and restack what is above
 gt modify -c -m "type(scope): summary"          # a second commit on this branch
 gt log --stack                                  # the stack, drawn

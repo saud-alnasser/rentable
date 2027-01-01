@@ -182,3 +182,7 @@ exists in `en/index.ts` does not exist on the type until the generator has run.
 Regenerating rewrites the whole of `apps/desktop/src/lib/i18n/i18n-types.ts`, so it also picks up any
 locale edit made since the last run. Expect hunks you did not author, and disclose them
 rather than reverting them — the generated file was stale, not your diff wrong.
+
+**`@tauri-apps/cli`, `@types/better-sqlite3` and `@types/node` are imported nowhere and must stay**
+in `apps/desktop/package.json`: the first is a command, the others are types TypeScript finds by
+itself. A search for unused packages names them wrongly (effort 812).

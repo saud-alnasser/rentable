@@ -78,7 +78,7 @@ a mechanism underneath it ([[rules/data]], under *Undo*).
 
 - **The application never makes an HTTP call to fetch a record.** There
   is a server, it holds the record, and it is still not in the data path
-  ([[efforts/a-workspace-follows-its-user/spec]], decision 09). The API layer is a
+  (effort a-workspace-follows-its-user, decision 09). The API layer is a
   direct caller executing in the webview, and that part is unchanged: a read or a write reaches a
   local file over Tauri's IPC into Rust, never over HTTP. The replica syncs on its own, and the
   one service it reaches is the customer's own Turso account. No transport in the tree
@@ -175,7 +175,7 @@ a mechanism underneath it ([[rules/data]], under *Undo*).
   second launch on, the remembered key opens the vault with or without a network, until the member
   signs out. One Turso group holds one organization, and a first run into a group that already
   holds one is refused before anything is created
-  ([[efforts/826-the-organization-and-the-way-in-are-rethought/spec]]).
+  (effort 826).
 
   After the first run, every read and every write is served locally with no network at all, for as long as the
   credential the vault unsealed lives, which is four weeks from its mint and renewed by the
