@@ -13,7 +13,6 @@ documents of version 5 are gone. The app itself doesn't change.
 - The repository is public: nothing private goes in.
 - Nothing is posted on, closed or labelled at an issue or pull request of others.
 - `finish.md` is a draft until the person agreed to it. The stage, the users and the goals wait for them.
-- The merge waits for the person's yes.
 
 ## proof
 
@@ -41,7 +40,7 @@ check passes, and a fresh agent finds nothing in the old documents that has no p
 
 ## next
 
-- The project's check, then the person's yes to the merge, and their corrections to the draft.
+- Nothing here: it went in as #884 on 2027-01-01. `finish.md` says itself that it is a draft until the person agreed to it.
 
 ## where each old document went
 

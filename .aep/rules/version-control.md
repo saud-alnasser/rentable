@@ -11,12 +11,38 @@ else was settled is in `rules.md`.
 
 | Without asking | Only when the human allows it |
 | --- | --- |
-| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request |
-| push the job's own branch, open its draft pull request and mark it ready | push `main`, force-push, push tags, release, `gt submit`, `gt sync` |
+| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request that waits, as the next section says |
+| push the job's own branch, open its draft pull request and mark it ready; merge it when the next section lets it | push `main`, force-push, push tags, release, publish a draft release, `gt submit`, `gt sync` |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
 
-*Why the line sits there: a draft reaches nobody. Merging the "version package"
-pull request sends an update to every installed application.*
+## Which merges wait
+
+The application is in production and has users (`project.md`), so the risk of a
+change decides. Its pull request names it: `Merge risk: low, medium or high,
+because …`.
+
+**A pull request goes into `main` without asking** when its risk is low, or when it
+touches only files under `.aep/`, and nothing in the list below applies. Its checks
+have passed on the last commit: the project's own, `integration` and the title's.
+Never past one of them with `--admin`.
+
+**It waits for the human's yes**, whatever its risk and also under `.aep/`, when it
+
+- is above low risk and touches anything outside `.aep/`;
+- releases, or changes how a release is made: the "version package" pull request,
+  the version in `apps/desktop/package.json`, `.github/workflows/release.yml`, the
+  `.github/changeset-*.cjs` scripts, or the updater's settings in
+  `apps/desktop/tauri/tauri.conf.json`;
+- does what can't be undone, or removes what is saved nowhere else;
+- costs money;
+- touches keys or access, a workflow's secrets and permissions among them;
+- changes what waits for a yes: this section, the table above, or the stage, the
+  users and `auto-merge` in `project.md`.
+
+*Why the line sits there: an ordinary merge only collects in `main`. `release.yml`
+runs on it and gathers the changesets in the "version package" pull request. Merging
+that one pushes the version's tag and builds signed installers onto a draft release,
+and publishing the draft offers the update to every installed application.*
 
 ## One job, one branch, one pull request
 
@@ -46,7 +72,7 @@ one reads like the wrong number.
 
 - **The pull request's title becomes the commit on `main`**, so
   `.github/workflows/pull-request-title.yml` lints it. That check is not
-  required, so read it before asking for a merge.
+  required, so read it before a merge.
 - **A closing keyword goes in the pull request's body**, never in a commit: a
   later cherry-pick would close an issue nobody merged.
 
