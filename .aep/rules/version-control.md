@@ -36,8 +36,8 @@ Never past one of them with `--admin`.
 - does what can't be undone, or removes what is saved nowhere else;
 - costs money;
 - touches keys or access, a workflow's secrets and permissions among them;
-- changes what waits for a yes: this section, the table above, or the stage, the
-  users and `auto-merge` in `project.md`.
+- changes what waits for a yes: this section, the table above, the principles in
+  `rules.md`, or the stage, the users and `auto-merge` in `project.md`.
 
 *Why the line sits there: an ordinary merge only collects in `main`. `release.yml`
 runs on it and gathers the changesets in the "version package" pull request. Merging
