@@ -1,6 +1,5 @@
 ---
 when: adding, removing or changing a feature, a record kind or a capability, on either side of the IPC boundary
-about: apps/desktop/src/lib/app/**, apps/desktop/src/lib/feature/**, apps/desktop/tauri/src/lib.rs, apps/desktop/tauri/src/*/plugin.rs, apps/desktop/tauri/build.rs, apps/desktop/tauri/capabilities/default.json
 checked: 2026-12-22
 ---
 # Feature
@@ -10,7 +9,7 @@ and what adding or removing one touches, in the TypeScript tree and in the Rust 
 `src/…` and `tauri/…` path is relative to `apps/desktop/`, as [[notes/repository]] says.
 
 *Written on 2026-09-29 against the finished tree of
-[[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]] (ticket 59, criterion 21). Where
+effort 840 (ticket 59, criterion 21). Where
 this and the source disagree, the source is right and this is corrected.*
 
 [[rules/module-layout]] is the authority for the shape of a concept, the layer rule, the table of
@@ -124,6 +123,12 @@ tenant's own component.
 the root router, the cache policy and the transfer build in Node tests; `surface.ts` and `ui.ts`
 may import components and runes.
 
+**The list is written by hand on purpose.** A feature that registers itself on import is invisible
+to the router's type, and its order becomes the order of imports. Discovery by `import.meta.glob`
+fails under `node --test`, and gives every feature one type. **The tables stay in one schema file,
+and the organization's store stays one type**: drizzle-kit reads one file, and one act re-signs rows
+of several parts in one transaction. *Effort 840.*
+
 ## How one feature reaches another
 
 - **Through an entry.** A feature imports another's `$lib/<concept>` or `$lib/<concept>/ui`, and
@@ -197,6 +202,11 @@ first plugin, and handles no command.
 usually the module's (the window module's is `frame`), and never one of Tauri's core plugins' nor
 one `lib.rs` registers from a crate (deep-link, opener, dialog, fs, updater, single-instance): the
 plugin store keeps only the later of two plugins sharing a name, and `guard/acl.rs` refuses both.
+
+A plugin's name takes small letters, digits and hyphens, no underscore. A public command's function
+name must be the only one in the crate, since Tauri makes a crate-wide macro from it; that is why it
+carries its module's name. A command that reaches a window is `async`, or the app stops answering
+(`guard/acl.rs`).
 
 **The ACL list is derived.** `apps/desktop/tauri/build.rs` reads every `src/<module>/plugin.rs`, registers it as
 an inline plugin whose `default` permission allows exactly the handler's commands, and writes the

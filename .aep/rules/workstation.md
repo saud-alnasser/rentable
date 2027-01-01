@@ -4,8 +4,7 @@ use-when: "about to create or delete anything on disk, choosing where a build wr
 
 # The project directory is the boundary
 
-This tightens `[[protocol-5]]`'s rule *Write only inside the project*, for the
-session and for every agent it sends out.
+This holds for the session and for every agent it sends out.
 
 ## Nothing is made or deleted outside the project
 
@@ -50,7 +49,7 @@ was where the folders at the drive's root started.*
 
 A build folder goes when its worktree does, and a report names anything left on
 disk and why. **Windows refuses to remove a folder a shell stands in**: step out
-of a worktree before closing its effort.
+of a worktree before removing it.
 
 *Why: build folders outlive the work they served, and nobody else knows they are
 spent.*

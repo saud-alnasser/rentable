@@ -39,7 +39,7 @@ block or a cell to show data, show a status, take an action, choose a value, dis
 interrupt or guide, that context is read and its decision table followed; a need it does not name
 is raised rather than answered with a component chosen by habit. Where a section below names the
 component for a case, the section wins and the context is corrected. *Added by ticket 22 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], at the human's word of
+effort 846, at the human's word of
 2026-10-02.*
 
 ## The catalogue of acts
@@ -70,7 +70,7 @@ exception, and nowhere else.
 | not found | *Empty*, under *Not found* |
 | notifying | *Feedback* |
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 ## Where a surface's shape comes from
 
@@ -119,7 +119,7 @@ this section is where the question of a third is answered.
   floors unreadable): the name under an alert's glyph, the reason, and a try again in the update
   action's place, since updating is no way past it. Under either, a plain list of the session's
   other workspaces, each of which opens that one. *Answered by tickets 11 and 25 of
-  [[efforts/857-updating-never-locks-a-member-out/spec]], requirement 7, which the human amended on
+  effort 857, requirement 7, which the human amended on
   2026-10-07.*
 - **An organization that cannot be opened needs no surface of its own.** The person goes back to
   the organization switcher on the wall, which is the way-in surface, and a short callout above
@@ -136,7 +136,7 @@ reads as nothing wrong.*
 
 Recorded originally as ADR 0015, *The application's own surfaces converge, where its concepts' surfaces diverge*.
 *Narrowed on 2026-10-01 by
-[[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/spec]], requirement 1,
+effort 843, requirement 1,
 from one shared surface to two, at the human's choice of 2026-09-30.*
 
 ### Record surface
@@ -189,7 +189,7 @@ and *remove from workspace*, red and asked first (*Delete and confirm*). How eac
 its fallback: the trail keys a screen by its path, so the settings area is one screen whichever
 section was left, and where the fallback names the screen being returned to it says where on it
 (`backTarget`). A workspace the reader holds no grant on is not found. *Added by ticket 49 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 1 as revised
+effort 846, requirement 1 as revised
 2026-10-03, at the human's word: "manage members in the workspaces the form looks bad the switch it
 needs to be a better looking maybe a page details like how records have pages record and dicreocty
 of members and at the top information". The switches became a search field and member cards by
@@ -226,7 +226,7 @@ be reached. The command menu offers it as a place, `/?ending-soon`, which opens 
 
 *Why: the window was a field in the settings area, two screens from the only rows it changes, and
 every neighbour there applied at once while it asked for a save.* *Added by
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirements 6 and 7.*
+effort 846, requirements 6 and 7.*
 
 **The band and the sections are one read, and no figure stands before it has answered.** They
 load under one loading block, whose shape is the band's three cards over two sections, so no
@@ -240,7 +240,7 @@ figures load.** While the new period's answer is on its way, the band keeps its 
 card's header with the period control, which keeps its focus, and each figure and the sections draw
 the loading block in their own place until the answer arrives. The figures the screen held belong
 to another period, so none of them is drawn under the new period's name. *Ticket 22 of
-[[efforts/861-the-app-never-shows-something-false/spec]], requirement 2.*
+effort 861, requirement 2.*
 
 **A figure the reader may not view is left out, never drawn as `0`.** The read leaves out each
 figure whose kind the reader may not view (effort 838, requirement 10), and the band leaves it out
@@ -249,7 +249,7 @@ both what was due and what was collected are known. Where collected is left out,
 heads the money card as *expected*. A reader who may not view contracts is answered no ranks, and
 a list they were not allowed to read is not one with nothing in it, so nothing is drawn from it:
 no outstanding figure, no section, no ending-soon header and not *nothing to chase*. *Ticket 05 of
-[[efforts/861-the-app-never-shows-something-false/spec]], requirement 2.* Nor is a figure a door
+effort 861, requirement 2.* Nor is a figure a door
 to a page the reader may not open: the money card links to the contracts only where the reader may
 view contracts, and elsewhere draws the same figures with no link. *Ticket 16 of the same effort.*
 **Nor is a screen left blank for a reader who may view none of it.** Where the read answered and
@@ -349,7 +349,7 @@ the mecahine", and found signing out of all "od to be a complete section".
 Every settings pane the research saw is one column. Every
 disclosure guideline read (Apple's disclosure controls, GOV.UK's details, Microsoft's settings
 expander, Android's advanced settings) agrees on the fold's test.* *Added by
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 1 as widened on
+effort 846, requirement 1 as widened on
 2026-10-02, ticket 21, revised the same day, tickets 31, 34, 36 and 38, and on 2026-10-03, ticket 46; evidence in its
 `evidence/research/settings-*-as-cards.md` and `how-production-apps-organize-a-settings-section.md`.*
 
@@ -386,7 +386,7 @@ Two things sit outside this deliberately:
 **Nothing gains a tone it has no caller for.** The record action control takes two of the five,
 because no record action has ever been a success or a warning.
 
-Settled by [[efforts/capabilities-only-one-surface-got/spec]], requirement 17.
+Settled by effort capabilities-only-one-surface-got, requirement 17.
 
 ## Lists and rows
 
@@ -421,7 +421,7 @@ the `heading` snippet (the record's name and its status) with the actions contro
 whose facts follow, one to a line. The link over the card and both routes to its acts are the
 row's (*Record card actions*, below). A list that does not turn the grid on keeps the row layout,
 one line, unchanged. *Added by ticket 14 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirements 18 and 19: the
+effort 846, requirements 18 and 19: the
 shell and the card can draw the grid; each directory turns it on in its own ticket.*
 
 **A tile's facts are `Cell.Fact` lines, and a tile's height is counted, not measured.** Every
@@ -477,7 +477,7 @@ concept's own component, at the height its list declares:
 
 A complex's unit directory stays one column of rows at 64 px, because a unit is reached through
 its complex or its contract and a tile spends room its two facts, its status and its occupant, do
-not need. *Tickets 16 to 18 of [[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]],
+not need. *Tickets 16 to 18 of effort 846,
 requirement 18 as the human narrowed it on 2026-10-02 (units keep their rows); the tenant and
 contract tiles recorded by ticket 27; the member and workspace tiles laid out by tickets 32 and 33
 at the human's walk of 2026-10-02 and recorded by ticket 35; the member's fields by ticket 37; the
@@ -497,7 +497,7 @@ still mask while more cards are below. Keyboard focus reaching a card the area c
 the whole card into view at once, with no smooth scroll, and a press does not move it. A
 workspace page's members are not bounded: they are the page's only collection, so the page's
 scroll is theirs and a second one would nest inside it. *Ticket 53 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], at the human's walks of
+effort 846, at the human's walks of
 2026-10-03: "in settings members and roles each one should havea 4x4 cards as masx then more will
 result in a scorlling area", then "for mobile size 2 cards then becomes an area of scroll; for mid
 screen 2 columns become 4 cards meaning 2x2; for full screen 3x3 cards 9 cards", the workspaces
@@ -545,7 +545,7 @@ nothing in a workspace to find, and its titlebar control reads unavailable then.
 keystroke on the next, so a reader could not predict what typing would do from having typed in
 its twin. And the settings directories had no search at all, which is what a directory is for.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 7.
+Settled by effort 832, requirement 7.
 
 ### Filter
 
@@ -575,7 +575,7 @@ read wrong without looking wrong, so the span is on the control rather than behi
 *Why: the one list that filled the filter position built its own control, and every list doing
 the same would have looked like a different application on each screen.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 ### Sort
 
@@ -591,7 +591,7 @@ lists offer an order, and why a ledger ordered by amount drops its month headers
 *Why: the unit directory and the ledger offered no order while every other list did, so a reader
 could not tell from one list what the next would let them do.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 ### Row activation
 
@@ -610,13 +610,13 @@ sheet.** A member and a role have no page of their own, so the card in the membe
 directories opens the record's edit sheet on the same address
 (`?section=organization&member=<id>`, `?section=organization&role=<id>`), and does nothing else;
 the acts are still explicit controls on the card. A workspace left the deviation with ticket 49 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]]: it has a page
+effort 846: it has a page
 (*Record surface*), its card opens it, and an address naming one on its section
 (`?section=workspaces&workspace=<id>`) is sent on to it. Requirement 23 of
-[[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/spec]] is the precedent, and the
+effort 828 is the precedent, and the
 human accepted it at that effort's review round two on 2026-09-17.*
 
-*Kept by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 8: the two
+*Kept by effort 832, requirement 8: the two
 directories declare their acts in `organization/member/acts.ts` and `organization/workspace/acts.ts`
 like every concept (*Record card actions*,
 below), and the sheet a card opens is the organization host's, mounted in the frame. A member's or a
@@ -658,7 +658,7 @@ so a record that would refuse for its state as well is refused for the flag. The
 not offer the act at all before a record is named, since what the reader may do is known then and a
 row that could never run would answer every search for it. A host asked for an act by id refuses it
 on the same terms (`mayRun`). *Added by ticket 16 of
-[[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 10: the act carried its
+effort 838, requirement 10: the act carried its
 flag since ticket 10 of that effort, and this section did not name it.*
 
 **An act never opens a form or a dialog itself.** Its `run` asks the concept's host, declared in its
@@ -691,7 +691,7 @@ wired per surface was written three times and drifted: cards never offered copy 
 contract form was mounted four times over.*
 
 Recorded originally as ADR 0034, *A record card carries its actions twice, and one block owns both
-routes*. Revised by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirements 7
+routes*. Revised by effort 832, requirements 7
 and 8: contract is the first concept declared this way, and the others follow it.
 
 ### Delete and confirm
@@ -729,7 +729,7 @@ undo, so releasing its units is not a cascade.
 
 **A delete whose cost turns on the record declares what the record alone costs, and its host
 resolves the rest.** A complex's units are records of their own and go with it, so deleting a
-complex that has units is a cascade ([[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]],
+complex that has units is a cascade (effort 840,
 requirement 22). How many units a complex has is on no record a surface holds, so the act declares
 `reversible` and the complex host, which reads the deletion's plan, takes the policy
 `toComplexDeleteConfirmation` gives for the complex in front of it (`complex/acts.ts`). The dialog
@@ -761,7 +761,7 @@ answered without reading), and signing this machine out asked nothing because si
 (effort 846, requirement 2, after the HIG's *Alerts*). The reader would rather answer one more
 question than lose a record to a stray press, so every dangerous act asks, and the question says
 plainly what brings it back so the cheap ones read as cheap.* *Revised by
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 1's revision of
+effort 846, requirement 1's revision of
 2026-10-02 and requirement 2, ticket 40.*
 
 **A stated exception to the dialog, not to asking: deleting the organization is a heavy form with a
@@ -775,7 +775,7 @@ wrong weight for the act a reader can least afford to answer without reading. Tr
 ownership asks the same way, in its own surface with the owner's password
 (`member/component/offer-ownership.svelte`).
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 11.
+Settled by effort 832, requirement 11.
 
 ### Undo
 
@@ -818,8 +818,8 @@ The mechanism, replaying inverses through the real procedures, is [[rules/data]]
 confirm*), and it can only carry that promise if the reader can find it the same way after every
 change.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 11; what
-leaving forgets and what a cover holds, by [[efforts/854-bugs-and-edge-cases-across-the-app/spec]],
+Settled by effort 832, requirement 11; what
+leaving forgets and what a cover holds, by effort 854,
 requirements 1 and 12.
 
 ### Create
@@ -869,9 +869,9 @@ requirements 1 and 12.
 directory itself had to answer. A reader who has added a tenant knows where to add a payment,
 and the key does what the control does because it asks the same call.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 9. The
+Settled by effort 832, requirement 9. The
 key is Ctrl/Cmd+N because the page can answer it in WebView2
-([[efforts/832-the-interface-speaks-one-language-and-guides/evidence/prototypes/the-create-key]]).
+(effort 832, `evidence/prototypes/the-create-key.md`).
 
 ### Edit
 
@@ -885,7 +885,7 @@ or a record's page is read there and changed in the form. An edit is inside undo
 *Why: one concept said "rename" where the next said "edit" for the same act, under two different
 pens, and a complex opened a different surface for edit than for create.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirements 8 and 10.
+Settled by effort 832, requirements 8 and 10.
 
 ### Bulk selection
 
@@ -914,7 +914,7 @@ between the plan and the write, and the whole action is one change to undo.
 nobody can see from the rows. A delete of one record says at once whether it went; a delete of
 nine has to say which of the nine before it runs, or the reader learns it from what is left.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 ### Export and import
 
@@ -957,12 +957,12 @@ answers refuses the whole file. The open workspace's file moves through this mac
 offline included; any other is read and written on Turso without being opened here, so it needs
 Turso reachable, and unreachable the act says so when pressed and writes nothing.
 *It moved from a block beneath the directory that moved the open workspace alone, by
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 15.*
+effort 846, requirement 15.*
 
 *Why: the export was an icon that could say export and nothing else, so a second format had nowhere
 to be named and the other direction had nowhere to go.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 **A stated exception: the earlier records skip choosing a file.** Where this machine still holds the
 records of 0.12.0 or 0.13.0, a callout above the settings area's workspace cards
@@ -973,7 +973,7 @@ writes into that workspace by its id; with nothing open it says to open one and 
 (effort 846, requirement 17). There is no file for the person to choose, since the records sit in the earlier
 version's own data, and nothing the pattern protects is lost: the plan is still shown, sheet by
 sheet, before anything is written. Settled by
-[[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 18.
+effort 838, requirement 18.
 
 ### Print
 
@@ -995,11 +995,12 @@ language chosen, set out as a document with the organization that issued it at i
 organization stamp at the foot where one is set (the code's *mark*, set in its settings),
 with Western digits. Where
 the host refuses, the reader is told in one sentence (`showErrorSentence`); a saved PDF is
-confirmed in a toast. Today the contract prints its schedule and a payment its receipt.
+confirmed in a toast. Today the contract prints its schedule and a payment its receipt, or its voucher where it is a
+refund. What each platform allows: [[notes/desktop/printing]].
 
 *Why one sheet in the main window: a second window runs startup again against the same replica,
 and an iframe's print does nothing on macOS
-([[efforts/835-the-rent-is-receipted-scheduled-and-chased/spec]], *Printing: the approaches
+(effort 835, *Printing: the approaches
 weighed*).*
 
 ## Forms
@@ -1026,7 +1027,7 @@ So a complex is heavy for both create and edit, and a concept never opens on two
 a new mask moves the permissions of everybody holding the role, so its save issues every
 holder's certificate again in the same act, and the form writes as many records as the role has
 holders. *The editor declared the weight before this paragraph named it; ticket 19 of
-[[efforts/838-permissions-are-a-role-and-an-override/spec]] wrote down why.*
+effort 838 wrote down why.*
 
 **A member's two sheets share one layout.** The sheet that adds a member
 (`organization/member/component/account-form.svelte`) and the sheet that edits one (`member/component/sheet.svelte`)
@@ -1039,7 +1040,7 @@ belong to the moment differ, and the permissions beneath a workspace that is in,
 sheet alone draws, since what a person may do in a workspace is set once they are in it. Who may
 hand out what is decided in the shared pieces, so the two sheets cannot gate differently. *Settled
 by ticket 42 of
-[[efforts/832-the-interface-speaks-one-language-and-guides/spec]]: the human saw the two side by
+effort 832: the human saw the two side by
 side in the running build, the add sheet drawing an uppercase label, seven checkboxes and a checkbox
 per workspace, and asked for it to read like the edit sheet.*
 
@@ -1062,13 +1063,17 @@ the role or the override at all, the whole section is refused with the reason, t
 or that the card is their own. On a member's card both sections are drawn for every reader, since
 they are what the card is for, and its save sends a changed role and a changed override as one
 act, whose refusal marks both; an override changed alone is its own write.
-*Revised by ticket 16 of [[efforts/838-permissions-are-a-role-and-an-override/spec]], requirements
+*Revised by ticket 16 of effort 838, requirements
 6, 7 and 12: the role was a toggle of two and the sheets drew what a member may do beyond their
 role as a list with a picker (`member-acts.svelte`, retired by effort 838); the role and the
 override were saved as two writes until ticket 14 of the same effort made them one. The override
 editor was a table of three columns, what the role gives, a box meaning "changed" and the result,
 until ticket 43 of that effort, the human's call on the running application of 2026-09-27
 (requirement 12 as amended).*
+
+**No screen suggests that a permission on records is a security boundary.** The app holds it, and the
+database's credential with another tool gets past it; only a read-only grant is a hard limit (effort
+838, *Risks*).
 
 **A member's workspace is its access switch, with its permissions folded beneath it.** Each
 workspace the reader holds is a switch headed by the workspaces' building glyph: on is a
@@ -1122,7 +1127,7 @@ nobody left to put in, the plus says so. *Edit permissions* is refused without `
 reader, as their card's edit is. The workspace card's *members* act, which goes to the page, is
 refused without `grantWorkspace` rather than hidden. *Who held a workspace was a dialog of switches under one
 save, drawn from the member card's list, until ticket 49 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]]: the human found the form
+effort 846: the human found the form
 looked bad and asked for a page. The page drew a tile per member with the large switch until
 ticket 50, when the human asked for a search field and a grid of cards with a menu; the field put
 one member in at once and the tailoring opened the member's own sheet until ticket 51, when the
@@ -1131,7 +1136,7 @@ The add sheet was a search field opening a dropdown beside a list of the chosen 
 when the human found a member chosen leaving the dropdown for the other list, the dropdown still
 open, odd, and asked for the best way to add from the plus: one list, checked in place, as the
 platform's own add-people pickers do.* *The human's calls on the running
-application, 2026-09-27 ([[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement
+application, 2026-09-27 (effort 838, requirement
 12 as amended again and a third time; tickets 48, 49, 50 and 54): each workspace was a row of three
 levels beside the role, which read as a second permission system, and the workspace's dialog
 offered the same three per member; then a mini switch beneath a workspace that was in, the owner's
@@ -1146,7 +1151,7 @@ reset buttons gone, so what is pinned became what differs.*
 does, the domain forms' as well as the organization's and the startup screens': *create* takes the
 plus, *save* and *update* the save glyph, and an act's own verb takes the glyph its act declares
 (renew, the calendar with a plus). One convention, and it is *all*, because the primaries of
-[[efforts/824-the-way-in-and-the-workspace-control-are-redesigned/spec]] (requirement 14) already
+effort 824 (requirement 14) already
 carried theirs.
 
 **A refused submit moves focus to the first invalid field**, in the order the reader meets them,
@@ -1154,7 +1159,7 @@ and scrolls it into view inside the surface's own body. Enter submits. Every sch
 `surfaceForm` from `apps/desktop/src/lib/form/form.ts` into its `superForm` call, which is where
 both are set; `tenant/tests/form.svelte.test.ts` holds the focus.
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 10: complex
+Settled by effort 832, requirement 10: complex
 was heavy on create and light on edit, and the domain submits carried no glyph where the
 organization's did.
 
@@ -1177,7 +1182,7 @@ from `$lib/form`**: it takes a `$state.snapshot` of what the reader edits when i
 `untrack` in the effect that seeds it, and passes `isDirty` of that against a snapshot of the same
 state now, which compares values, so a change made and undone is none. A preview with nothing to
 lose (the made link, the reminder and print previews, the upgrade sheet) passes no `dirty`, and
-closes at once. *Settled by [[efforts/861-the-app-never-shows-something-false/spec]], requirement 10, after
+closes at once. *Settled by effort 861, requirement 10, after
 Apple's guidance to confirm before dismissing a sheet with unsaved changes: the surface closed on
 any of the four with no check, and a half-filled contract or tenant was lost to a stray key or
 click, which undo does not cover.*
@@ -1205,7 +1210,7 @@ click, which undo does not cover.*
 in the list rather than by their size, the label's row ending with the value it stands on in words,
 and its two ends named under the track. A link's lifetime is one: thirty steps from an hour to a
 week (`organization/member/component/link-form.svelte`). *The human's word on 2026-10-06, during
-[[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/spec]] (requirement 11),
+effort 851 (requirement 11),
 that the lifetime is picked with a slider rather than the select its thirty values first took.*
 
 **A permission is a switch, although it takes effect when its editor is saved.** The role editor
@@ -1223,7 +1228,7 @@ a role's delete that would move a holder's flag the reader does not hold names t
 flag (ticket 45 of effort 838). Everything else that is saved with its form keeps the
 control its kind names above, and a checkbox stays the control for a setting that waits for a
 save. *The human's call on the running application, 2026-09-27
-([[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 12 as amended), against
+(effort 838, requirement 12 as amended), against
 the switch's usual reading that it acts at once: a list of thirty checkboxes read as arithmetic,
 and Apple's Human Interface Guidelines give a primary switch with mini switches under it for a
 hierarchy of settings in a grouped form (*Toggles*). The view was each group's switch, with its
@@ -1231,7 +1236,7 @@ writes as mini switches beneath it, until the human asked on 2026-09-28 for "a l
 below them list of permissions with icons and descriptions", every group folding as the
 organization's did (requirement 12 as amended a fourth time, ticket 57), which is the Guidelines'
 disclosure (*Disclosure controls*). What
-[[efforts/838-permissions-are-a-role-and-an-override/evidence/research/how-permissions-are-presented]]
+effort 838, `evidence/research/how-permissions-are-presented.md`
 weighed, finding 6a, is the risk it takes: a reader who turns one and leaves thinking it took
 effect, which the surface's footer save and the member's custom mark answer.*
 
@@ -1264,7 +1269,7 @@ amount is (`formatLocaleMoney`). A date's popover holds its open state in the fo
 the form opens or closes, and keeps a collision padding of 16 so the calendar never meets the
 window's edge.
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 15.
+Settled by effort 832, requirement 15.
 
 ### Validation errors
 
@@ -1300,7 +1305,7 @@ tile is scanned rather than read down a column, so there is no position to recog
 Rows, pages and every other surface keep the bare icon, but for one row: a complex's unit rows,
 which stand in for the unit's card (requirement 18 keeps units as rows), draw the labelled form,
 since a unit's status is one of the two facts its row is scanned for. *Added by ticket 14 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 19; the unit
+effort 846, requirement 19; the unit
 rows by ticket 17.*
 
 ## Concept surfaces
@@ -1332,7 +1337,7 @@ directions — the only way into the surface described a different operation tha
 performed.*
 
 Recorded originally as ADR 0029, *A contract's units are transferred on the tab that shows them*.
-Revised by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 20: a
+Revised by effort 832, requirement 20: a
 contract used to be created holding nothing, so every new contract took a second surface before
 it described what was rented.
 
@@ -1355,7 +1360,7 @@ in full; its landing row states that cycle's amount and due date. It is not a mo
 due this week is not owed yet, so the landing screen's outstanding figure sums *overdue* and
 *owing* alone (`isMoneyRank` in `contract/rank/rank.ts`), and a due-soon heading carries no total. Every
 list that filters by rank offers it. Settled by
-[[efforts/835-the-rent-is-receipted-scheduled-and-chased/spec]], requirement 11.
+effort 835, requirement 11.
 
 ## Loading and feedback
 
@@ -1381,7 +1386,7 @@ workspace being opened (`startup/component/switching.svelte`). The startup bar i
 drawn for a switch, it made choosing a workspace look like the application starting over. Nothing
 of either workspace is drawn meanwhile, and a record's page moves to its directory before the open,
 since the record belongs to the workspace being left
-([[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/spec]], requirement 12).
+(effort 843, requirement 12).
 
 *Why: loading had several treatments and no two agreed, and a spinner says only that something is
 happening. A shape says what is coming and where it will be, and the delay and the hold keep a
@@ -1433,7 +1438,7 @@ five situations it is, on `data-empty`, and the five never read the same:
   `error/read.ts`'s `readRecord`, which answers `null` for it. The landing screen reads its failure
   from the same helper and draws this state in place of its band and its sections (*Landing
   screen*). A failed read is never drawn as *nothing here yet*, *no match* or *not found*. *Tickets
-  03, 04 and 05 of [[efforts/861-the-app-never-shows-something-false/spec]], requirements 1 and 2.*
+  03, 04 and 05 of effort 861, requirements 1 and 2.*
   **While the read runs again, the block stays and its *try again* says it is trying.** The query
   client puts a read that holds nothing back to pending while it runs, which would draw the
   loading block and take the control the reader pressed, and the focus, with the failed one. So
@@ -1448,7 +1453,7 @@ five situations it is, on `data-empty`, and the five never read the same:
   has no permission to view anything here, the line says what it shows and who can let them view
   it, and there is no act, since nothing the reader can press changes their permissions. It is said only under a read
   that answered. Today the landing screen draws it (*Landing screen*). *Ticket 32 of
-  [[efforts/861-the-app-never-shows-something-false/spec]].*
+  effort 861.*
 
 "No results" is not a sentence any of them says: it names neither the situation nor the way out.
 Nor does the bar above a set that holds nothing yet count it: `list-toolbar.svelte` draws its
@@ -1464,7 +1469,7 @@ never added anything, and neither was told what to do next. Apple's guidance is 
 appear and offer the action that fills it; the research behind the effort found the same practice
 in every tool it read.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 13.
+Settled by effort 832, requirement 13.
 
 ### Error
 
@@ -1476,7 +1481,7 @@ failure** (*Not found*, under *Empty*, above).
   did not act, and what they are looking at is what failed. It never stands in for a set with
   nothing in it, nor a set with nothing in it for it, and the query client retries nothing on its
   own, so *try again* is the reader's. *Ticket 03 of
-  [[efforts/861-the-app-never-shows-something-false/spec]], requirement 1.*
+  effort 861, requirement 1.*
 - **An act refused or failed** is an error toast, raised by the mutation's declaration or through
   `$lib/notification` (*Feedback*, below). Its title is the reader's sentence, read from the refusal's
   code (`error/refusal.ts`), never the words a procedure or the shell wrote. A confirmation holds
@@ -1505,7 +1510,7 @@ failure** (*Not found*, under *Empty*, above).
 included, and an address that led nowhere was drawn as a screen that failed, which sent the
 reader looking for a fault that was not there.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 6.
+Settled by effort 832, requirement 6.
 
 ### Feedback
 
@@ -1536,8 +1541,8 @@ reader's language, all three read from the design contract by `primitive/sonner`
 duration it was gone before it could be read; and the toaster stayed at the bottom right in
 Arabic, where every other surface mirrors.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 12; the
-error toast and the toaster's side by [[efforts/861-the-app-never-shows-something-false/spec]],
+Settled by effort 832, requirement 12; the
+error toast and the toaster's side by effort 861,
 requirements 3 and 4.
 
 ## Navigation
@@ -1583,6 +1588,10 @@ and the page draws whichever section the address names: `settings/section.ts` an
 contract's history. A record's first collection is its own address, carrying no section, and an
 address naming a section the page does not offer draws the first.
 
+The settings area has its sections above the page and not in a list at its side. Both were drawn
+beside the app's rail and the tabs were chosen on screen; no reason was noted, a second sidebar next
+to the rail is the likely one (effort 826).
+
 A switch replaces the address rather than adding to it and keeps the scroll and the focus: moving
 between a page's sections is not leaving it, which is also why the back trail keys on the pathname.
 
@@ -1591,7 +1600,7 @@ its own, and a record's sections were a tab list writing the address from an eff
 settings area's were links, so a contract's history could not be opened from anywhere but its
 tab.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 14.
+Settled by effort 832, requirement 14.
 
 ### The workspace control
 
@@ -1607,7 +1616,7 @@ open workspace is scrolled into view when the menu opens, and a row the arrow ke
 scrolled into view, since the menu primitive focuses a row without scrolling to it. Both scroll
 instantly, and the scrollbar is the application's one from `tokens.css`.
 
-*Added by ticket 55 of [[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], at the
+*Added by ticket 55 of effort 846, at the
 human's walk of 2026-10-03: "in the workspace dropdwn scroollable area after 5 workspaces and only
 the upper section the choosing chosises part where the ma ager owksapces is not part of the
 scroable area; also the "mamnanger workspaces.." needs to be better worded". The row read
@@ -1688,7 +1697,7 @@ the control the reader was reaching for. Apple's Human Interface Guidelines, whi
 design calls here to follow, keep an unavailable control visible and dimmed rather than removed,
 explain it in a help tag at the control, and prefill a field with the value most people want.*
 
-Settled by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement 16.
+Settled by effort 832, requirement 16.
 
 ## The visual reference
 
@@ -1699,7 +1708,7 @@ navigation file beside it at `~/.aep/references/refactoring-ui.md`.
 **It is a reference, not a standard.** It informs a decision that is otherwise a matter of
 taste; it never overrides anything this repository has decided. Where it disagrees with
 [[rules/frontend]], a section above, or a context, this repository wins and the book is not
-argued with — precedence is [[protocol-5]]'s, and a reference ranks below all of it.
+argued with: a reference ranks below the code, the rules and the notes.
 
 ### When it is opened
 
@@ -1726,7 +1735,7 @@ says which pages, and those pages get opened.
 
 **Never work from memory of the book.** Recalling that it says something about shadows is
 not reading what it says; a paraphrase invented at the point of use is a guess wearing a
-citation. [[protocol-5]] binds this everywhere, and it binds here.
+citation.
 
 **A decision that leans on it names the section** — in the comment, the commit message, or
 the design document that carries the decision. "Softer icon colour to counterbalance its

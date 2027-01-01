@@ -10,6 +10,7 @@ This page is the Platform API: how it is reached from `apps/desktop/tauri/src/tu
 repository differs from Turso's documentation, the repository is right and this page is corrected.
 **Never guess an endpoint or a parameter name**: fetch the docs when a call is not below. The
 response fields are Go struct names showing through, not what a JSON API usually looks like.
+How the sync engine behaves is [[notes/desktop/sync-engine]].
 
 ## How this repository runs it
 
@@ -203,7 +204,7 @@ time it is spent. Measuring it costs two consents and a mint on a real account, 
 
 ### A missing database answers with a string
 
-`turso` 0.8.0-pre.7 carries no variant for a remote's answer. Every refusal and every transport fault
+`turso` 0.8.0-pre.7 carries no variant for a remote's answer, nor does 0.8.2, the version locked on 2027-01-01. Every refusal and every transport fault
 arrive as `turso::Error::Error(String)`: an HTTP refusal has `status=NNN, body=…` inside it, and a
 transport fault has no status at all. `database_is_gone` in `platform/mod.rs` reads a `404` out of that
 text, which is how a machine learns that the owner deleted the organization
@@ -310,3 +311,4 @@ credential, the query parameters and the shape read back. The rest was run live,
 - The API: <https://docs.turso.tech/api-reference>
 - A create, and its `seed`: <https://docs.turso.tech/api-reference/databases/create>
 - A token, and its `expiration`: <https://docs.turso.tech/api-reference/databases/create-token>
+- Plans, roles, and ways that are closed: [[notes/turso-account]]

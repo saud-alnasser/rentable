@@ -1,16 +1,15 @@
 ---
-when: the request touches an organization, its members, their roles and permissions, their vaults, or the account it lives on
-about: apps/desktop/tauri/src/organization/**, apps/desktop/tauri/src/upgrade/**, apps/desktop/src/lib/organization/**, apps/desktop/src/lib/startup/machine.ts, apps/desktop/src/lib/startup/wall.ts
+when: the request touches an organization, its members, their roles and permissions, their vaults, the account it lives on, or a change of its format
 checked: 2026-12-22
 ---
 # Organization
 
 An organization is a Turso account's worth of workspaces and the people who may open them, and it
-lives on the customer's own account. Built by [[efforts/819-an-organization-hosts-its-own-workspaces/spec]]
+lives on the customer's own account. Built by effort 819
 across 2026-08-30 to 2026-09-12, rethought by 826 and 828, and given roles and a delegated chain by
-[[efforts/838-permissions-are-a-role-and-an-override/spec]] on 2026-09-25. The specs and their plans
-are where every design choice here is argued; this file is the vocabulary and the boundaries a change
-has to keep.
+effort 838 on 2026-09-25. Their specs,
+where every design choice here is argued, are read with [[notes/old-efforts]]; this file is the
+vocabulary and the boundaries a change has to keep.
 
 *Rewritten 2026-09-25 by effort 838 rather than corrected in place: the chain, the roles and the
 permissions it described before (an organization key certifying every administrator, seven acts on
@@ -205,7 +204,11 @@ member's **effective permissions** are their role's mask exclusive-or'd with the
 (`permission::effective`, and `effective` in the package, one routine per language held equal by
 a shared table of cases). The owner carries none. Set from the member's card by a holder of
 `overrideMember`. **Assigning a role clears it** unless an override is sent with the role in the
-same write (`assign_role`), and so does deleting the role the member held.
+same write (`assign_role`), and so does deleting the role the member held. **It stores "differs
+from the role", not "on" or "off"**: when the role's own flag changes, the member's turns with it, so
+a flag switched on for one member goes off once the role gets it. Accepted in effort 838, since it
+keeps each switch at two states; the workspace override pins values instead, because there this went
+wrong.
 
 **Workspace override**:
 A signed row of its own (`workspace_override`, format 3) **pinning record flags only** for one
@@ -228,7 +231,10 @@ workspace answers by that one's instead: the transfer procedures (`transfer/rout
 `host.noGrant` where the member holds no grant on it, asks the member's flags folded for that
 workspace, and reaches a workspace that is not open on Turso through `Context.databaseOf`, over
 the shell's `workspace_query` and `workspace_batch`, without opening it here. Naming nothing, or
-the open one, is the open replica as before (effort 846, requirement 15). A member's card
+the open one, is the open replica as before (effort 846, requirement 15). Reached this way it works
+only online, and it misses what this machine wrote to that workspace offline and has not sent yet;
+that is accepted, and it arrives when the workspace is next opened. A temporary replica was rejected:
+two engines on one file can corrupt it without an error. A member's card
 sets it beneath each workspace the member is in, as that workspace's permissions
 (`access/component/tailoring.svelte`, the record groups of the shared switch list, folded): **what is
 pinned is exactly what the switches differ on from what the member holds across the organization
@@ -292,7 +298,7 @@ A member's X25519 keypair, sealed under a key Argon2id derives from their passwo
 row. The password opens it on any machine, with or without a network; what it unseals is the
 content key and every credential the member was granted, and the secret it holds derives the key
 the member signs rows with. There is no escrow, no master key, and no key that opens a vault its
-holder did not build.
+holder did not build. What it defends against and what would break it: [[notes/desktop/vault]].
 
 **Grant**:
 A credential for one workspace, sealed to one member's public key. Full access is the granter's own
@@ -313,8 +319,8 @@ permissions folded beneath one that is in; a workspace's own dialog draws each m
 (`access/component/switches.svelte`, ticket 49), marking one tailored there *custom here*.
 
 **Chain**:
-*Built by effort 838 ([[efforts/838-permissions-are-a-role-and-an-override/spec]], requirement 9;
-[[efforts/838-permissions-are-a-role-and-an-override/spec]], Architecture, "The chain").* A
+*Built by effort 838 (requirement 9;
+Architecture, "The chain").* A
 **certificate** names a member's signing key, the certificate that issued it, a **ceiling** (the
 flags its holder may sign for: their effective permissions when it was issued) and a **rank** (their
 role's), all under its issuer's signature. **Only the owner's certificate is a root**, signed by the
@@ -449,6 +455,12 @@ refused unless what it yields is the key this machine pinned, and the directory 
 
 ## Boundaries
 
+- **The organization's database and a workspace's are never one database**, not even for a single
+  workspace. A Turso credential covers a whole database, so every member with full access could
+  read the directory outside the app, and only the signatures would stand in the way (effort 819,
+  requirement 2).
+- **The app reads every member's row and works on them locally.** That is meant for an organization
+  of up to about fifty people, not for thousands (effort 819).
 - **The password and the keys never cross the IPC boundary.** Every command takes a password in
   and hands facts back; the vault, the content key, the credentials and the Turso authority stay
   in Rust ([[rules/credentials]], *Client boundary*). What crosses about a member is their role's
@@ -535,7 +547,8 @@ refused unless what it yields is the key this machine pinned, and the directory 
   old, still validly signed rows over a credential they kept, which lock-out answers.
 - **What deleting does is the limit of every signature.** A member who can write the database can
   delete rows they cannot forge, a revocation included, which reinstates what it revoked; the answer
-  is Turso's point-in-time restore, on the customer's account.
+  is Turso's point-in-time restore, on the customer's account. On Turso's free plan it reached back one
+  day, as of 2026-09-13 ([[notes/turso-account]]).
 - **A migration reaches a workspace under a lease taken at the primary**: what runs on open (the
   steps shipped before 857 and the additions), by whichever member with full access opens it, and
   an upgrade declared after 857 by the explicit act (*Upgrade*). A build below the workspace's read
@@ -595,12 +608,12 @@ application and never touch Turso; only the owner holds a Turso account. Turso c
 itself, with roles, but a Turso organization with members needs the Scaler plan, 29 dollars a
 month as of 2026-09-13, and its documentation says only an owner or admin may mint the
 group-scoped token the consent produces, so a plain member may not be able to sign in at all
-([[efforts/826-the-organization-and-the-way-in-are-rethought/evidence/research/what-an-organization-with-members-costs-on-turso]],
-[[efforts/826-the-organization-and-the-way-in-are-rethought/evidence/research/what-a-turso-member-can-do-through-the-consent]]).
+([[notes/turso-account]]).
 The application ships for people who pay nothing but their own usage, and a design that needs a
 paid seat on the owner's side is the shape it exists to avoid. Declined by the human on
 2026-09-13. Asked once, at the rethink that followed effort 824.
 
-**Many roles per member, or permissions per workspace.** One role and one override per member,
-across the whole organization, by the human's call at 838's specify: less flexible than Discord's
-roles on purpose, because this is not a chat application.
+**Many roles per member, or a role per workspace.** One role and one override per member across
+the whole organization, by the human's call in effort 838: less flexible than Discord's roles on
+purpose, because this is not a chat application. What one workspace can differ in is the record
+flags pinned for one member (*Workspace override*); the role stays the same everywhere.

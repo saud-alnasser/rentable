@@ -1,6 +1,5 @@
 ---
 when: the request touches the schema, migrations, or how queries reach SQLite
-about: apps/desktop/src/lib/platform/database/**, apps/desktop/tauri/src/database/**, apps/desktop/tauri/src/persisted.rs, packages/workspace-migrations/**
 checked: 2026-12-22
 ---
 # Persistence
@@ -11,6 +10,8 @@ Rust and applies over the wire**: a workspace's schema is applied to its databas
 organization's account by whichever member creates or opens it, through the database's own
 pipeline endpoint (`tauri/src/organization/lease/apply.rs`), and arrives on every other machine as
 replicated pages.
+
+Before updating the engine or proposing another one: [[notes/desktop/sync-engine]].
 
 ## Language
 
@@ -164,7 +165,7 @@ router test can pass over a conversion that is broken in the running application
   complex's name and a contract's government ID are kept unique by the acts that save them, with
   today's words, and by no rule of the shared database since `0007`: the engine dropped the
   records of the second of two machines that saved one value apart. Only identities are unique in
-  the schema. *Effort 857, requirement 14.*
+  the schema. *Effort 857, requirement 14.* What the engine does: [[notes/desktop/sync-conflicts]].
 - **A retired record is never read, and the client is what makes that so.** Two machines saving the
   same tenant, complex or contract apart make an exact copy, and the pass after a pull keeps the
   earlier, heals the units, contracts and payments under the later one to one with those under the
@@ -218,3 +219,8 @@ router test can pass over a conversion that is broken in the running application
   record back: the launch names the file, in Arabic and English, with what to do, in the operating
   system's own message and stops, and the reason goes to the log under `startup.failed`. The log
   says which of these happened (`persisted.*`).
+- **On a Turso replica a missing column may not be an error.** The engine reads a double-quoted
+  name it can't resolve as text (`dqs_dml`, on by default, turso_core 0.8.2), so `SELECT "gone"`
+  answers the word `gone`. An error such as "text where a blob or null was expected" can mean that
+  the column isn't there: look at the table's shape first. *Read in the engine's source, effort 828;
+  not run.*

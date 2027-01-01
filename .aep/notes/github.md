@@ -30,7 +30,7 @@ that is up to date.
 | `pull-request-title.yml` | lints the title |
 | `effort-status.yml` | the labels above |
 | `warm-cache.yml` | on `main`, writes the cargo cache every pull request reads |
-| `release.yml` | on `main`: opens the "version package" pull request, and once it merges builds, signs and publishes the installers |
+| `release.yml` | on `main`: opens the "version package" pull request, and once it merges builds and signs the installers and puts them on a draft release, which a person publishes |
 
 ## Traps
 

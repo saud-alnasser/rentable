@@ -119,7 +119,7 @@ use-when: "adding or changing a router, a domain module, a database client or tr
     `host.noGrant`. Naming no flags it is a member's read of that workspace and records `member`.
     There are three, the transfer's: `transfer.get` and `transfer.importWhole` with every kind's
     view and create, and `transfer.held` naming none. *Added by ticket 12 of
-    [[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 15.*
+    effort 846, requirement 15.*
   - `procedure.member` asks only that somebody is signed in, and refuses a machine nobody is.
   - `procedure.public` asks nothing.
 
@@ -174,13 +174,13 @@ use-when: "adding or changing a router, a domain module, a database client or tr
   `api/app.ts` included; it read nine, which was already short of the eleven the tree then had,
   until effort 826 added `invitation.accept`*).
   *Corrected 2026-10-05 by
-  [[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/spec]]: sixteen, the
+  effort 851: sixteen, the
   same way counted. `organization.select` and `organization.remove` choose and forget an
   organization this machine holds, from the wall, which is signed out by definition (requirement
   8): there is nobody to act as, and neither reaches `ctx.db`. `select` is refused in Rust while a
   session is open.*
   *Corrected 2026-09-16 by
-  [[efforts/828-the-link-needs-a-code-and-the-settings-area-guides/spec]]: the count is fourteen,
+  effort 828: the count is fourteen,
   counted the same way, and the three that effort added are each public for a reason already on
   this list. `organization.groupInspect` and `organization.connectExisting` (requirement 14) run
   on a machine that holds nothing, while the consented Turso account is read and the organization
@@ -235,7 +235,7 @@ person.
 
 *Why a code: a sentence written in a router is written in one language, a form placing it has to
 match its words, and a reader who switches language holds sentences cached in the one they left.
-Revised 2026-09-24 by [[efforts/832-the-interface-speaks-one-language-and-guides/spec]], requirement
+Revised 2026-09-24 by effort 832, requirement
 23; this read "the message is shown to the user verbatim — write it for them", and the forms
 matched fourteen English substrings to place one.*
 
@@ -271,7 +271,7 @@ edits or deletes a kind of record without viewing it with `host.<kind>NeedsViewi
 `refuse_write_without_view` gives. *Why: it is one rule, the package's `firstWriteWithoutView`,
 asked twice; two codes would be two sentences for it in each locale, and a reader would read one
 or the other depending on which side refused first. Added 2026-09-27 by ticket 46 of
-[[efforts/838-permissions-are-a-role-and-an-override/spec]], where it was stated only in
+effort 838, where it was stated only in
 `api/refusal.ts`.*
 
 ## One database client type
@@ -298,7 +298,7 @@ own `retired.test.ts` fails on a second. *Effort 857, requirement 14, ticket 35.
 
 **The condition this rule carried is discharged** *(2026-08-18; the record of what discharged it
 corrected 2026-08-19 by #565, and re-read against the tree 2026-08-20 by #573)*. It was flagged in
-[[efforts/a-workspace-follows-its-user/spec]] as holding "only if the chosen client can be driven
+effort a-workspace-follows-its-user as holding "only if the chosen client can be driven
 through that seam".
 
 **What the gate drove was `@tursodatabase/sync`, in Node** — through `createDatabase(single,
@@ -320,7 +320,7 @@ never a second kind of client. What the move into Rust costs is a second row map
 Turso transport in `tauri/src/organization/workspace/remote.rs` decodes each cell through the
 proxy's own mapping rather than adding a third.
 *The third caller was added by ticket 12 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], requirement 15.*
+effort 846, requirement 15.*
 
 *The count was three until #840 removed the third: a web-layer transport to a
 `@tursodatabase/sync` replica, left standing by #565 when it moved the engine into Rust and
@@ -336,4 +336,4 @@ they are not required to adopt the application's client type.
 *Why: naming the exclusion is what stops it being read as a violation and "fixed" into one.*
 
 Recorded originally as ADR 0001, *One database client type, shared by tests and production*.
-[[efforts/a-workspace-follows-its-user/spec]] leans on it harder than anything else in the tree.
+effort a-workspace-follows-its-user leans on it harder than anything else in the tree.

@@ -1,6 +1,5 @@
 ---
 when: the request touches signing in, or the credential a workspace replicates under
-about: apps/desktop/tauri/src/machine/**, apps/desktop/tauri/src/sync/**, apps/desktop/tauri/src/turso/**, apps/desktop/tauri/src/http.rs, apps/desktop/src/lib/sync/**
 checked: 2026-12-22
 ---
 # Remote sync
@@ -22,17 +21,17 @@ joined one or more organizations; a _member_ is signed in to one of them or nobo
 issued by anybody: what the password opens is what the member holds.
 _Avoid_: "account", which was Google's row until the retirement. The organization and the member
 are the two things a person is signed in as.
-*Corrected 2026-09-14 ([[efforts/826-the-organization-and-the-way-in-are-rethought/spec]],
+*Corrected 2026-09-14 (effort 826,
 requirements 12, 18 and 22): a password signs a member in once per machine; the derived key is
 then remembered in the keyring and every later launch resumes on it, until the member signs out
 here, is signed out from another machine, or the machine is disconnected. `sign in` and `sign
 out` are the member; `connect` and `disconnect` are the machine and the organization; the owner's
 consent is named below, and the Turso account is the only thing called an account.*
-*Corrected 2026-10-01 ([[efforts/843-the-way-in-and-the-workspace-control-read-as-apple-would/spec]],
+*Corrected 2026-10-01 (effort 843,
 requirement 3): the owner's consent is `connect Turso`, the title of the step that asks for it,
 and the one button under that title says connect. `forget Turso account` is still how the owner
 gives the authority back.*
-*Corrected 2026-10-05 ([[efforts/851-the-way-out-the-password-fields-and-the-organizations-name/spec]],
+*Corrected 2026-10-05 (effort 851,
 requirements 1 to 9): a machine holds several organizations and one is open at a time. The wall's
 switcher picks which, signed out; adding one is the first run or a link, and removing one forgets
 that organization alone. From effort 825 to 851 a machine held one organization or none, and
@@ -121,7 +120,7 @@ sentence from both.
   it. A workspace replica's queries run on the four connections it holds, opened with the engine
   (`database/held.rs`), never on one asked of `connect()` afterwards, because `connect()` waits on
   the engine's own mutex, which a stalled pull holds
-  ([[efforts/854-bugs-and-edge-cases-across-the-app/evidence/research/a-stalled-sync-holds-connect]]).
+  (effort 854, `evidence/research/a-stalled-sync-holds-connect.md`).
   A query that finds the engine applying a pull waits it out, as `connect()` did, but no longer
   than the ten-minute ceiling a pull may run; past it the wait is logged
   (`replica.connection.busyTimedOut`) and the query fails as any failed query does.

@@ -1,6 +1,5 @@
 ---
 when: the request touches tenants, identity, or phone numbers
-about: apps/desktop/src/lib/tenant/**
 checked: 2026-10-08
 ---
 # Tenant

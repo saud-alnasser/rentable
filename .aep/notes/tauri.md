@@ -37,7 +37,11 @@ one.
 2026-08-20 so that `dev` could mean the application. Inside `apps/desktop` it is the package's
 own `dev:web`, and `tauri.conf.json`'s `beforeDevCommand` names it: `tauri dev` runs vite
 itself, so pointing `beforeDevCommand` at a `dev` that runs `tauri dev` is an infinite
-recursion.
+recursion. After a rebase under a running dev server Vite can answer 500 from its old cache;
+restart it (effort 828, ticket 16).
+
+Ctrl+N reaches the page when the page takes the keydown: tried on WebView2 only (2026-09-24), and
+assumed on macOS and Linux (effort 832).
 
 ## Open the app on one route
 
@@ -103,6 +107,10 @@ the binary with `cargo build --release`, and stops — so bundling is exercised 
 workflow, on `main`.
 Reach for this locally when the question is about packaging; for "does it compile", the
 cargo commands in `cargo.md` are minutes faster.
+
+**Give `beforeDevCommand` and `beforeBuildCommand` no `cwd`.** Tauri joins a relative one to
+nothing, and `tauri dev` and `tauri build` stand in different folders, so no one value fits both.
+Without it both run in the frontend's folder. Read in the CLI's source on 2026-08-17.
 
 ## Why the wrapper exists
 

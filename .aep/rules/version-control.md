@@ -1,5 +1,5 @@
 ---
-use-when: "committing, branching, opening an effort, or preparing work to land"
+use-when: "committing, branching, starting a job, or preparing work to land"
 ---
 
 # Version control
@@ -11,20 +11,20 @@ else was settled is in `rules.md`.
 
 | Without asking | Only when the human allows it |
 | --- | --- |
-| commit, branch, local rebase, worktrees through `aep open`, local tags | merge a pull request |
-| push the effort's own branch and open its draft pull request; `aep land` marks it ready | push `main`, force-push, push tags, release, `gt submit`, `gt sync` |
+| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request |
+| push the job's own branch, open its draft pull request and mark it ready | push `main`, force-push, push tags, release, `gt submit`, `gt sync` |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
 
 *Why the line sits there: a draft reaches nobody. Merging the "version package"
 pull request sends an update to every installed application.*
 
-## One effort, one branch, one pull request
+## One job, one branch, one pull request
 
-An effort's branch is named for its directory, `<number>-<slug>`, and is created
-by `aep open`. The number is the effort's; the `(#N)` on `main` is the pull
-request's, and older efforts have two different ones (issue #135 landed as #142).
+A job's branch has the job's short name. The `(#N)` on `main` is the pull request's
+number. Up to #882 the work was done in efforts, `<number>-<slug>`, and older ones have
+two numbers (issue #135 landed as #142); `[[notes/old-efforts]]` says how to read one.
 
-**Changes may be stacked**, on Graphite (`stack: true`): an effort built on
+**Changes may be stacked**, on Graphite: a job built on
 another branches from it, and `gt track` adopts the branch into the stack
 (`[[notes/graphite]]`). Stacking is for work that needs the change beneath
 it, so nothing waits for a merge it could be built on.

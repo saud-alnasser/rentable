@@ -1,6 +1,5 @@
 ---
 when: choosing a component to show data, show status, take an action, choose a value, disclose detail, interrupt or guide in the app
-about: packages/design/src/lib/**, apps/desktop/src/lib/design/**, apps/desktop/src/**/*.svelte
 checked: 2026-12-22
 ---
 # Which component shows what
@@ -12,10 +11,9 @@ section of it names a component for a case, that section wins and this page is c
 How a component's code is written is [[rules/frontend]]'s.
 
 *Written on 2026-10-02 by ticket 22 of
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/spec]], against the tree as it stood,
-and grounded in
-[[efforts/846-the-settings-and-the-record-cards-are-rethought/evidence/research/what-each-kind-of-component-is-for]]
-(cited below as *research*, with its finding number). Where this and the source disagree, the
+effort 846, against the tree as it stood, and grounded in that effort's
+`evidence/research/what-each-kind-of-component-is-for.md` (cited below as *research*, with its finding
+number; [[notes/old-efforts]] says how to read it). Where this and the source disagree, the
 source is right and this is corrected. `apps/desktop/src/tests/components-context.test.ts` fails
 when a primitive, block or cell is added and not named here.*
 
@@ -248,6 +246,10 @@ against.
   [[rules/interface]] states under *Guidance*, since the control itself is still reachable.
 - **A spinner in place of content.** A wait on a read is the loading block (*Loading*).
 
+- **`aria-disabled` set on `DropdownMenu.Item` itself.** bits-ui overwrites it from `disabled`. An
+  entry that is unavailable but still says why sets it inside the `child` snippet, after
+  `{...props}`, as `list/component/transfer-menu.svelte` does (effort 824; seen in September 2026).
+
 ## Gaps
 
 The package holds no radio group, accordion, tab panel, hover card, toggletip, alert-dialog
@@ -263,5 +265,4 @@ under *Components*).
 - [[rules/interface]]: look, placement, and the pattern for each act; it binds this choice.
 - [[rules/frontend]]: how a component is written, and which `block/` a composite lives in.
 - [[notes/shadcn-svelte]]: adding a primitive.
-- [[efforts/846-the-settings-and-the-record-cards-are-rethought/evidence/research/what-each-kind-of-component-is-for]]:
-  the sources behind the categories.
+- [[notes/desktop/platform-guidance]]: where Apple and Microsoft disagree, and what is done here.

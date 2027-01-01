@@ -37,7 +37,7 @@ fake of its own port stays beside the port.
   a declared mutation handed the substituted query library, which this runner cannot load. The
   router tests' harness is the composition root's: `app/tests/testing.ts` the caller and
   `app/tests/host.ts` the composed fake host, where
-  [[efforts/840-a-feature-plugs-in-and-lives-in-one-place/spec]] places them.
+  effort 840 places them.
 - **Vitest in the application**: the same `src/tests/`. `providers.svelte` is the one set of
   providers every component test renders under; `palette-harness.svelte` beside it renders inside
   it rather than nesting them again.
@@ -243,7 +243,8 @@ Three things bind a component test, and each of them is a way of passing while m
   `Carousel.Next` reads a context `Carousel.Root` sets, `Dialog.Content` is instantiated by
   `bits-ui` only once the dialog is open, and every sidebar part reads state `Sidebar.Provider`
   creates. Seven of the eight fixtures added at #780 are this, and each says in its own
-  docstring what it leaves out and why.
+  docstring what it leaves out and why. A part inside a `*-Content` is made only when it opens, so a
+  test that only draws it closed misses a missing provider: open it in the test (effort 811).
 
   **The subject takes a snippet.** A snippet is the one kind of prop that cannot be written in a
   `.ts` file at all, so a component with a required one needs a `.svelte` caller whatever else is
@@ -326,7 +327,7 @@ and again on 2026-10-08 with the shared contract and payment: both orders passed
 group held the same twenty databases before and after.*
 
 **Four more were admitted on 2026-08-30, before any of them was written, and all four exist now.**
-[[efforts/819-an-organization-hosts-its-own-workspaces/spec]] puts the customer's own Turso account
+effort 819 puts the customer's own Turso account
 at the centre of the product, and four of its criteria cannot be answered anywhere but on one. They
 are **three properties, not four**, and the ticket that built each is named so a reader can find
 the file. All four are Rust.
@@ -337,7 +338,7 @@ database, asserts delete protection is on, and deletes the database it just made
 protection has been lifted. **No group is created.** Nothing available to the application can make
 one: the consent screen selects a group and offers no way to create one, and the token cannot
 create an organization either
-([[efforts/819-an-organization-hosts-its-own-workspaces/evidence/prototypes/one-real-consent]]), so
+(effort 819, `evidence/prototypes/one-real-consent.md`), so
 requirement 3 of that effort's spec puts the empty group in the customer's hands, in Turso's own
 dashboard, before the consent. The in-memory fake that every
 caller above it is tested against answers whatever the port was told to answer, so it can confirm
@@ -393,7 +394,7 @@ returned hostname matches the account the consent was granted on. **It is the on
 slug that exists.** Every Platform API path this effort needs is `/v1/organizations/{slug}/...`, the
 numeric `org_id` in the token's claims answers 404 in every one of those paths tried, and the token
 answers 403 at the organizations listing
-([[efforts/819-an-organization-hosts-its-own-workspaces/evidence/prototypes/one-real-consent]]).
+(effort 819, `evidence/prototypes/one-real-consent.md`).
 A loopback server would answer whatever we scripted it to, which is the belief restated as a
 fixture, and what is under test is precisely whether Turso's reply carries a hostname in the shape
 the parse depends on. An in-memory fake is that same belief a third time, and a `file:` database has
@@ -404,7 +405,7 @@ than for clients, which is what makes its shape a question rather than an assump
 **An eighth property: whether Turso's server takes a workspace's whole migration in one transaction,
 and answers the check before it commits.** Admitted by the human's call of 2026-09-27 (effort 838,
 requirement 15), taken at the effort's review round one
-([[efforts/838-permissions-are-a-role-and-an-override/spec]]): ticket 32 wrote the test and ticket
+(effort 838): ticket 32 wrote the test and ticket
 38 armed it and moved it here. `migration_live_every_shipped_migration_commits_in_one_transaction`,
 at the foot of `tauri/src/organization/lease/apply.rs`, provisions a database through
 `database/test/workspace.rs`, applies every shipped migration, `0003`'s drops and renames among

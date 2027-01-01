@@ -7,7 +7,7 @@ source: `apps/desktop/src/lib/prototype/stage/`, established 2026-10-11 by effor
 # Staging
 
 The real interface on mock data, in the app's own desktop window and with nothing behind it
-reaching the owner's data: the owner steps through the states an effort's on-screen checks need
+reaching the owner's data: the owner steps through the states a job's on-screen checks need
 ([[rules/staging]]). It lives in
 `apps/desktop/src/lib/prototype/stage/`, and every module there says what it is for.
 
@@ -46,7 +46,7 @@ Arabic under Arabic. Ids are new on every boot.
 
 ## Writing a state
 
-A state file is `state/<name>.ts` exporting `states`; the bar lists effort files first and
+A state file is `state/<name>.ts` exporting `states`; the bar lists numbered files first and
 `example.ts`, the tour, last.
 
 ```ts

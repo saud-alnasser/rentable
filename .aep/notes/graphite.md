@@ -1,5 +1,5 @@
 ---
-when: stacking one effort on another, or repairing a stack, with gt
+when: stacking one job's branch on another, or repairing a stack, with gt
 checked: 2026-12-22
 version: gt 1.8.6
 source: gt --help --all, and runs in this repository
@@ -16,7 +16,7 @@ Several verbs read like git's and do something else, so check
 ## Commands
 
 ```sh
-gt track --parent <branch> --no-interactive     # adopt a branch aep open made
+gt track --parent <branch> --no-interactive     # adopt a branch that git made
 gt modify -m "type(scope): summary"             # amend, and restack what is above
 gt modify -c -m "type(scope): summary"          # a second commit on this branch
 gt log --stack                                  # the stack, drawn
