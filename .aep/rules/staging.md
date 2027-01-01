@@ -25,7 +25,9 @@ the job's tests already hold what is true.
 ## The run looks first
 
 Before the owner sees anything, `pnpm stage:shots <job>.` enters every state in English
-and Arabic, light and dark, and every shot passes. Each screenshot is looked at. A state that
+and Arabic, light and dark, and every shot passes. A screen is judged at the smallest window,
+640x480, and at the default one; smaller sizes and touch are not supported. Each screenshot is looked at.
+There are no tests that compare screenshots, by decision (effort 861). A state that
 does not reach its screen is fixed; a screen that shows a defect is a defect, fixed in the job
 like any other found one. What each state showed, in each language and appearance, is written in
 the job's page, and the `needs you` line points to its state.

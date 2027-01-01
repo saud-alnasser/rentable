@@ -1071,6 +1071,10 @@ editor was a table of three columns, what the role gives, a box meaning "changed
 until ticket 43 of that effort, the human's call on the running application of 2026-09-27
 (requirement 12 as amended).*
 
+**No screen suggests that a permission on records is a security boundary.** The app holds it, and the
+database's credential with another tool gets past it; only a read-only grant is a hard limit (effort
+838, *Risks*).
+
 **A member's workspace is its access switch, with its permissions folded beneath it.** Each
 workspace the reader holds is a switch headed by the workspaces' building glyph: on is a
 full-access grant, off is none. Beneath one that is in, on the member's card, one folded row,

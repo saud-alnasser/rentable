@@ -30,6 +30,8 @@ check passes, and a fresh agent finds nothing in the old documents that has no p
   by an edit. Whether they should be is a line under `next`.
 - 2027-01-01: `rules/credentials.md` said that a machine's link is only for an account no machine is signed in on. The code
   makes one either way, and tests in `organization/invitation/mod.rs` hold that; the rule says so now. Nothing that is allowed changed.
+- 2027-01-01: a fresh agent held the old documents against the new ones: three facts had no home, a few sentences said too
+  much or stood in the wrong place. All put right; some old specs it did not read, which the readers of the job had.
 - 2027-01-01: the bot's ten open pull requests are one line that may come in; none was overtaken by main, and nothing was posted.
 
 ## done
@@ -39,7 +41,7 @@ check passes, and a fresh agent finds nothing in the old documents that has no p
 
 ## next
 
-- A look by a fresh agent, the project's check, then the person's yes to the merge, and their corrections to the draft.
+- The project's check, then the person's yes to the merge, and their corrections to the draft.
 
 ## where each old document went
 

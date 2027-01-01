@@ -61,8 +61,6 @@ its SQL. A test there fails while a migration file or a change of format has no 
   who can write has run it, and one a reader does not need leaves them reading the data as it is.
   Only a step that takes a rule away says no, as `0007` does; a step that adds a table or a column
   says yes, and so does every step marked `shipped_before_857`.
-
-The ways that lost: [[notes/desktop/versions]].
   `a_reader_needs_every_step_but_one_that_only_takes_a_rule_away` fails when a step a reader is
   said not to need does more than drop an index, or a shipped step lets a reader past it.
 - **A meaning change that only adds a column is split**: the column as an addition, and the step
@@ -75,6 +73,8 @@ The ways that lost: [[notes/desktop/versions]].
   mark. An addition declared after them never moves `workspace.schema_version` or the `format` row,
   and the first one to run on a database writes its floor record (effort 857, ticket 03); data
   created on a build that ships one is created with the record already written (ticket 21).
+
+The ways that lost: [[notes/desktop/versions]].
 
 *Why: an addition that stops nobody needs nobody's decision, and anything that can stop someone
 waits for the person who holds the permission to upgrade and has seen who it stops. A step

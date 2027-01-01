@@ -6,4 +6,5 @@ proof: `apps/desktop/src/lib/transfer/tests/transfer.test.ts` "the file each dir
 
 Export a list of tenants, complexes, units, contracts or payments to Excel or CSV, as searched, narrowed and sorted on
 screen. Read such a file back in: you see first what will be added and which rows are skipped and why, and what is
-already there is never added twice.
+already there is never added twice. A contracts list leaves out the interval and the rent, so contracts come back only
+through the workspace file.

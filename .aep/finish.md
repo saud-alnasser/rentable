@@ -102,6 +102,7 @@ Look and inside:
 - An accent colour of one's own
 - Release notes drawn with their formatting
 - Easier by keyboard and screen reader: status icons may each stop the tab key, and a confirmation's text isn't tied to it (read, not tried)
+- From the review of 2026-10-09, not checked for being done since: one style of form validation, page titles and headings, loading of the unit panes, what the log leaves out, indexes, test speed
 - More languages than Arabic and English
 - Pull requests tested on Windows and macOS too, and the live Turso tests run by a workflow
 - A check for packages nobody uses, more tests for the design parts, and staging for the sign-in screens

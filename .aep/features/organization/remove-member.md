@@ -4,5 +4,6 @@ proof: `apps/desktop/tauri/src/organization/member/removal.rs` "an_ordinary_remo
 ---
 # Remove somebody from the organization
 
-Their access runs out by itself and nobody else notices. The owner can also lock them out at once, and is told first which
+Their access runs out by itself, within four weeks at most, and nobody else notices. What is already on their computer
+stays there. The owner can also lock them out at once, and is told first which
 workspaces that touches and how many others will have to reconnect, which happens by itself.

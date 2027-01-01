@@ -455,6 +455,12 @@ refused unless what it yields is the key this machine pinned, and the directory 
 
 ## Boundaries
 
+- **The organization's database and a workspace's are never one database**, not even for a single
+  workspace. A Turso credential covers a whole database, so every member with full access could
+  read the directory outside the app, and only the signatures would stand in the way (effort 819,
+  requirement 2).
+- **The app reads every member's row and works on them locally.** That is meant for an organization
+  of up to about fifty people, not for thousands (effort 819).
 - **The password and the keys never cross the IPC boundary.** Every command takes a password in
   and hands facts back; the vault, the content key, the credentials and the Turso authority stay
   in Rust ([[rules/credentials]], *Client boundary*). What crosses about a member is their role's

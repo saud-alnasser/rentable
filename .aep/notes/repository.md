@@ -173,9 +173,9 @@ a mechanism underneath it ([[rules/data]], under *Undo*).
   creates the organization there; a member's first launch opens an invitation link against the
   same account, types the code whoever invited them read out, and chooses a password. From the
   second launch on, the remembered key opens the vault with or without a network, until the member
-  signs out. One Turso group holds one organization, and a first run into a group that already
-  holds one is refused before anything is created
-  (effort 826).
+  signs out. One Turso group holds one organization. Nothing is created in a group that already
+  holds one: the first run asks there for the owner's username and password, and connects this
+  machine to it (effort 828).
 
   After the first run, every read and every write is served locally with no network at all, for as long as the
   credential the vault unsealed lives, which is four weeks from its mint and renewed by the
