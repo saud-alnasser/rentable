@@ -24,9 +24,14 @@ changesets in the "version package" pull request. Merging that one pushes the
 version's tag and builds signed installers onto a draft release. Publishing the draft
 offers the update to every installed application.
 
-A merge also pushes a new tag and builds its draft when no changeset is waiting and
-it changes the name or the version in `apps/desktop/package.json`. Where a build
-failed or its draft is gone, the next merge makes the draft again.
+Two other ways lead there, both only to a tag or a draft:
+
+- With no changeset waiting, a merge that changes the name or the version in
+  `apps/desktop/package.json` pushes a new tag. A higher version also gets its draft;
+  a new name gets none (`[[notes/changesets]]`).
+- While the newest version's tag has no release at all, not even a draft, each merge
+  builds one. A draft that some platforms are missing from is not repaired that way:
+  run its failed jobs again.
 
 ## One job, one branch, one pull request
 
