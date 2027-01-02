@@ -1,6 +1,6 @@
 # Rules of this project
 
-- Issues and pull requests are on GitHub; `.aep/rules/version-control.md` says who merges.
+- Issues and pull requests are on GitHub; `.aep/rules/version-control.md` says how work lands and what makes a release.
 - Changes may be stacked, with Graphite.
 - The long check, the Rust tests, takes over nine minutes on Windows, so it is not part of the check.
   CI runs it on each change to the Rust code before that merges. Run it here for work on the Rust
