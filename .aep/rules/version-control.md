@@ -11,12 +11,27 @@ else was settled is in `rules.md`.
 
 | Without asking | Only when the human allows it |
 | --- | --- |
-| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | merge a pull request |
-| push the job's own branch, open its draft pull request and mark it ready | push `main`, force-push, push tags, release, `gt submit`, `gt sync` |
+| commit, branch, local rebase, work folders in `.aep/worktrees/`, local tags | release: merge the "version package" pull request, or publish the draft release it makes |
+| push the job's own branch, open its draft pull request and mark it ready | push `main`, force-push, push tags, `gt submit`, `gt sync` |
 | read remotes: fetch, the forge's read commands | change the repository's settings, rulesets or labels |
 
-*Why the line sits there: a draft reaches nobody. Merging the "version package"
-pull request sends an update to every installed application.*
+AEP itself says which other merges wait, from the lines in `project.md`.
+
+## What makes a release
+
+An ordinary merge only collects in `main`: `release.yml` runs on it and gathers the
+changesets in the "version package" pull request. Merging that one pushes the
+version's tag and builds signed installers onto a draft release. Publishing the draft
+offers the update to every installed application.
+
+Two other ways lead there, both only to a tag or a draft:
+
+- With no changeset waiting, a merge that changes the name or the version in
+  `apps/desktop/package.json` pushes a new tag. A higher version also gets its draft;
+  a new name gets none (`[[notes/changesets]]`).
+- While the newest version's tag has no release at all, not even a draft, each merge
+  builds one. A draft that some platforms are missing from is not repaired that way:
+  run its failed jobs again.
 
 ## One job, one branch, one pull request
 
@@ -46,7 +61,7 @@ one reads like the wrong number.
 
 - **The pull request's title becomes the commit on `main`**, so
   `.github/workflows/pull-request-title.yml` lints it. That check is not
-  required, so read it before asking for a merge.
+  required, so read it before a merge.
 - **A closing keyword goes in the pull request's body**, never in a commit: a
   later cherry-pick would close an issue nobody merged.
 

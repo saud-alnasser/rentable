@@ -41,7 +41,7 @@ check passes, and a fresh agent finds nothing in the old documents that has no p
 
 ## next
 
-- The project's check, then the person's yes to the merge, and their corrections to the draft.
+- Nothing here: it went in as #884 on 2027-01-01. `finish.md` says itself that it is a draft until the person agreed to it.
 
 ## where each old document went
 

@@ -141,4 +141,5 @@ builds the installers finds the tag by the glob `@rentable/desktop@*`: rename th
 without an error.
 
 On `main`, `changesets/action` opens a `chore: version package` pull request that consumes
-the accumulated changeset files. Merging that pull request is what releases.
+the accumulated changeset files. Merging that pull request tags the version and builds
+its draft release, so it waits for the human ([[rules/version-control]]).
