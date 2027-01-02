@@ -27,7 +27,7 @@
 		"i18n": "pnpm --filter ./apps/desktop i18n"
 	},
 	"devDependencies": {
-		"@changesets/changelog-github": "^1.0.0",
+		"@changesets/changelog-github": "^2.0.0",
 		"@changesets/cli": "^3.0.1",
 		"@eslint/compat": "^2.1.0",
 		"@eslint/js": "^10.0.1",
